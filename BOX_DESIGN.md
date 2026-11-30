@@ -1,166 +1,139 @@
-# Card holder box — design
+# Hanabi box — reinforced long-wall + vaulted-caddy design
 
-Status: draft · Owner: phamminh · Last updated: 2026-11-28
+Status: draft · Owner: phamminh · Last updated: 2026-11-29
 
 ## Purpose
 
-A compact 3D-printed box with a lid that holds:
+An ultra-compact, support-free 3D-printed box holding a full Hanabi set in
+**123.2 × 70.4 × 44.4 mm** (`5.0 mm` shorter than the original single-tier box)
+with **3.0 mm reinforced upper long walls and a sturdy 1.80 mm rim behind all
+four snap bumps**:
 
-- **4 disassembled card holders**, each 100 × 33 × 6 mm, stacked 2 × 2
-  (100 × 66 × 12 mm together).
-- **20 T tokens**, loose, easy to dump in and pick out.
+- **Left bay (direct stacked, no card tray):**
+  - **Bottom:** 4 disassembled card holders (100 × 66 × 12 mm stacked 2 × 2).
+  - **Top:** 1 deck of poker cards (62.5 × 89 × 29 mm) sitting directly on top
+    of the card holders.
+- **Right bay (vaulted two-tier with guided removable mini-caddy):**
+  - **Bottom:** 20 loose T tokens (`17.0 × 66.4 mm`, `15.3 mm` clear vaulted
+    height with R2.5/R5 scoops).
+  - **Top:** Removable vaulted mini token caddy (`28.5 × 63.8 × 29.3 mm`, plus
+    `0.6 mm` guide tongues) that self-aligns into tapered guide slots in the
+    3.0 mm long walls, seats at `Z = 13.7 mm` (`0.5 mm` above the holders so no
+    bottom card slides underneath), vaults upward `+2.8 mm` over the T-token
+    pocket, and holds 11 round tokens (`Ø25 × 3 mm` each; `34.5 mm` horizontal
+    cradle).
 
 ## Overview
 
-| Top view (no lid) | Side view (no lid) |
-|---|---|
-| ![Top view](box_top.png) | ![Side view](box_side.png) |
-
 | | Size (mm) |
 |---|---|
-| **Box outside** | **128.2 × 70.4 × 13.7** |
-| Closed with lid | 128.2 × 70.4 × **14.9** |
-| Holder pocket (inside) | 101 × 66.4 × 12.5 |
-| Token pocket (inside) | 22 × 66.4 × 12.5 |
-| Weight (PLA, approx.) | box ~27 g, lid ~16 g |
+| **Box outside** | **123.2 × 70.4 × 43.2** |
+| **Closed with lid** | **123.2 × 70.4 × 44.4** |
+| Lower holder pocket (inside) | 101.0 × 66.4 × 12.5 |
+| Upper interior (above Z = 26 mm) | 119.2 × 64.4 |
+| Upper card bay | 90.1 × 64.4 |
+| Lower T-token pocket + caddy tunnel vault | 17.0 × 66.4 × 15.3 max (~16,000 mm³ usable) |
+| Removable vaulted mini-caddy (outside) | 28.5 × 63.8 × 29.3 (65.0 mm across guide tongues) |
+| Round-token cradle (inside caddy) | Ø25.8 × 34.5 horizontal U-trough |
 
-The two pockets sit side by side: the token pocket runs along the holders'
-66 mm side, separated by a 1.2 mm divider.
+## Box layout & reinforced upper long walls
 
-## Holder pocket
-
-| Feature | Value | Why |
-|---------|-------|-----|
-| Size | 101 × 66.4 mm | 100 × 66 plus 0.5 mm clearance in length and 0.2 mm per side in width |
-| Depth | 12.5 mm | two 6 mm layers plus 0.5 mm headroom under the lid |
-| Corner radius | R1.5 | the holders have square corners; with 0.5 mm clearance the pocket corners can be rounded up to ~R1.7 before they touch |
-| Finger notches | one in each long wall, centred on the box length (so the lid fits either way round; this sits 11.6 mm off the holders' centre, which still grips fine), 22 mm wide, cut through the wall down to the floor top (the 1.2 mm floor stays as a sill). U-shaped: **R4 rounded bottom corners** for a fingertip, R2 rounded top edges | you can grip both layers of holders right down to the floor |
-| Floor edges | sharp | a fillet would lift the holders' edges |
-
-## Token pocket (20 T tokens)
-
-The T token is T-shaped from above: a 10 × 3 mm bar plus a 3 mm-wide stem
-(10 × 6.5 mm outline), 10 mm tall. Its volume is 40.5 mm² × 10 mm ≈ 405 mm³,
-so 20 tokens are about **8,100 mm³** of solid plastic.
-
-Loose, randomly dumped pieces like these pack at roughly 50–60% density, so
-the pile needs about **13,500–16,200 mm³**.
+### Lower tier (`Z = 1.2 .. 13.7 mm`)
 
 | Feature | Value | Why |
-|---------|-------|-----|
-| Size | 22 × 66.4 × 12.5 mm | ~17,600 mm³ usable after the scoops |
-| Fill with 20 T tokens | **~46%** of the pocket's volume | room for a loose, random pile; nothing has to be arranged |
-| Depth | 12.5 mm (same as the holder pocket) | a token standing on end (10 mm) still fits under the lid |
-| Width | 22 mm | wider than a token's diagonal (~11.9 mm) and wide enough for fingers |
-| Floor scoops | R6 cove along the far end wall, R3 along the divider | tokens slide up and out instead of jamming in the corners |
-| Corner radius | R1.5 vertical corners | |
-
-A narrower pocket would still hold the tokens by volume: 18 mm gives about
-56% fill, right at the edge for a loose pile. But 22 mm keeps the pile low and
-loose and leaves room for a finger. The box is only 4 mm longer for it.
-
-## Walls, floor and rim
-
-| Feature | Value |
-|---------|-------|
-| Outer walls | 2.0 mm |
-| Divider | 1.2 mm, full height |
-| Floor | 1.2 mm |
-| Outer corners (seen from above) | R3.5 (R1.5 pocket radius + 2 mm wall) |
-| Bottom outer edge | 0.5 mm chamfer (keeps the first layer clean; a round would overhang) |
-| Lid rim | top 3 mm of the outer wall stepped in by 1.05 mm (0.85 mm skirt + 0.2 mm clearance), leaving a 0.95 mm-wide rim (the dark band in the top view); 0.6 mm chamfer on the rim's top outer edge to clear the lid's skirt-root fillet |
-| Snap bumps | 4 ridges on the outer face of the rim with a **45° trapezoid** profile: 0.3 mm proud, 1.5 mm tall (1.0 mm flat face + two 45° flanks), 6 mm long; bottom 0.4 mm above the shoulder; one on each long-wall segment (centres 41.6 mm either side of the box centre, i.e. 22.5 and 105.7 mm from one end), clear of the notches (orange in the top view) |
-
-![Rim detail](box_rim_detail.png)
-
-## Lid
-
-![Lid](box_lid.png)
-
-| Feature | Value |
-|---------|-------|
-| Plate | 1.2 mm, 128.2 × 70.4 mm, R3.5 corners, 0.6 mm 45° chamfer on the top edge (it prints on the bed, where a round would overhang) |
-| Skirt | 0.85 mm thick, 3 mm tall; slips over the rim (0.2 mm clearance), rests on the shoulder and sits flush with the box sides; 0.5 mm fillet where it meets the plate |
-| Snap recesses | 4 matching 45° trapezoid grooves inside the skirt, **0.15 mm deep**, full depth from 0.55 to 2.0 mm above the skirt's bottom edge, 45° flanks. Below each recess is a **flat 0.4 mm lip** at full skirt thickness (2 layers at 0.2 mm) that the bump clicks past; a lip that is only a sub-layer 45° wedge would print unreliably and wear off fast. The lip stays below 0.6 mm so the closed bump still has 0.2 mm clearance, and the closed lid can lift only ~0.2 mm before the lip catches. The bump reaches only 0.1 mm into the skirt (0.3 mm bump − 0.2 mm clearance), so a 0.15 mm recess leaves it unloaded when closed while keeping ~0.7 mm of skirt (2 lines) |
-| Notch-plug tabs | one per finger notch: 21.6 mm wide (0.2 mm clearance to the notch), 2 mm thick (flush with the wall), hanging 9.5 mm below the plate with R3 rounded bottom corners; they stop 3 mm above the floor |
-| Closed height | 14.9 mm (the tabs and skirt sit within the box height) |
-| Weight | ~16 g PLA |
-
-![Closed box](box_closed_side.png)
-
-**How it holds:** the skirt's bottom edge has to ride over the bumps both ways.
-Closing, the bump's upper 45° flank pushes the skirt edge outward about 0.1 mm
-(0.3 mm bump minus 0.2 mm clearance) until the bump drops into the recess
-with a click. Lifting, the recess's lower flank meets the bump's lower flank
-and the skirt edge has to flex out again, over all four bumps at once, so the
-lid stays on if the box tips or gets jostled in a bag.
-
-**How to open:** put a fingernail or fingertip into the 3 mm slit under a
-tab and push up. That side's two bumps release and the lid tilts up; then lift
-it away and the other side releases. To close, set the lid on either way
-round (the notches, tabs and bumps are all symmetric about the box centre)
-and press along both long sides until it clicks.
-
-**What the tabs do:** they plug the finger notches, so with the lid on only
-the 3 mm slits show (about 40 mm² per side instead of ~245 mm²). They also
-brace the gaps in the long walls and locate the lid. With the lid off, the
-notches are fully open for gripping the holders.
-
-**Durability:** the limit is the skirt bending, not the bump. Flexing the
-skirt outward bends it across its print layers (PLA's weakest direction), and
-the strain at its root grows the closer the bump sits to the root:
-
-| Bump | Skirt strain (rough) | PLA |
 |---|---|---|
-| 0.3 mm, halfway up the rim (first draft) | ~8% | likely to crack the skirt or flatten the bumps fast |
-| **0.3 mm 45° trapezoid, 0.2 mm clearance (0.1 mm flex), low on the rim (this design)** | ~1.5% by a simple estimate, under ~1% in practice: only the skirt's bottom edge flexes, as far from the root as possible, and the bend spreads along the skirt | fine for repeated use (PLA yields at ~2–3%) |
+| Holder pocket | 101.0 × 66.4 × 12.5 mm, R1.5 corners, sharp floor | tuned from real print to eliminate holder rattle |
+| Lower divider | 1.2 mm thick, `Z = 1.2 .. 13.7 mm` | separates T tokens and supports the mini-caddy at `Z = 13.7 mm` |
+| T-token pocket | 17.0 × 66.4 mm, `12.5 mm` box depth + `2.8 mm` chamfered caddy tunnel vault (`15.3 mm` clear height), R2.5 divider / R5 far-end scoops | ~16,000 mm³ usable (**~50% fill** for 20 loose T tokens) |
+| Far-right caddy support posts | two 2.0 × 7.0 mm vertical corner posts (`Z = 1.2 .. 13.7 mm`, R1.5 rounded inner corners) | reaches under the 63.8 mm caddy's right foot rail while leaving 52.4 mm of open R5 scoop in the middle |
 
-The 45° trapezoid prints more predictably than a tiny half-round: its sloped
-flanks span about 8 layers and give a cleaner, more consistent click.
+### Upper tier (`Z = 13.7 .. 43.2 mm`) & tapered caddy guide slots
 
-The bumps sit in deeper recesses when closed, so nothing is loaded and nothing
-creeps; the 0.5 mm fillet removes the sharp corner where a crack would start.
-Expect a reliable click for hundreds to thousands of opens in PLA, softening
-slowly as the ridges wear. PETG stretches much further before damage and is
-the better choice for snaps if you have it.
+- All four walls stay `2.0 mm` thick (`119.2 × 66.4 mm` inside) up to
+  **`Z = 25.0 mm`** (`11.8 mm` of open vertical room above the `12 mm` card
+  holders so they lift out without hooking).
+- At `Z = 25.0 .. 26.0 mm`, **both full-length long walls** ramp inward at 45°
+  from **`2.0 mm → 3.0 mm`** (`119.2 × 64.4 mm` inside), while the two short
+  end walls stay `2.0 mm` thick so the box length remains **`123.2 mm`**. This
+  gives:
+  - **3.38× stiffer** upper long walls from end to end,
+  - a sturdy **`1.80 mm` wide rim behind all four snap bumps** (`0.80 mm` on the
+    `2.0 mm` short end walls),
+  - `0.95 mm`/side alignment around the `62.5 mm` poker deck.
+- **Tapered caddy guide slots:** Two `0.80 mm` deep × `1.95 mm` wide vertical
+  slots are recessed into the front and back `3.0 mm` long walls at
+  `x = +30.50 .. +32.45 mm` (`Z = 25.0 .. 43.2 mm`, leaving `2.2 mm` wall /
+  `1.00 mm` rim behind them, zero overhang). Over the top `4.0 mm`
+  (`Z = 39.2 .. 43.2 mm`), each slot flares outward `+1.0 mm` per side into a
+  `3.95 mm` lead-in funnel so the caddy self-centers when dropped in.
 
-**Tuning:** too stiff to open, lower the bumps to 0.25 mm; too weak, raise them
-to 0.35 mm (keep the recess depth ≥ bump height − skirt clearance + 0.05 mm). The 0.2 mm
-skirt clearance stays the same. If the click wears soft, reprint the lid with
-slightly taller bumps; the box doesn't change.
+### Full-height finger notches
 
-Why this lid: a slip-over lid on a rim keeps the inside of the box clear, so
-no lip eats into the pockets, and it adds only the 1.2 mm plate to the height.
-The snap bumps add retention without any size cost, and the tabs close up the
-finger notches. (Compared: sliding lid +0.4 mm and grooves crossing the
-notches; plug lid, magnets or a hinge would each grow the box 2.6–4 mm.)
+| Feature | Value | Why |
+|---|---|---|
+| Size | `22.0 mm` inner / `24.0 mm` outer width (`1.0 mm` 45° X–Y bevel at `\|y\| = 33.60 .. 34.60 mm`), `Z = 1.2 .. 43.2 mm`, R4 bottom, R2 top at `Z = 39.2 mm` | lets you grab both the poker deck and the 4 card holders off the floor while interlocking with the lid tabs to block dust |
+
+## Removable vaulted mini token caddy (`caddy.stl`)
+
+Drops straight through the `119.2 × 64.4 mm` upper opening (`x = +30.8 .. +59.3 mm`,
+`28.5 × 63.8 × 29.3 mm`, `0.30 mm` clearance on all 4 sides, resting flat at
+`Z = 13.7 mm` and stopping `0.20 mm` below the lid underside).
+
+| Feature | Value | Why |
+|---|---|---|
+| Zero-gap card-stop base | seats flat at `Z = 13.7 mm` (`0.5 mm` above the `12 mm` holders) | prevents bottom cards of the poker deck from sliding underneath the caddy |
+| Chamfered recessed vault | enclosed `2.8 mm` tall underside recess (`x = +41.6 .. +57.95 mm`, `1.2 mm` end walls at `\|y\| = 30.7 .. 31.9 mm`) with `2.0 mm` 45° stress-relief chamfers (`11.35 mm` flat bridge, `1.2 mm` ceiling) | boosts T-token cavity to ~15,940 mm³ (`50.8%` fill for 20 tokens) while tying Layer 1 into one solid perimeter frame so the `1.35 mm` right rail prints flat and stays rigid |
+| Guided left card-stop wall | `1.35 mm` thick × `65.0 mm` wide (`+0.60 mm` guide tongues on each end, `R2.0` top corners, `R0.55` vertical edges) | bounds the `89 mm` poker deck and locks positively into the box's tapered guide slots |
+| Compact open-ended cradle | `28.5 × 36.9 × 29.3 mm` outer (`Ø25.8 × 34.5 mm` semicircular U-trough, `R12.9`, `1.35 mm` walls, `R1.0` outer vertical edges) | zero gap to right wall, `0.5 mm` headroom over `Ø25 mm` tokens under lid, open front/back ends with `14 mm` U-cutouts (`Z = 11.5 mm`) |
+
+## Rim
+
+| Feature | Value | Why |
+|---|---|---|
+| Height & step | top `4.0 mm` (`Z = 39.2 .. 43.2 mm`), stepped in `1.20 mm` (`1.00 mm` skirt + `0.20 mm` clearance) | gives deep lateral grip and keeps closed height flush at `44.4 mm` |
+| Rim width | **`1.80 mm`** on both `3.0 mm` long walls, **`0.80 mm`** (2 full lines) on the `2.0 mm` short ends | keeps the rim rigid behind the snap bumps without starving the short ends |
+| Top outer chamfer | `0.6 mm` 45° | clears the lid's `0.5 mm` skirt-root fillet cleanly |
+
+## Snap bumps
+
+| Feature | Value | Why |
+|---|---|---|
+| Profile | 4× 45° trapezoid ridges on the long-wall rim: `0.35 mm` proud, `1.50 mm` tall (`0.80 mm` flat + two `0.35 mm` 45° flanks), `6.0 mm` long | `0.15 mm` interference (`0.35 - 0.20`) gives firm, bag-safe retention for the heavier deck + tokens |
+| Position | bottom `0.80 mm` above rim shoulder (`Z = 40.00 .. 41.50 mm`), centred at `x = ±39.1 mm` (`22.5 mm` from each end) | gives the lid's catch lip 4 full layers (`0.80 mm`) while leaving `0.90 mm` clear below the skirt-root fillet and staying clear of notches and guide slots |
+| Tuning | adjust `BUMP_PROUD` (`0.30 mm` softer / `0.40 mm` firmer) and keep `RECESS_DEPTH >= BUMP_PROUD - SKIRT_CLEARANCE + 0.05 mm` | tunes click stiffness without changing `SKIRT_CLEARANCE = 0.20 mm` |
+
+## Lid (`lid.stl`)
+
+| Feature | Value | Why |
+|---|---|---|
+| Plate | `1.2 mm` thick, `123.2 × 70.4 mm`, `R3.5` corners, `0.6 mm` 45° top chamfer | prints flat on the bed with a clean first layer |
+| Skirt | **`1.00 × 4.0 mm`** (`0.20 mm` clearance over rim, `0.5 mm` root fillet) | compliant enough to flex smoothly over all 4 bumps while keeping 2 full lines behind each recess |
+| Snap recesses | 4× 45° trapezoid grooves inside skirt: `0.20 mm` deep, `6.4 mm` long, full depth `1.00 .. 2.40 mm` above skirt edge, `0.80 mm` flat lip below (4 layers @ `0.2 mm`) | leaves closed bumps unloaded (`0.05 mm` gap) with `0.80 mm` (2 lines) of solid skirt behind each groove and a durable 4-layer catch lip |
+| Stepped plug tabs | two full-height tabs (`39.0 mm` hang, `R2` root fillets, `R3` tip corners, `3.0 mm` slit above floor); **`3.0 mm`** upper `28.5 mm` → 45° bevel → **`2.0 mm`** tip (`9.5 mm`); **`1.0 mm` 45° X–Y dust-seal bevel** (`23.6 → 23.2 mm` outer / `21.6 → 21.2 mm` inner, `0.20 mm` perpendicular clearance, `0.52 mm` outer / `0.48–1.48 mm` inner flat lands) | overlaps the chamfered box notch sides by **`0.80 mm`** in the card zone (blocking straight-in dust with zero knife edges), self-centers and resists wall splay, matches the box's `R2` shoulders cleanly, keeps the root **`2.25×` stronger / `3.38×` stiffer** with zero overhang, and clears the `66 mm` holders |
+
+- **Open / close:** Span the `70.4 mm` box width and push both `3 mm` slits **straight up** together to release all 4 snaps; closes symmetrically either way round (~20.1 g PLA, `44.4 mm` closed height). Elephant's-foot compensation helps first-print fit.
 
 ## Printing
 
-- **Box:** upright, open side up. No supports: the finger notches, rim, snap
-  bumps and scoops are all printable. The full-height notches split each long
-  wall into two segments; the floor, end walls and divider keep the box rigid,
-  and the lid's tabs brace the gaps when closed.
-- **Lid:** upside down (top face on the bed), skirt and tabs up. No supports:
-  the tabs are 2 mm fins standing 9.5 mm tall, and the recesses are shallow
-  grooves in a vertical face.
-- Elephant's-foot compensation helps the lid skirt fit over the rim.
-- Clearances to check on the first print: holder pocket (0.5 mm per side), lid
-  skirt (0.2 mm), tabs in the notches (0.2 mm) and the snap bump height
-  (0.3 mm).
+All three parts print flat on the bed with **no supports**:
+
+- **`box.stl`:** upright (`Z = 0`). The `Z = 25 mm` 45° inward ramp on both
+  long walls, tapered guide slots (starting right on the ramp), R2.5/R5 scoops,
+  R1.5 corner posts, rim, snap bumps, and full-height notches are support-free.
+- **`caddy.stl`:** upright (`Z = 0`). Closed `1.2 mm` vault end walls tie the
+  underside into one continuous Layer 1 frame (no brim needed), with an
+  `11.35 mm` flat bridge across the chamfered recess; semicircular cradle and
+  integrated guide tongues print cleanly flat on the bed.
+- **`lid.stl`:** upside down (`Z = 0`). Stepped tabs print thick (`3.0 mm`) at
+  the bed and bevel inward to thin (`2.0 mm`) at the tip — zero overhang.
 
 ## Files
 
 | File | What |
-|------|------|
-| `box.stl` | the box, print orientation |
-| `lid.stl` | the lid, upside down in print orientation |
-| `box_and_lid.stl` | both parts side by side on one plate |
-| `box.py` | generator: `python3 box/box.py [out_dir]` (imports `../card_holder.py`) |
-
-## Decisions
-
-- Two full-height finger notches, one in each long wall, each plugged by a lid
-  tab when closed.
-- Notches, tabs and snap bumps centred / symmetric on the box length, so the
-  lid has no front or back.
+|---|---|
+| `box.stl` | ultra-compact outer box (`123.2 × 70.4 × 43.2 mm`, `3.0 mm` upper long walls) |
+| `caddy.stl` | vaulted mini token caddy with guide tongues (`28.5 × 65.0 × 29.3 mm`) |
+| `lid.stl` | snap-fit lid with stepped `3.0 → 2.0 mm` full-height plug tabs |
+| `box_caddy_lid.stl` | all three parts arranged on one build plate (`159.7 × 148.8 × 43.2 mm`) |
+| `box.py` | parametric generator: `.venv/bin/python box.py [out_dir]` |
+| `DESIGN_RENDERS.md` | 3D component renders, annotated cross-sections, and 2D lid views (images in `assets/`) |

@@ -28,7 +28,7 @@ import numpy as np
 # Pockets
 HOLDER_LEN = 101.0
 TOKEN_LEN = 22.0
-POCKET_WIDTH = 67.0
+POCKET_WIDTH = 66.4
 POCKET_DEPTH = 12.5
 POCKET_CORNER_R = 1.5
 
@@ -43,7 +43,7 @@ FLOOR = 1.2
 
 # Derived outer dimensions
 BOX_LEN = WALL + HOLDER_LEN + DIVIDER + TOKEN_LEN + WALL  # 128.2
-BOX_WIDTH = WALL + POCKET_WIDTH + WALL                    # 71.0
+BOX_WIDTH = WALL + POCKET_WIDTH + WALL                    # 70.4
 BOX_HEIGHT = FLOOR + POCKET_DEPTH                         # 13.7
 OUTER_CORNER_R = POCKET_CORNER_R + WALL                   # 3.5
 BOTTOM_CHAMFER = 0.5

@@ -18,10 +18,10 @@ A compact 3D-printed box with a lid that holds:
 
 | | Size (mm) |
 |---|---|
-| **Box outside** | **128.2 × 71 × 13.7** |
-| Closed with lid | 128.2 × 71 × **14.9** |
-| Holder pocket (inside) | 101 × 67 × 12.5 |
-| Token pocket (inside) | 22 × 67 × 12.5 |
+| **Box outside** | **128.2 × 70.4 × 13.7** |
+| Closed with lid | 128.2 × 70.4 × **14.9** |
+| Holder pocket (inside) | 101 × 66.4 × 12.5 |
+| Token pocket (inside) | 22 × 66.4 × 12.5 |
 | Weight (PLA, approx.) | box ~27 g, lid ~16 g |
 
 The two pockets sit side by side: the token pocket runs along the holders'
@@ -31,7 +31,7 @@ The two pockets sit side by side: the token pocket runs along the holders'
 
 | Feature | Value | Why |
 |---------|-------|-----|
-| Size | 101 × 67 mm | 100 × 66 plus 0.5 mm clearance per side |
+| Size | 101 × 66.4 mm | 100 × 66 plus 0.5 mm clearance in length and 0.2 mm per side in width |
 | Depth | 12.5 mm | two 6 mm layers plus 0.5 mm headroom under the lid |
 | Corner radius | R1.5 | the holders have square corners; with 0.5 mm clearance the pocket corners can be rounded up to ~R1.7 before they touch |
 | Finger notches | one in each long wall, centred on the box length (so the lid fits either way round; this sits 11.6 mm off the holders' centre, which still grips fine), 22 mm wide, cut through the wall down to the floor top (the 1.2 mm floor stays as a sill). U-shaped: **R4 rounded bottom corners** for a fingertip, R2 rounded top edges | you can grip both layers of holders right down to the floor |
@@ -48,7 +48,7 @@ the pile needs about **13,500–16,200 mm³**.
 
 | Feature | Value | Why |
 |---------|-------|-----|
-| Size | 22 × 67 × 12.5 mm | ~17,800 mm³ usable after the scoops |
+| Size | 22 × 66.4 × 12.5 mm | ~17,600 mm³ usable after the scoops |
 | Fill with 20 T tokens | **~46%** of the pocket's volume | room for a loose, random pile; nothing has to be arranged |
 | Depth | 12.5 mm (same as the holder pocket) | a token standing on end (10 mm) still fits under the lid |
 | Width | 22 mm | wider than a token's diagonal (~11.9 mm) and wide enough for fingers |
@@ -79,7 +79,7 @@ loose and leaves room for a finger. The box is only 4 mm longer for it.
 
 | Feature | Value |
 |---------|-------|
-| Plate | 1.2 mm, 128.2 × 71 mm, R3.5 corners, 0.6 mm 45° chamfer on the top edge (it prints on the bed, where a round would overhang) |
+| Plate | 1.2 mm, 128.2 × 70.4 mm, R3.5 corners, 0.6 mm 45° chamfer on the top edge (it prints on the bed, where a round would overhang) |
 | Skirt | 0.85 mm thick, 3 mm tall; slips over the rim (0.2 mm clearance), rests on the shoulder and sits flush with the box sides; 0.5 mm fillet where it meets the plate |
 | Snap recesses | 4 matching 45° trapezoid grooves inside the skirt, **0.15 mm deep**, full depth from 0.55 to 2.0 mm above the skirt's bottom edge, 45° flanks. Below each recess is a **flat 0.4 mm lip** at full skirt thickness (2 layers at 0.2 mm) that the bump clicks past; a lip that is only a sub-layer 45° wedge would print unreliably and wear off fast. The lip stays below 0.6 mm so the closed bump still has 0.2 mm clearance, and the closed lid can lift only ~0.2 mm before the lip catches. The bump reaches only 0.1 mm into the skirt (0.3 mm bump − 0.2 mm clearance), so a 0.15 mm recess leaves it unloaded when closed while keeping ~0.7 mm of skirt (2 lines) |
 | Notch-plug tabs | one per finger notch: 21.6 mm wide (0.2 mm clearance to the notch), 2 mm thick (flush with the wall), hanging 9.5 mm below the plate with R3 rounded bottom corners; they stop 3 mm above the floor |

@@ -2,9 +2,9 @@
 """Parametric STL generator for the ultra-compact Hanabi box.
 
 Generates exact, watertight 2-manifold meshes matching BOX_DESIGN.md:
-  - box.stl           : outer box (125.2 x 70.4 x 43.2 mm), uniform 3 mm upper walls
-  - caddy.stl         : vaulted mini token caddy (28.5 x 63.8 x 29.3 mm) w/ guide tongues
-  - lid.stl           : snap-fit lid with stepped 3.0 -> 2.0 mm full-height plug tabs
+  - box.stl           : outer box (123.2 x 70.4 x 44.2 mm), 3 mm upper long walls
+  - caddy.stl         : vaulted token caddy (28.5 x 65.0 x 30.3 mm) w/ guide tongues
+  - lid.stl           : snap-fit lid with stepped 3.0 -> 2.0 mm dust-seal plug tabs
   - box_caddy_lid.stl : all three parts arranged flat on one build plate
 
 Usage:
@@ -31,7 +31,7 @@ HOLDER_LEN = 101.0
 TOKEN_LEN = 17.0           # keeps compact 123.2 mm box length (-5.0 mm vs v1)
 LOWER_POCKET_WIDTH = 66.4
 LOWER_DEPTH = 12.5         # Z = 1.2 .. 13.7 (divider & corner post height)
-VAULT_RISE = 2.8           # underside tunnel vault -> 15.3 mm clear T-token height
+VAULT_RISE = 3.8           # underside recessed vault -> 16.3 mm clear T-token height
 POCKET_CORNER_R = 1.5
 
 # T-token pocket floor scoops (coves) & far-right corner support posts
@@ -50,7 +50,7 @@ FLOOR = 1.2
 
 # Upper tier: poker cards (62.5 x 89 x 29 mm) directly on holders + vaulted mini-caddy
 CARD_BAY_LEN = 90.1        # 89.0 mm deck + 1.1 mm clearance (inside 3.0 mm upper walls)
-UPPER_HEIGHT = 29.5        # 29.0 mm deck + 0.5 mm headroom (1.0 mm over 12 mm holders)
+UPPER_HEIGHT = 30.5        # 29.0 mm deck + 1.5 mm above divider (2.0 mm headroom over 12 mm holders)
 
 # Removable vaulted mini token caddy
 CADDY_CLEARANCE = 0.30     # lateral clearance on all 4 sides inside the 3.0 mm upper ring
@@ -58,7 +58,7 @@ CADDY_TOP_CLEARANCE = 0.20 # vertical clearance under lid plate
 CADDY_FLOOR_MIN = 1.2      # ceiling thickness directly above tunnel vault
 CADDY_BASE_THICK = VAULT_RISE + CADDY_FLOOR_MIN  # 4.0 mm
 CADDY_SIDE_WALL = 1.35     # 1.35 + 25.8 + 1.35 = 28.5 mm exact!
-VAULT_CHAMFER = 2.0        # 45° stress-relief chamfers on both inside vault edges
+VAULT_CHAMFER = 3.4        # 45° stress-relief chamfers (0.4 mm vertical base, 9.55 mm bridge)
 VAULT_END_WALL = 1.2       # 3-line end walls closing both Y ends of vault into one Layer-1 frame
 
 # Tapered guide slots in box upper walls + matching guide tongues on caddy left wall
@@ -73,7 +73,7 @@ ROUND_TOKEN_CRADLE_R = ROUND_TOKEN_CRADLE_D / 2.0  # 12.9
 ROUND_TOKEN_STACK_LEN = 34.5     # 11 x 3 mm tokens (33 mm) + 1.5 mm clearance
 CRADLE_END_WALL = 1.2
 CRADLE_CUTOUT_WIDTH = 14.0
-CRADLE_CUTOUT_Z = 11.5
+CRADLE_CUTOUT_Z = 12.5
 CRADLE_CUTOUT_BOT_R = 4.0
 CRADLE_CUTOUT_TOP_R = 2.0
 
@@ -122,6 +122,8 @@ TAB_CLEARANCE_TOP = 0.20
 TAB_CLEARANCE_TIP = 0.40
 TAB_WIDTH_TOP = NOTCH_WIDTH - 2.0 * TAB_CLEARANCE_TOP            # 21.6
 TAB_WIDTH_TIP = NOTCH_WIDTH - 2.0 * TAB_CLEARANCE_TIP            # 21.2
+TAB_THICK_ROOT = 4.0                                             # 4 -> 3 mm 60° root bevel at lid plate
+TAB_ROOT_BEVEL_DEG = 60.0                                        # 60° from horizontal (1.73 mm tall)
 TAB_THICK_UPPER = UPPER_LONG_WALL                                # 3.0 (card zone)
 TAB_THICK_TIP = WALL                                             # 2.0 (holder zone)
 TAB_HANG = BOX_HEIGHT - FLOOR - OPENING_SLIT                     # 39.0
@@ -587,7 +589,7 @@ def build_caddy() -> m3d.Manifold:
 
     # 6. Enclosed recessed vault directly over the T-token pocket (x_box = +41.6 .. +57.95,
     #    |y| <= 30.70 -> 1.2 mm end walls closing Layer 1 into one solid perimeter frame)
-    #    with 2.0 mm 45° stress-relief chamfers on both inside edges (11.35 mm flat bridge)
+    #    with 3.4 mm 45° stress-relief chamfers on both inside edges (9.55 mm flat bridge)
     caddy_cx_box = (CADDY_X0 + CADDY_X1) / 2.0    # +45.05
     divider_right_box = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER  # +41.6
     vx0 = divider_right_box - caddy_cx_box        # -3.45
@@ -653,7 +655,7 @@ def _build_stepped_tab(sign_y: float) -> m3d.Manifold:
 
     if sign_y > 0:
         tab_xz = loft_xz_along_y([
-            (hy - TAB_THICK_UPPER - 1.0, ring_in),
+            (hy - TAB_THICK_ROOT - 1.0, ring_in),
             (y_ch_in, ring_in),
             (y_ch_out, ring_out),
             (hy + 1.0, ring_out),
@@ -663,8 +665,11 @@ def _build_stepped_tab(sign_y: float) -> m3d.Manifold:
             (-hy - 1.0, ring_out),
             (-y_ch_out, ring_out),
             (-y_ch_in, ring_in),
-            (-hy + TAB_THICK_UPPER + 1.0, ring_in),
+            (-hy + TAB_THICK_ROOT + 1.0, ring_in),
         ], tab_cap)
+
+    root_bevel_h = (TAB_THICK_ROOT - TAB_THICK_UPPER) * math.tan(math.radians(TAB_ROOT_BEVEL_DEG))
+    z_root_bevel_top = LID_PLATE + root_bevel_h   # 2.932 mm (closed Z = 42.47 mm, clears 42.2 mm deck!)
 
     max_hx = ht_root + NOTCH_CHAMFER_DEPTH + rr
     if sign_y > 0:
@@ -674,12 +679,16 @@ def _build_stepped_tab(sign_y: float) -> m3d.Manifold:
             (hy - TAB_THICK_TIP, tab_top_z + 1.0),
             (hy - TAB_THICK_TIP, z_step_hi),
             (hy - TAB_THICK_UPPER, z_step_lo),
-            (hy - TAB_THICK_UPPER, tab_base_z),
+            (hy - TAB_THICK_UPPER, z_root_bevel_top),
+            (hy - TAB_THICK_ROOT, LID_PLATE),
+            (hy - TAB_THICK_ROOT, tab_base_z),
         ]
     else:
         yz_poly = [
             (-hy, tab_base_z),
-            (-hy + TAB_THICK_UPPER, tab_base_z),
+            (-hy + TAB_THICK_ROOT, tab_base_z),
+            (-hy + TAB_THICK_ROOT, LID_PLATE),
+            (-hy + TAB_THICK_UPPER, z_root_bevel_top),
             (-hy + TAB_THICK_UPPER, z_step_lo),
             (-hy + TAB_THICK_TIP, z_step_hi),
             (-hy + TAB_THICK_TIP, tab_top_z + 1.0),
@@ -924,7 +933,7 @@ def main(argv: Iterable[str]) -> int:
     print_stats("box_caddy_lid", plate)
     verify_assembly(box, caddy, lid)
 
-    write_binary_stl(box, out_dir / "box.stl", "Hanabi compact box 123.2x70.4x43.2 (print orientation)")
+    write_binary_stl(box, out_dir / "box.stl", "Hanabi compact box 123.2x70.4x44.2 (print orientation)")
     write_binary_stl(caddy, out_dir / "caddy.stl", "Hanabi vaulted mini token caddy w/ guide tongues")
     write_binary_stl(lid, out_dir / "lid.stl", "Hanabi lid with stepped 3->2mm tabs (upside down)")
     write_binary_stl(plate, out_dir / "box_caddy_lid.stl", "Hanabi box, vaulted caddy, and lid on one plate")

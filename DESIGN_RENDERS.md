@@ -1,36 +1,10 @@
 # Hanabi Box — Component Renders & Cross-Sections
 
-Closed dimensions: **123.2 × 70.4 × 44.4 mm** (~86.3 g PLA total; all 3 parts
+Closed dimensions: **123.2 × 70.4 × 45.4 mm** (~89.3 g PLA total; all 3 parts
 fit on a `159.7 × 148.8 mm` plate in `box_caddy_lid.stl`, 100% support-free).
 Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 
-## 3D Component & Assembly Views
-
-### Open Box Loaded
-![Open box loaded with holders, poker deck, and guided vaulted mini-caddy](assets/render_loaded_open.png)
-
-### Exploded Assembly
-![Exploded assembly: outer box, vaulted mini-caddy, and stepped-tab snap lid](assets/render_exploded.png)
-
-### Closed Box
-![Closed box showing 4.0 mm skirt, flush full-height plug tab, and 3 mm opening slit](assets/render_closed.png)
-
-### Outer Box & T-Token Corner Posts
-![Outer box showing 4.0 mm rim, full-length 3.0 mm upper long walls, tapered guide slots, and full-height finger notches](assets/render_box.png)
-
-![Cutaway of T-token pocket highlighting the two R1.5 rounded corner support posts](assets/render_corner_posts.png)
-
-### Vaulted Mini Token Caddy
-![Vaulted mini token caddy with integrated guide tongues and rounded corners](assets/render_caddy.png)
-
-![Vaulted mini token caddy loaded with 11 round tokens](assets/render_caddy_loaded.png)
-
-![Mini token caddy underside showing chamfered 2.8 mm enclosed vault with 1.2 mm end walls](assets/render_caddy_underside.png)
-
-### Snap-Fit Lid (Print Orientation)
-![Snap lid upside down showing 1.00 x 4.0 mm skirt, snap recesses, and stepped 3.0 -> 2.0 mm tabs](assets/render_lid.png)
-
-## Annotated 2D Cross-Sections & Lid Elevations
+## 2D Cross section
 
 ### Snap Bump & `1.00 × 4.0 mm` Skirt (`X = ±39.1 mm`, 1 mm grid)
 ![Annotated snap bump and 1.00 x 4.0 mm skirt cross-section](assets/render_sec_snap.png)
@@ -52,3 +26,32 @@ Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 
 ### Dust-Seal 45° Chamfered Tab Overlap (`Z = 30 mm`, 1 mm grid)
 ![Annotated horizontal XY cross-section showing 45 degree dust-seal chamfered overlap between box wall and lid tab](assets/render_sec_dust_seal.png)
+
+### Token Caddy 2D Cross-Sections (`Y = 0` & `X = 0`, Print Orientation)
+![Annotated 2D X-Z and Y-Z cross-sections of the token caddy showing cradle, 11 round tokens, guide tongues, and enclosed 2.8 mm vault](assets/render_sec_caddy.png)
+
+## 3D View
+
+### Open Box Loaded
+![Open box loaded with holders, poker deck, and guided vaulted mini-caddy](assets/render_loaded_open.png)
+
+### Exploded Assembly
+![Exploded assembly: outer box, vaulted mini-caddy, and stepped-tab snap lid](assets/render_exploded.png)
+
+### Closed Box
+![Closed box showing 4.0 mm skirt, flush full-height plug tab, and 3 mm opening slit](assets/render_closed.png)
+
+### Outer Box & T-Token Corner Posts
+![Outer box showing 4.0 mm rim, full-length 3.0 mm upper long walls, tapered guide slots, and full-height finger notches](assets/render_box.png)
+
+![Cutaway of T-token pocket highlighting the two R1.5 rounded corner support posts](assets/render_corner_posts.png)
+
+### Token Caddy
+![Vaulted mini token caddy with integrated guide tongues and rounded corners](assets/render_caddy.png)
+
+![Vaulted mini token caddy loaded with 11 round tokens](assets/render_caddy_loaded.png)
+
+![Mini token caddy underside showing chamfered 2.8 mm enclosed vault with 1.2 mm end walls](assets/render_caddy_underside.png)
+
+### Snap-Fit Lid (Print Orientation)
+![Snap lid upside down showing 1.00 x 4.0 mm skirt, snap recesses, and stepped 3.0 -> 2.0 mm tabs](assets/render_lid.png)

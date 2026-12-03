@@ -6,7 +6,7 @@ Status: draft · Owner: phamminh · Last updated: 2026-11-30
 
 An ultra-compact, support-free 3D-printed box holding a full Hanabi set in
 **123.2 × 70.4 × 45.4 mm** (`5.0 mm` shorter than the original single-tier box)
-with **3.0 mm reinforced upper long walls and a sturdy 1.80 mm rim behind all
+with **3.0 mm reinforced upper long walls and a sturdy 1.65 mm rim behind all
 four snap bumps**:
 
 - **Left bay (direct stacked, no card tray):**
@@ -17,7 +17,7 @@ four snap bumps**:
   - **Bottom:** 20 loose T tokens (`17.0 × 66.4 mm`, `16.3 mm` clear vaulted
     height with R2.5/R5 scoops).
   - **Top:** Removable vaulted token caddy (`28.5 × 63.8 × 30.3 mm`, plus
-    `0.6 mm` guide tongues) that self-aligns into tapered guide slots in the
+    `1.0 mm` guide tongues) that self-aligns into tapered guide slots in the
     3.0 mm long walls, seats at `Z = 13.7 mm` (`0.5 mm` above the holders so no
     bottom card slides underneath), vaults upward `+3.8 mm` over the T-token
     pocket, and holds 11 round tokens (`Ø25 × 3 mm` each; `34.5 mm` horizontal
@@ -30,7 +30,7 @@ four snap bumps**:
 | **Box outside** | **123.2 × 70.4 × 44.2** |
 | **Closed with lid** | **123.2 × 70.4 × 45.4** |
 | **Total internal height (floor → lid underside)** | **43.0** (`Z = 1.2 .. 44.2 mm`) |
-| Token caddy (outside) | 28.5 × 63.8 × 30.3 (65.0 mm across guide tongues) |
+| Token caddy (outside) | 28.5 × 63.8 × 30.3 (65.8 mm across guide tongues) |
 
 ### Internal compartment dimensions (lid closed)
 
@@ -39,7 +39,7 @@ four snap bumps**:
 | **Card holder pocket** | **101.0 × 66.4 × 12.5** | 4 holders (`100 × 66 × 12`) | `Z = 1.2 .. 13.7 mm` (`R1.5` corners); `66.4 mm` width continues up to `Z = 25.0 mm` |
 | **Poker card area** | **90.4 × 64.4 × 31.0** *(above `12 mm` holders)* | 1 poker deck (`89 × 62.5 × 29`) | **43.0 mm** combined internal height with holders (`Z = 1.2 .. 44.2 mm`, `2.0 mm` total headroom); `30.5 mm` above `Z = 13.7 mm` divider; `90.4 mm` from left wall to caddy |
 | **11 round tokens (caddy cradle)** | **Ø25.8 × 34.5 × 25.5** *(cradle bottom → lid)* | 11 round tokens (`Ø25 × 33`) | Semicircular U-trough (`Z = 18.7 .. 44.2 mm`, `0.5 mm` headroom under lid) |
-| **T-token area** | **17.0 × 66.4 × 16.3 max** *(12.5 at edges)* | 20 loose T tokens (`~8,100 mm³`) | `Z = 1.2 .. 13.7 mm` pocket + `3.8 mm` caddy underside vault (`~16,485 mm³` usable, `49.1%` fill); `52.4 mm` open between corner posts |
+| **T-token area** | **17.0 × 66.4 × 16.3 max** *(12.5 at edges)* | 20 loose T tokens (`~8,100 mm³`) | `Z = 1.2 .. 13.7 mm` pocket + `3.8 mm` caddy underside vault (`~16,317 mm³` usable, `49.6%` fill); `52.4 mm` open between corner posts |
 
 ## Box
 
@@ -49,7 +49,7 @@ four snap bumps**:
 |---|---|---|
 | Holder pocket | 101.0 × 66.4 × 12.5 mm, R1.5 corners, sharp floor | tuned from real print to eliminate holder rattle |
 | Lower divider | 1.2 mm thick, `Z = 1.2 .. 13.7 mm` | separates T tokens and supports the token caddy at `Z = 13.7 mm` |
-| T-token pocket | 17.0 × 66.4 mm, `12.5 mm` box depth + `3.8 mm` chamfered caddy vault (`16.3 mm` clear height), R2.5 divider / R5 far-end scoops | ~16,485 mm³ usable (**`49.1%` fill** for 20 loose T tokens) |
+| T-token pocket | 17.0 × 66.4 mm, `12.5 mm` box depth + `3.8 mm` chamfered caddy vault (`16.3 mm` clear height), R2.5 divider / R5 far-end scoops | ~16,317 mm³ usable (**`49.6%` fill** for 20 loose T tokens) |
 | Far-right caddy support posts | two 2.0 × 7.0 mm vertical corner posts (`Z = 1.2 .. 13.7 mm`, R1.5 rounded inner corners) | reaches under the 63.8 mm caddy's right foot rail while leaving 52.4 mm of open R5 scoop in the middle |
 
 ### Upper tier (`Z = 13.7 .. 44.2 mm`) & tapered caddy guide slots
@@ -62,7 +62,7 @@ four snap bumps**:
   end walls stay `2.0 mm` thick so the box length remains **`123.2 mm`**. This
   gives:
   - **3.38× stiffer** upper long walls from end to end,
-  - a sturdy **`1.80 mm` wide rim behind all four snap bumps** (`0.80 mm` on the
+  - a sturdy **`1.65 mm` wide rim behind all four snap bumps** (`0.85 mm` on the
     `2.0 mm` short end walls),
   - `0.95 mm`/side alignment around the `62.5 mm` poker deck.
 - **Tapered caddy guide slots:** Two `0.80 mm` deep × `1.95 mm` wide vertical
@@ -87,33 +87,33 @@ Drops straight through the `119.2 × 64.4 mm` upper opening (`x = +30.8 .. +59.3
 | Feature | Value | Why |
 |---|---|---|
 | Zero-gap card-stop base | seats flat at `Z = 13.7 mm` (`0.5 mm` above the `12 mm` holders) | prevents bottom cards of the poker deck from sliding underneath the caddy |
-| Chamfered recessed vault | enclosed `3.8 mm` tall underside recess (`x = +41.6 .. +57.95 mm`, `1.2 mm` end walls at `\|y\| = 30.7 .. 31.9 mm`) with `3.4 mm` 45° stress-relief chamfers (`0.4 mm` vertical base, `9.55 mm` flat bridge, `1.2 mm` ceiling) | boosts T-token cavity to ~16,485 mm³ (`49.1%` fill for 20 tokens) while shortening the bridge under 10 mm and bracing the `1.35 mm` right rail right above Layer 2 |
-| Guided left card-stop wall | `1.35 mm` thick × `65.0 mm` wide (`+0.60 mm` guide tongues on each end, `R2.0` top corners, `R0.55` vertical edges) | bounds the `89 mm` poker deck and locks positively into the box's tapered guide slots |
+| Chamfered recessed vault | enclosed `3.8 mm` tall underside recess (`x = +41.6 .. +57.95 mm`, `3.0 mm` end walls at `\|y\| = 28.9 .. 31.9 mm`) with `3.4 mm` 45° stress-relief chamfers (`0.4 mm` vertical base, `9.55 mm` flat bridge, `1.2 mm` ceiling) | boosts T-token cavity to ~16,317 mm³ (`49.6%` fill for 20 tokens) while giving wide `3.0 mm` Layer-1 anchor pads at both ends to prevent corner lift, keeping the bridge under 10 mm, and bracing the `1.35 mm` right rail right above Layer 2 |
+| Guided left card-stop wall | `1.35 mm` thick × `65.8 mm` across tongues (`+1.00 mm` tongues on each end, `1.70 mm` thickened tongue tips, `R2.0` top corners, `R0.65` vertical edges) | bounds the `89 mm` poker deck and engages `0.70 mm` deep into each `0.80 mm` box slot (`0.10 mm`/side Y clearance, `0.125 mm`/side X clearance in the `1.95 mm` slot) for a rattle-free slide |
 | Compact open-ended cradle | `28.5 × 36.9 × 30.3 mm` outer (`Ø25.8 × 34.5 mm` semicircular U-trough, `R12.9`, `1.35 mm` walls, `R1.0` outer vertical edges) | zero gap to right wall, `0.5 mm` headroom over `Ø25 mm` tokens under lid, open front/back ends with `14 mm` U-cutouts (`Z = 12.5 mm`) |
 
 ## Rim
 
 | Feature | Value | Why |
 |---|---|---|
-| Height & step | top `4.0 mm` (`Z = 40.2 .. 44.2 mm`), stepped in `1.20 mm` (`1.00 mm` skirt + `0.20 mm` clearance) | gives deep lateral grip and keeps closed height flush at `45.4 mm` |
-| Rim width | **`1.80 mm`** on both `3.0 mm` long walls, **`0.80 mm`** (2 full lines) on the `2.0 mm` short ends | keeps the rim rigid behind the snap bumps without starving the short ends |
+| Height & step | top `4.0 mm` (`Z = 40.2 .. 44.2 mm`), stepped in `1.35 mm` on long walls (`1.20 mm` skirt + `0.15 mm` clearance) and `1.15 mm` on short ends (`1.00 mm` skirt + `0.15 mm` clearance) | gives deep lateral grip, tighter `0.15 mm` lid fit, and keeps closed height flush at `45.4 mm` |
+| Rim width | **`1.65 mm`** on both `3.0 mm` long walls (`0.85 mm` behind guide slots), **`0.85 mm`** (2+ full lines) on the `2.0 mm` short ends | keeps the rim rigid behind all 4 snap bumps while keeping 2+ full lines on short ends and guide slots |
 | Top outer chamfer | `0.6 mm` 45° | clears the lid's `0.5 mm` skirt-root fillet cleanly |
 
 ## Snap bumps
 
 | Feature | Value | Why |
 |---|---|---|
-| Profile | 4× 45° trapezoid ridges on the long-wall rim: `0.35 mm` proud, `1.50 mm` tall (`0.80 mm` flat + two `0.35 mm` 45° flanks), `6.0 mm` long | `0.15 mm` interference (`0.35 - 0.20`) gives firm, bag-safe retention for the heavier deck + tokens |
-| Position | bottom `0.80 mm` above rim shoulder (`Z = 41.00 .. 42.50 mm`), centred at `x = ±39.1 mm` (`22.5 mm` from each end) | gives the lid's catch lip 4 full layers (`0.80 mm`) while leaving `0.90 mm` clear below the skirt-root fillet and staying clear of notches and guide slots |
-| Tuning | adjust `BUMP_PROUD` (`0.30 mm` softer / `0.40 mm` firmer) and keep `RECESS_DEPTH >= BUMP_PROUD - SKIRT_CLEARANCE + 0.05 mm` | tunes click stiffness without changing `SKIRT_CLEARANCE = 0.20 mm` |
+| Profile | 4× 45° trapezoid ridges on the long-wall rim: `0.45 mm` proud, `1.50 mm` tall (`0.60 mm` flat + two `0.45 mm` 45° flanks), `6.0 mm` long | `0.30 mm` interference (`0.45 - 0.15`) doubles engagement for a crisp, bag-safe `~18–26 N` (`~1.8–2.6 kg`) 4-snap retention force |
+| Position | bottom `0.80 mm` above rim shoulder (`Z = 41.00 .. 42.50 mm`), centred at `x = ±39.1 mm` (`22.5 mm` from each end) | gives the lid's catch lip 4 full layers (`0.80 mm`) while leaving `0.75 mm` clear below the skirt-root fillet and staying clear of notches and guide slots |
+| Tuning | adjust `BUMP_PROUD` (`0.40 mm` softer / `0.50 mm` firmer) and keep `RECESS_DEPTH >= BUMP_PROUD - SKIRT_CLEARANCE + 0.05 mm` | tunes click stiffness without changing `SKIRT_CLEARANCE = 0.15 mm` |
 
 ## Lid (`lid.stl`)
 
 | Feature | Value | Why |
 |---|---|---|
 | Plate | `1.2 mm` thick, `123.2 × 70.4 mm`, `R3.5` corners, `0.6 mm` 45° top chamfer | prints flat on the bed with a clean first layer |
-| Skirt | **`1.00 × 4.0 mm`** (`0.20 mm` clearance over rim, `0.5 mm` root fillet) | compliant enough to flex smoothly over all 4 bumps while keeping 2 full lines behind each recess |
-| Snap recesses | 4× 45° trapezoid grooves inside skirt: `0.20 mm` deep, `6.4 mm` long, full depth `1.00 .. 2.40 mm` above skirt edge, `0.80 mm` flat lip below (4 layers @ `0.2 mm`) | leaves closed bumps unloaded (`0.05 mm` gap) with `0.80 mm` (2 lines) of solid skirt behind each groove and a durable 4-layer catch lip |
+| Skirt | **`1.20 × 4.0 mm`** on long walls / **`1.00 × 4.0 mm`** on short ends (`0.15 mm` clearance over rim, `0.5 mm` root fillet) | thicker long-wall skirt holds a firm snap while leaving `0.85 mm` (2+ full lines) behind each `0.35 mm` recess |
+| Snap recesses | 4× 45° trapezoid grooves inside long-wall skirt: `0.35 mm` deep, `6.4 mm` long, full depth `1.15 .. 2.40 mm` above skirt edge, `0.80 mm` flat lip below (4 layers @ `0.2 mm`) | leaves closed bumps unloaded (`0.05 mm` gap) with `0.85 mm` (2+ lines) of solid skirt behind each groove and a durable 4-layer catch lip |
 | Stepped plug tabs | two full-height tabs (`40.0 mm` hang, `R2` root fillets, `R3` tip corners, `3.0 mm` slit above floor); **`4.0 → 3.0 mm` 60° root bevel** (`1.73 mm` tall at the lid plate) → **`3.0 mm`** upper body → 45° bevel → **`2.0 mm`** tip (`9.5 mm`); **`1.0 mm` 45° X–Y dust-seal bevel** (`23.6 → 23.2 mm` outer / `21.6 → 21.2 mm` inner, `0.20 mm` perpendicular clearance, `0.52 mm` outer / `0.48–1.48 mm` inner flat lands) | eliminates the sharp 90° inner plate-to-tab corner while clearing the `29 mm` poker deck (`0.27 mm` vertical gap), overlaps the chamfered box notch sides by **`0.80 mm`** in the card zone (blocking straight-in dust), self-centers and resists wall splay, matches the box's `R2` shoulders cleanly, prints with zero overhang, and clears the `66 mm` holders |
 
 - **Open / close:** Span the `70.4 mm` box width and push both `3 mm` slits **straight up** together to release all 4 snaps; closes symmetrically either way round (~20.6 g PLA, `45.4 mm` closed height). Elephant's-foot compensation helps first-print fit.
@@ -125,10 +125,10 @@ All three parts print flat on the bed with **no supports**:
 - **`box.stl`:** upright (`Z = 0`). The `Z = 25 mm` 45° inward ramp on both
   long walls, tapered guide slots (starting right on the ramp), R2.5/R5 scoops,
   R1.5 corner posts, rim, snap bumps, and full-height notches are support-free.
-- **`caddy.stl`:** upright (`Z = 0`). Closed `1.2 mm` vault end walls tie the
-  underside into one continuous Layer 1 frame (no brim needed), with `3.4 mm`
-  45° chamfers cutting the flat bridge down to **`9.55 mm`**; semicircular
-  cradle and integrated guide tongues print cleanly flat on the bed.
+- **`caddy.stl`:** upright (`Z = 0`). Closed `3.0 mm` vault end pads tie the
+  underside into one continuous Layer 1 frame to prevent corner lifting, with
+  `3.4 mm` 45° chamfers cutting the flat bridge down to **`9.55 mm`**;
+  semicircular cradle and integrated guide tongues print cleanly flat on the bed.
 - **`lid.stl`:** upside down (`Z = 0`). Stepped tabs print thick (`3.0 mm`) at
   the bed and bevel inward to thin (`2.0 mm`) at the tip — zero overhang.
 
@@ -137,7 +137,7 @@ All three parts print flat on the bed with **no supports**:
 | File | What |
 |---|---|
 | `box.stl` | ultra-compact outer box (`123.2 × 70.4 × 44.2 mm`, `3.0 mm` upper long walls) |
-| `caddy.stl` | vaulted token caddy with guide tongues (`28.5 × 65.0 × 30.3 mm`) |
+| `caddy.stl` | vaulted token caddy with guide tongues (`28.68 × 65.8 × 30.3 mm`) |
 | `lid.stl` | snap-fit lid with stepped `3.0 → 2.0 mm` dust-seal plug tabs (`41.2 mm` print height) |
 | `box_caddy_lid.stl` | all three parts arranged on one build plate (`159.7 × 148.8 × 44.2 mm`) |
 | `box.py` | parametric generator: `.venv/bin/python box.py [out_dir]` |

@@ -59,11 +59,12 @@ CADDY_FLOOR_MIN = 1.2      # ceiling thickness directly above tunnel vault
 CADDY_BASE_THICK = VAULT_RISE + CADDY_FLOOR_MIN  # 4.0 mm
 CADDY_SIDE_WALL = 1.35     # 1.35 + 25.8 + 1.35 = 28.5 mm exact!
 VAULT_CHAMFER = 3.4        # 45° stress-relief chamfers (0.4 mm vertical base, 9.55 mm bridge)
-VAULT_END_WALL = 1.2       # 3-line end walls closing both Y ends of vault into one Layer-1 frame
+VAULT_END_WALL = 3.0       # 3.0 mm end pads closing both Y ends of vault to prevent Layer-1 corner lift
 
 # Tapered guide slots in box upper walls + matching guide tongues on caddy left wall
-GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 1.15 mm rim
-GUIDE_TONGUE_PROUD = 0.60  # extends 0.60 mm into 0.80 mm slot (0.20 mm radial clearance)
+GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 1.00 mm rim
+GUIDE_TONGUE_PROUD = 1.00  # extends 1.00 mm past 63.8 mm body -> 65.80 mm tip-to-tip (0.10 mm/side to slot)
+GUIDE_TONGUE_THICK = 1.70  # thickened tongue tips (0.125 mm/side X clearance inside 1.95 mm box slot)
 GUIDE_SLOT_CLEAR_X = 0.30  # 0.30 mm X clearance per side -> 1.95 mm nominal slot width
 GUIDE_FLARE_H = 4.0        # top 4.0 mm of slot flares outward as a lead-in funnel
 GUIDE_FLARE_EXTRA = 1.0    # flares +1.0 mm per side at Z = BOX_HEIGHT (3.95 mm top mouth)
@@ -97,11 +98,13 @@ CADDY_WIDTH = UPPER_INNER_WIDTH - 2.0 * CADDY_CLEARANCE          # 63.8
 CADDY_HEIGHT = UPPER_HEIGHT - CADDY_TOP_CLEARANCE                # 29.3
 CADDY_OUTER_R = POCKET_CORNER_R - CADDY_CLEARANCE                # 1.2
 
-# Rim & lid skirt
+# Rim & lid skirt (1.20 mm long-wall skirt for firm snap, 1.00 mm short-end skirt to protect 2 mm ends)
 RIM_HEIGHT = 4.0
-SKIRT_THICK = 1.00         # 2 full lines behind 0.15 mm recess & 0.80 mm rim on 2 mm ends
-SKIRT_CLEARANCE = 0.20
-RIM_STEP = SKIRT_THICK + SKIRT_CLEARANCE                         # 1.20 -> 1.80 mm rim on long walls!
+SKIRT_THICK_SHORT = 1.00   # 1.00 mm short-end skirt -> 0.85 mm short-end rim (2+ lines)
+SKIRT_THICK_LONG = 1.20    # 1.20 mm long-wall skirt -> 0.85 mm solid behind 0.35 mm recess, 1.65 mm rim
+SKIRT_CLEARANCE = 0.15
+RIM_STEP_SHORT = SKIRT_THICK_SHORT + SKIRT_CLEARANCE             # 1.15 -> 0.85 mm short-end rim
+RIM_STEP_LONG = SKIRT_THICK_LONG + SKIRT_CLEARANCE               # 1.35 -> 1.65 mm long-wall rim
 RIM_TOP_CHAMFER = 0.6
 
 # Lid plate & fillet
@@ -133,16 +136,16 @@ TAB_ROOT_R = 2.0           # rounded root fillets where tab meets the 4.0 mm ski
 # Snap bumps (box rim) & snap recesses (lid skirt) — kept 22.5 mm from either end
 SNAP_X_OFFSET = (BOX_LEN / 2.0) - 22.5                           # 39.1 mm
 BUMP_LEN = 6.0
-BUMP_PROUD = 0.35
-BUMP_HEIGHT = 1.50     # 0.35 lower 45° flank + 0.80 flat + 0.35 upper 45° flank
+BUMP_PROUD = 0.45      # 0.30 mm interference (0.45 - 0.15) -> crisp ~3.5x firmer snap!
+BUMP_HEIGHT = 1.50     # 0.45 lower 45° flank + 0.60 flat + 0.45 upper 45° flank
 BUMP_BOTTOM_Z = 0.80
 
-RECESS_LEN = BUMP_LEN + 2.0 * SKIRT_CLEARANCE                    # 6.4
-RECESS_DEPTH = 0.20    # 0.80 mm solid skirt behind (exact 2 lines), 0.05 mm unloaded gap
+RECESS_LEN = BUMP_LEN + 0.40                                     # 6.4 (0.20 mm/end axial play)
+RECESS_DEPTH = 0.35    # 0.85 mm solid skirt behind (2+ full lines), 0.05 mm unloaded gap
 RECESS_LIP = 0.80      # 4 full layers @ 0.2 mm below recess
-RECESS_FULL_LO = RECESS_LIP + RECESS_DEPTH                       # 1.00
+RECESS_FULL_LO = RECESS_LIP + RECESS_DEPTH                       # 1.15
 RECESS_FULL_HI = 2.40
-RECESS_TOP = RECESS_FULL_HI + RECESS_DEPTH                       # 2.60 (0.90 mm clear below fillet)
+RECESS_TOP = RECESS_FULL_HI + RECESS_DEPTH                       # 2.75 (0.75 mm clear below fillet)
 
 # Combined plate layout
 PLATE_GAP = 8.0
@@ -356,10 +359,11 @@ def build_box() -> m3d.Manifold:
         (shoulder_z, rounded_rect_ring(-hx, hx, -hy, hy, OUTER_CORNER_R)),
     ])
 
-    # 2. Stepped-in rim (Z = 40.2 .. 43.2) with 0.6 mm top outer chamfer
-    rhx = hx - RIM_STEP
-    rhy = hy - RIM_STEP
-    rr = OUTER_CORNER_R - RIM_STEP        # 2.45
+    # 2. Stepped-in rim (Z = 40.2 .. 44.2) with 0.6 mm top outer chamfer
+    #    (1.15 mm step on 2 mm short ends -> 0.85 mm rim; 1.35 mm step on 3 mm long walls -> 1.65 mm rim)
+    rhx = hx - RIM_STEP_SHORT
+    rhy = hy - RIM_STEP_LONG
+    rr = OUTER_CORNER_R - RIM_STEP_LONG   # 2.15 (concentric with lid R2.30 -> exact 0.15 mm gap!)
     rim = loft_rings([
         (shoulder_z - 0.5, rounded_rect_ring(-rhx, rhx, -rhy, rhy, rr)),
         (BOX_HEIGHT - RIM_TOP_CHAMFER, rounded_rect_ring(-rhx, rhx, -rhy, rhy, rr)),
@@ -541,10 +545,11 @@ def build_caddy() -> m3d.Manifold:
         (CADDY_BASE_THICK, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
     ])
 
-    # 2. Left card-stop wall (1.35 mm thick) extending +0.60 mm on each Y side as
-    #    integrated guide tongues (65.0 mm tip-to-tip, R2.0 top corners, R0.6 vertical edges)
-    #    that slide smoothly down the box's tapered 0.80 mm guide slots!
-    tongue_hy = chy + GUIDE_TONGUE_PROUD          # 32.50
+    # 2. Left card-stop wall (1.35 mm thick) extending +1.00 mm on each Y side as
+    #    integrated guide tongues (65.80 mm tip-to-tip -> 0.10 mm/side to 66.00 mm box slot
+    #    bottoms, 0.70 mm slot engagement per side) with thickened 1.70 mm tongue tips
+    #    (0.125 mm/side X clearance inside the 1.95 mm box slot) for a rattle-free fit!
+    tongue_hy = chy + GUIDE_TONGUE_PROUD          # 32.90 (65.80 mm tip-to-tip)
     wall_top_r = 2.0
     left_wall_yz = (
         [(-tongue_hy, 0.0), (tongue_hy, 0.0)]
@@ -557,6 +562,23 @@ def build_caddy() -> m3d.Manifold:
         (CADDY_HEIGHT + 0.5, rounded_rect_ring(-chx, -chx + CADDY_SIDE_WALL, -tongue_hy, tongue_hy, 0.55)),
     ])
     left_wall = left_wall_shape ^ left_wall_xy
+
+    # Thickened 1.70 mm tongue tips at both Y ends (|y| = 31.60 .. 32.90, centered on left wall)
+    t_extra = (GUIDE_TONGUE_THICK - CADDY_SIDE_WALL) / 2.0  # 0.175 mm per X face
+    tx0 = -chx - t_extra                                    # -14.425 (x_box = +30.625)
+    tx1 = -chx + CADDY_SIDE_WALL + t_extra                  # -12.725 (x_box = +32.325)
+    t_y_inner = chy - 0.30                                  # 31.60 (well outside 31.25 mm card edge)
+    tongue_r = 0.65
+    tip_shape = extrude_yz(left_wall_yz, tx0, tx1)
+    tip_pos = loft_rings([
+        (-0.5, rounded_rect_ring(tx0, tx1, t_y_inner, tongue_hy, tongue_r)),
+        (CADDY_HEIGHT + 0.5, rounded_rect_ring(tx0, tx1, t_y_inner, tongue_hy, tongue_r)),
+    ]) ^ tip_shape
+    tip_neg = loft_rings([
+        (-0.5, rounded_rect_ring(tx0, tx1, -tongue_hy, -t_y_inner, tongue_r)),
+        (CADDY_HEIGHT + 0.5, rounded_rect_ring(tx0, tx1, -tongue_hy, -t_y_inner, tongue_r)),
+    ]) ^ tip_shape
+    left_wall = left_wall + tip_pos + tip_neg
 
     # 3. Compact full-X cradle body (28.5 x 36.9 x 29.3 mm) with R1.0 outer vertical edges
     cradle_block = loft_rings([
@@ -588,13 +610,13 @@ def build_caddy() -> m3d.Manifold:
     caddy = caddy - end_cut_pos - end_cut_neg
 
     # 6. Enclosed recessed vault directly over the T-token pocket (x_box = +41.6 .. +57.95,
-    #    |y| <= 30.70 -> 1.2 mm end walls closing Layer 1 into one solid perimeter frame)
+    #    |y| <= 28.90 -> 3.0 mm end pads closing Layer 1 into one solid perimeter frame)
     #    with 3.4 mm 45° stress-relief chamfers on both inside edges (9.55 mm flat bridge)
     caddy_cx_box = (CADDY_X0 + CADDY_X1) / 2.0    # +45.05
     divider_right_box = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER  # +41.6
     vx0 = divider_right_box - caddy_cx_box        # -3.45
     vx1 = chx - CADDY_SIDE_WALL                   # +12.90
-    vc = VAULT_CHAMFER                            # 2.0
+    vc = VAULT_CHAMFER                            # 3.4
 
     vault_xz = [
         (vx0, -0.5),
@@ -604,7 +626,7 @@ def build_caddy() -> m3d.Manifold:
         (vx0 + vc, VAULT_RISE),
         (vx0, VAULT_RISE - vc),
     ]
-    vault_hy = chy - VAULT_END_WALL               # 30.70 (1.2 mm solid wall at each Y end)
+    vault_hy = chy - VAULT_END_WALL               # 28.90 (3.0 mm solid anchor pad at each Y end)
     caddy = caddy - extrude_xz(vault_xz, -vault_hy, +vault_hy)
     return caddy
 
@@ -717,27 +739,29 @@ def build_lid() -> m3d.Manifold:
     for i in range(FILLET_STEPS + 1):
         phi = (math.pi / 2.0) * (i / FILLET_STEPS)
         z = LID_PLATE + LID_ROOT_FILLET * (1.0 - math.cos(phi))
-        inset = SKIRT_THICK + LID_ROOT_FILLET * (1.0 - math.sin(phi))
+        f_off = LID_ROOT_FILLET * (1.0 - math.sin(phi))
+        inset_x = SKIRT_THICK_SHORT + f_off
+        inset_y = SKIRT_THICK_LONG + f_off
         cavity_rings.append((
             z,
             rounded_rect_ring(
-                -hx + inset, hx - inset,
-                -hy + inset, hy - inset,
-                OUTER_CORNER_R - inset,
+                -hx + inset_x, hx - inset_x,
+                -hy + inset_y, hy - inset_y,
+                OUTER_CORNER_R - inset_y,
             ),
         ))
     cavity_rings.append((
         skirt_top_z + 1.0,
         rounded_rect_ring(
-            -hx + SKIRT_THICK, hx - SKIRT_THICK,
-            -hy + SKIRT_THICK, hy - SKIRT_THICK,
-            OUTER_CORNER_R - SKIRT_THICK,
+            -hx + SKIRT_THICK_SHORT, hx - SKIRT_THICK_SHORT,
+            -hy + SKIRT_THICK_LONG, hy - SKIRT_THICK_LONG,
+            OUTER_CORNER_R - SKIRT_THICK_LONG,
         ),
     ))
     cavity = loft_rings(cavity_rings)
     lid = outer_shell - cavity
 
-    inner_y = hy - SKIRT_THICK
+    inner_y = hy - SKIRT_THICK_LONG
     deep_y = inner_y + RECESS_DEPTH
     overshoot = 0.25
 

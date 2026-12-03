@@ -1,13 +1,13 @@
 # Hanabi Box — Component Renders & Cross-Sections
 
-Closed dimensions: **123.2 × 70.4 × 45.4 mm** (~89.3 g PLA total; all 3 parts
+Closed dimensions: **123.2 × 70.4 × 45.4 mm** (~89.7 g PLA total; all 3 parts
 fit on a `159.7 × 148.8 mm` plate in `box_caddy_lid.stl`, 100% support-free).
 Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 
 ## 2D Cross section
 
-### Snap Bump & `1.00 × 4.0 mm` Skirt (`X = ±39.1 mm`, 1 mm grid)
-![Annotated snap bump and 1.00 x 4.0 mm skirt cross-section](assets/render_sec_snap.png)
+### Snap Bump & `1.20 × 4.0 mm` Skirt (`X = ±39.1 mm`, 1 mm grid)
+![Annotated snap bump and 1.20 x 4.0 mm long-wall skirt cross-section](assets/render_sec_snap.png)
 
 ### Longitudinal Cutaway (`Y = 0`, 5 mm grid)
 ![Annotated longitudinal XZ cross-section showing all components](assets/render_sec_xz.png)
@@ -51,7 +51,7 @@ Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 
 ![Vaulted mini token caddy loaded with 11 round tokens](assets/render_caddy_loaded.png)
 
-![Mini token caddy underside showing chamfered 2.8 mm enclosed vault with 1.2 mm end walls](assets/render_caddy_underside.png)
+![Mini token caddy underside showing chamfered 3.8 mm enclosed vault with 3.0 mm end walls](assets/render_caddy_underside.png)
 
 ### Snap-Fit Lid (Print Orientation)
 ![Snap lid upside down showing 1.00 x 4.0 mm skirt, snap recesses, and stepped 3.0 -> 2.0 mm tabs](assets/render_lid.png)

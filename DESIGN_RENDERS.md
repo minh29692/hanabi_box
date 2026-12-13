@@ -1,6 +1,6 @@
 # Hanabi Box — Component Renders & Cross-Sections
 
-Closed dimensions: **123.2 × 70.4 × 45.4 mm** (~89.7 g PLA total; all 3 parts
+Closed dimensions: **123.2 × 70.4 × 46.2 mm** (~100.0 g PLA total; all 3 parts
 fit on a `159.7 × 148.8 mm` plate in `box_caddy_lid.stl`, 100% support-free).
 Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 

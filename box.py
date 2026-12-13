@@ -2,9 +2,9 @@
 """Parametric STL generator for the ultra-compact Hanabi box.
 
 Generates exact, watertight 2-manifold meshes matching BOX_DESIGN.md:
-  - box.stl           : outer box (123.2 x 70.4 x 44.2 mm), 3 mm upper long walls
-  - caddy.stl         : vaulted token caddy (28.5 x 65.0 x 30.3 mm) w/ guide tongues
-  - lid.stl           : snap-fit lid with stepped 3.0 -> 2.0 mm dust-seal plug tabs
+  - box.stl           : outer box (123.2 x 70.4 x 45.0 mm), 2 mm floor & 3 mm upper long walls
+  - caddy.stl         : vaulted token caddy (28.5 x 65.8 x 30.3 mm) w/ 1.0 mm guide tongues
+  - lid.stl           : snap-fit lid with stepped 4->3->2 mm dust-seal plug tabs
   - box_caddy_lid.stl : all three parts arranged flat on one build plate
 
 Usage:
@@ -41,12 +41,12 @@ POST_X = 2.0               # reaches under the caddy's right foot rail (x = +57.
 POST_Y = 7.0               # reaches under the 63.8 mm caddy (|y| = 26.2..33.2)
 
 # Walls, floor, divider
-WALL = 2.0                 # lower outer walls and short end walls (Z = 0 .. 43.2)
+WALL = 2.0                 # lower outer walls and short end walls (Z = 0 .. 45.0)
 UPPER_LONG_WALL = 3.0      # both full-length long walls thicken 2->3 mm behind all 4 snap bumps
 WALL_STEP = UPPER_LONG_WALL - WALL  # 1.0 mm 45° inward ramp on both long walls
-WALL_RAMP_Z = 25.0         # ramp starts at Z = 25 mm (11.8 mm open clearance above holders)
+WALL_RAMP_Z = 25.8         # ramp starts at Z = 25.8 mm (11.8 mm open clearance above holders)
 LOWER_DIVIDER = 1.2
-FLOOR = 1.2
+FLOOR = 2.0                # 2.0 mm rigid base floor (4.63x stiffer than 1.2 mm!)
 
 # Upper tier: poker cards (62.5 x 89 x 29 mm) directly on holders + vaulted mini-caddy
 CARD_BAY_LEN = 90.1        # 89.0 mm deck + 1.1 mm clearance (inside 3.0 mm upper walls)
@@ -58,16 +58,17 @@ CADDY_TOP_CLEARANCE = 0.20 # vertical clearance under lid plate
 CADDY_FLOOR_MIN = 1.2      # ceiling thickness directly above tunnel vault
 CADDY_BASE_THICK = VAULT_RISE + CADDY_FLOOR_MIN  # 4.0 mm
 CADDY_SIDE_WALL = 1.35     # 1.35 + 25.8 + 1.35 = 28.5 mm exact!
+CARD_STOP_BUMP_PROUD = 1.40  # central bump on caddy left wall: 90.4 -> 89.0 mm exact card bay!
+CARD_STOP_BUMP_WIDTH = 36.0  # centered on left wall (aligns with cradle, clears box walls & slots)
 VAULT_CHAMFER = 3.4        # 45° stress-relief chamfers (0.4 mm vertical base, 9.55 mm bridge)
 VAULT_END_WALL = 3.0       # 3.0 mm end pads closing both Y ends of vault to prevent Layer-1 corner lift
 
 # Tapered guide slots in box upper walls + matching guide tongues on caddy left wall
-GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 1.00 mm rim
+GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 0.85 mm rim
 GUIDE_TONGUE_PROUD = 1.00  # extends 1.00 mm past 63.8 mm body -> 65.80 mm tip-to-tip (0.10 mm/side to slot)
-GUIDE_TONGUE_THICK = 1.70  # thickened tongue tips (0.125 mm/side X clearance inside 1.95 mm box slot)
-GUIDE_SLOT_CLEAR_X = 0.30  # 0.30 mm X clearance per side -> 1.95 mm nominal slot width
+GUIDE_SLOT_CLEAR_X = 0.075 # 0.075 mm X clearance/side -> 1.50 mm snug slot for 1.35 mm wall!
 GUIDE_FLARE_H = 4.0        # top 4.0 mm of slot flares outward as a lead-in funnel
-GUIDE_FLARE_EXTRA = 1.0    # flares +1.0 mm per side at Z = BOX_HEIGHT (3.95 mm top mouth)
+GUIDE_FLARE_EXTRA = 1.0    # flares +1.0 mm per side at Z = BOX_HEIGHT (3.50 mm top mouth)
 
 ROUND_TOKEN_CRADLE_D = 25.8      # Ø25.0 mm tokens + 0.8 mm diametral clearance
 ROUND_TOKEN_CRADLE_R = ROUND_TOKEN_CRADLE_D / 2.0  # 12.9
@@ -545,10 +546,9 @@ def build_caddy() -> m3d.Manifold:
         (CADDY_BASE_THICK, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
     ])
 
-    # 2. Left card-stop wall (1.35 mm thick) extending +1.00 mm on each Y side as
+    # 2. Left card-stop wall (uniform 1.35 mm thick) extending +1.00 mm on each Y side as
     #    integrated guide tongues (65.80 mm tip-to-tip -> 0.10 mm/side to 66.00 mm box slot
-    #    bottoms, 0.70 mm slot engagement per side) with thickened 1.70 mm tongue tips
-    #    (0.125 mm/side X clearance inside the 1.95 mm box slot) for a rattle-free fit!
+    #    bottoms, 0.70 mm slot engagement per side) sliding snugly inside the 1.50 mm box slot!
     tongue_hy = chy + GUIDE_TONGUE_PROUD          # 32.90 (65.80 mm tip-to-tip)
     wall_top_r = 2.0
     left_wall_yz = (
@@ -563,22 +563,28 @@ def build_caddy() -> m3d.Manifold:
     ])
     left_wall = left_wall_shape ^ left_wall_xy
 
-    # Thickened 1.70 mm tongue tips at both Y ends (|y| = 31.60 .. 32.90, centered on left wall)
-    t_extra = (GUIDE_TONGUE_THICK - CADDY_SIDE_WALL) / 2.0  # 0.175 mm per X face
-    tx0 = -chx - t_extra                                    # -14.425 (x_box = +30.625)
-    tx1 = -chx + CADDY_SIDE_WALL + t_extra                  # -12.725 (x_box = +32.325)
-    t_y_inner = chy - 0.30                                  # 31.60 (well outside 31.25 mm card edge)
-    tongue_r = 0.65
-    tip_shape = extrude_yz(left_wall_yz, tx0, tx1)
-    tip_pos = loft_rings([
-        (-0.5, rounded_rect_ring(tx0, tx1, t_y_inner, tongue_hy, tongue_r)),
-        (CADDY_HEIGHT + 0.5, rounded_rect_ring(tx0, tx1, t_y_inner, tongue_hy, tongue_r)),
-    ]) ^ tip_shape
-    tip_neg = loft_rings([
-        (-0.5, rounded_rect_ring(tx0, tx1, -tongue_hy, -t_y_inner, tongue_r)),
-        (CADDY_HEIGHT + 0.5, rounded_rect_ring(tx0, tx1, -tongue_hy, -t_y_inner, tongue_r)),
-    ]) ^ tip_shape
-    left_wall = left_wall + tip_pos + tip_neg
+    # 2b. Central card-stop bump on the left wall (-X face) to tighten card bay 90.4 -> 89.0 mm:
+    #     1.40 mm proud, 36.0 mm wide, 45° side & top lead-in chamfers, flat on bed (zero overhang)
+    bp = CARD_STOP_BUMP_PROUD                     # 1.40
+    bhy = CARD_STOP_BUMP_WIDTH / 2.0              # 18.0
+    bump_xy = [
+        (-chx + 0.3, -bhy),
+        (-chx, -bhy),
+        (-chx - bp, -bhy + bp),
+        (-chx - bp, +bhy - bp),
+        (-chx, +bhy),
+        (-chx + 0.3, +bhy),
+    ]
+    bump_extruded = m3d.CrossSection([_ensure_ccw(bump_xy)]).extrude(CADDY_HEIGHT)
+    bump_xz = [
+        (-chx + 0.3, 0.0),
+        (-chx - bp, 0.0),
+        (-chx - bp, CADDY_HEIGHT - bp),
+        (-chx, CADDY_HEIGHT),
+        (-chx + 0.3, CADDY_HEIGHT),
+    ]
+    card_stop_bump = bump_extruded ^ extrude_xz(bump_xz, -bhy - 1.0, +bhy + 1.0)
+    left_wall = left_wall + card_stop_bump
 
     # 3. Compact full-X cradle body (28.5 x 36.9 x 29.3 mm) with R1.0 outer vertical edges
     cradle_block = loft_rings([
@@ -909,11 +915,14 @@ def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -
     fill_20 = (20 * 405.0) / t_vol * 100.0
     print(f"T-token cavity   | usable={t_vol:.0f} mm3 | 20 tokens={fill_20:.1f}% fill")
 
-    # Verify poker card deck (89 x 62.5 x 29 mm) sitting directly on 12 mm holders fits cleanly
-    dx_center = (-BOX_LEN / 2.0 + WALL) + CARD_BAY_LEN / 2.0
-    deck = m3d.Manifold.cube([89.0, 62.5, 29.0], center=True).translate(
-        [dx_center, 0.0, FLOOR + 12.0 + 29.0 / 2.0]
-    )
+    # Verify poker card deck (88.9 x 62.5 x 29 mm, R3.0 corners) fits cleanly in 89.0 mm bay
+    card_bay_clear = (CADDY_X0 - CARD_STOP_BUMP_PROUD) - (-BOX_LEN / 2.0 + WALL)  # 89.00 mm exact
+    assert abs(card_bay_clear - 89.0) < 1e-6, f"Unexpected card bay length: {card_bay_clear}"
+    dx_center = (-BOX_LEN / 2.0 + WALL) + card_bay_clear / 2.0
+    deck = loft_rings([
+        (FLOOR + 12.0, rounded_rect_ring(dx_center - 44.45, dx_center + 44.45, -31.25, 31.25, 3.0)),
+        (FLOOR + 12.0 + 29.0, rounded_rect_ring(dx_center - 44.45, dx_center + 44.45, -31.25, 31.25, 3.0)),
+    ])
     ov_deck = (closed ^ deck).volume()
     deck_gap = closed.min_gap(deck, 2.0)
     assert ov_deck == 0.0, f"Card deck collision: {ov_deck} mm3"
@@ -936,7 +945,7 @@ def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -
     assert (caddy_seated ^ holders).volume() == 0.0
 
     print(
-        f"contents fit     | poker deck (89x62.5x29) gap={deck_gap:.3f} mm (OK) "
+        f"contents fit     | poker deck (88.9x62.5x29 in {card_bay_clear:.1f}mm bay) gap={deck_gap:.3f} mm (OK) "
         f"| round tokens (Ø25x34) gap={tokens_gap:.3f} mm (OK) "
         f"| caddy slide-out clear (OK)"
     )
@@ -957,7 +966,7 @@ def main(argv: Iterable[str]) -> int:
     print_stats("box_caddy_lid", plate)
     verify_assembly(box, caddy, lid)
 
-    write_binary_stl(box, out_dir / "box.stl", "Hanabi compact box 123.2x70.4x44.2 (print orientation)")
+    write_binary_stl(box, out_dir / "box.stl", "Hanabi compact box 123.2x70.4x45.0 (print orientation)")
     write_binary_stl(caddy, out_dir / "caddy.stl", "Hanabi vaulted mini token caddy w/ guide tongues")
     write_binary_stl(lid, out_dir / "lid.stl", "Hanabi lid with stepped 3->2mm tabs (upside down)")
     write_binary_stl(plate, out_dir / "box_caddy_lid.stl", "Hanabi box, vaulted caddy, and lid on one plate")

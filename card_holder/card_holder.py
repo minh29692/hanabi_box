@@ -493,6 +493,12 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
     # end stop: backdrop and guard can't go further than seated
     assert overlap(base, backdrop.translate([0.5, 0, 0])) > 0.1, "backdrop end stop missing"
     print("  end stop engages                     OK")
+    # Die pockets must never break into the backdrop slot: keep >= FRONT_SOLID_MIN of solid between them
+    slot = slot_cutter(V3_SEATED_CLEAR)
+    gaps = [die_pocket_cutter(x, y).min_gap(slot, 5.0) for x, y in die_centres(rear)]
+    print(f"  die pocket -> backdrop slot min wall {min(gaps):.2f} mm (need >= {FRONT_SOLID_MIN})  "
+          f"{'OK' if min(gaps) >= FRONT_SOLID_MIN else 'FAIL'}")
+    assert min(gaps) >= FRONT_SOLID_MIN, f"die pocket too close to the backdrop slot: {min(gaps):.3f} mm"
     cy = die_centres(rear)[0][1]
     a = DIE_SIZE / 2 + DIE_CLEAR
     print(f"  die pocket {2 * a:.1f} sq x {DIE_POCKET_DEPTH} deep | floor {BASE_TOP - DIE_POCKET_DEPTH:.1f}"

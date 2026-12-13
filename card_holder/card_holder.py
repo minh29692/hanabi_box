@@ -78,7 +78,7 @@ GUARD_WINDOW_R = 1.0
 DIE_SLOTS = 4
 DIE_SIZE = 12.0                # standard 12 mm d6
 DIE_CLEAR = 0.2                # per side -> 12.4 mm square pocket
-DIE_POCKET_DEPTH = 3.4         # leaves a 0.6 mm floor under the die
+DIE_POCKET_DEPTH = 3.0         # leaves a 1.0 mm floor under the die
 DIE_POCKET_CHAMFER = 0.5       # 45° lead-in around each opening
 DIE_SHIFT = 1.0                # pockets moved this far toward the backdrop from the foot centre
 

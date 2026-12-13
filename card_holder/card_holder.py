@@ -80,6 +80,7 @@ DIE_SIZE = 12.0                # standard 12 mm d6
 DIE_CLEAR = 0.2                # per side -> 12.4 mm square pocket
 DIE_POCKET_DEPTH = 3.4         # leaves a 0.6 mm floor under the die
 DIE_POCKET_CHAMFER = 0.5       # 45° lead-in around each opening
+DIE_SHIFT = 1.0                # pockets moved this far toward the backdrop from the foot centre
 
 PLATE_GAP = 6.0                # gap between parts on the combined plate
 ARC_SEG = 16                   # segments per 90° of arc
@@ -393,7 +394,7 @@ def die_pocket_cutter(cx: float, cy: float) -> m3d.Manifold:
 
 
 def die_centres(rear: float) -> list[tuple[float, float]]:
-    cy = rear / 2.0  # centred in the foot (rear .. 0)
+    cy = rear / 2.0 + DIE_SHIFT  # foot centre (rear .. 0), shifted toward the backdrop
     pitch = LENGTH / DIE_SLOTS
     return [(pitch * (i + 0.5), cy) for i in range(DIE_SLOTS)]
 

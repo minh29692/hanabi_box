@@ -169,13 +169,13 @@ Computed from the mesh volumes and centroids.
 
 | Base | Holder weight | Push at card tops (~88 mm) | at mid-card (~45 mm) | at backdrop top (~28.5 mm) |
 |------|---------------|---------------------------|----------------------|--------------------------|
-| **Die pockets, 4 dice seated** | ~16.2 g + 7.2 g dice | **~5.9 gf** | ~11.5 gf | ~18.2 gf |
+| **Die pockets, 4 dice seated** | ~16.2 g + 7.2 g dice | **~6.0 gf** | ~11.6 gf | ~18.4 gf |
 | Die pockets, no dice | ~16.2 g | ~5.3 gf | ~10.3 gf | ~16.2 gf |
 | (previous token-slot base, no tokens) | ~18.1 g | ~5.2 gf | ~10.2 gf | ~16.2 gf |
 | (19.4 mm foot, for reference) | ~20.5 g | ~6.7 gf | ~13 gf | ~19 gf |
 | (without the guard, 3.2 mm channel) | ~17.1 g | ~5.0 gf | ~9.8 gf | ~14.5 gf |
 
-- The dice sit ~7.9 mm in front of the tipping edge, so they add ~12% to the
+- The dice sit ~8.9 mm in front of the tipping edge, so they add ~13% to the
   push needed to tip the holder. The lighter base (the die pockets remove ~2 g
   from the rear foot) costs nothing, because that material sat close to the
   tipping edge.
@@ -212,11 +212,11 @@ a colour clue.
 | Feature | Value | Parameter |
 |---------|-------|-----------|
 | Count, placement | 4, evenly spread: centres at 12.5 / 37.5 / 62.5 / 87.5 mm along the length (not tied to card positions) | `DIE_SLOTS` |
-| Across the foot | centred in the foot depth, ~7.9 mm behind the backdrop slot | |
+| Across the foot | 1.0 mm in front of the foot's centre (centres 6.9 mm behind the backdrop slot) | `DIE_SHIFT` |
 | Shape | 12.4 × 12.4 mm square (12 mm die + 0.2 mm per side) | `DIE_SIZE`, `DIE_CLEAR` |
 | Depth | 3.4 mm, leaving a 0.6 mm floor | `DIE_POCKET_DEPTH` |
 | Lead-in | 0.5 mm × 45° chamfer around each opening (13.4 mm square at the top) | `DIE_POCKET_CHAMFER` |
-| Margins | ~1.7 mm wall behind each pocket (only ~0.4 mm of flat top between the chamfer and the 0.8 mm rear rounding), ~2.7 mm of solid in front before the backdrop slot, 12.6 mm between pockets | |
+| Margins | ~2.7 mm wall behind each pocket (~1.4 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.45–1.5 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because of the taper); 12.6 mm between pockets | |
 
 - A seated die stands 8.6 mm above the base top (12.6 mm above the table),
   well below the backdrop, so the other players can't see it.

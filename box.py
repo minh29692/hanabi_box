@@ -2,8 +2,8 @@
 """Parametric STL generator for the ultra-compact Hanabi box.
 
 Generates exact, watertight 2-manifold meshes matching BOX_DESIGN.md:
-  - box.stl           : outer box (123.2 x 70.4 x 45.0 mm), 2 mm floor & 3 mm upper long walls
-  - caddy.stl         : vaulted token caddy (28.5 x 65.8 x 30.3 mm) w/ 1.0 mm guide tongues
+  - box.stl           : outer box (136.8 x 70.4 x 45.0 mm), 2 mm floor & 3 mm upper long walls
+  - caddy.stl         : flat-base token & dice caddy (43.5 x 65.8 x 30.3 mm) w/ 14 mm finger lanes
   - lid.stl           : snap-fit lid with stepped 4->3->2 mm dust-seal plug tabs
   - box_caddy_lid.stl : all three parts arranged flat on one build plate
 
@@ -26,19 +26,17 @@ import numpy as np
 # Design parameters (mm) — directly from BOX_DESIGN.md
 # ---------------------------------------------------------------------------
 
-# Lower tier: 4 disassembled card holders (100x66x12) + 20 loose T tokens
+# Lower tier: 4 disassembled card holders (100x66x12) + 10x 12 mm d6 dice (2x5 flat)
 HOLDER_LEN = 101.0
-TOKEN_LEN = 17.0           # keeps compact 123.2 mm box length (-5.0 mm vs v1)
+DICE_POCKET_LEN = 30.6     # 25.6 mm flat floor (2x12 mm dice) + R5.0 far-end scoop -> 136.8 mm box
 LOWER_POCKET_WIDTH = 66.4
-LOWER_DEPTH = 12.5         # Z = 1.2 .. 13.7 (divider & corner post height)
-VAULT_RISE = 3.8           # underside recessed vault -> 16.3 mm clear T-token height
+LOWER_DEPTH = 12.5         # Z = 2.0 .. 14.5 (clears 12.0 mm holders & 12.0 mm lower dice by 0.5 mm)
 POCKET_CORNER_R = 1.5
 
-# T-token pocket floor scoops (coves) & far-right corner support posts
+# Lower dice pocket far-end scoop & compact corner support posts (clear of 5x12 = 60 mm dice)
 SCOOP_END_R = 5.0
-SCOOP_DIVIDER_R = 2.5
-POST_X = 2.0               # reaches under the caddy's right foot rail (x = +57.6..59.6)
-POST_Y = 7.0               # reaches under the 63.8 mm caddy (|y| = 26.2..33.2)
+POST_X = 2.0               # reaches under the caddy's right outer wall (x = +64.4..66.4)
+POST_Y = 3.0               # strictly outside 5x12 mm dice (|y| = 30.2..33.2 vs dice |y| <= 30.0)
 
 # Walls, floor, divider
 WALL = 2.0                 # lower outer walls and short end walls (Z = 0 .. 45.0)
@@ -48,20 +46,23 @@ WALL_RAMP_Z = 25.8         # ramp starts at Z = 25.8 mm (11.8 mm open clearance 
 LOWER_DIVIDER = 1.2
 FLOOR = 2.0                # 2.0 mm rigid base floor (4.63x stiffer than 1.2 mm!)
 
-# Upper tier: poker cards (62.5 x 89 x 29 mm) directly on holders + vaulted mini-caddy
-CARD_BAY_LEN = 90.1        # 89.0 mm deck + 1.1 mm clearance (inside 3.0 mm upper walls)
+# Upper tier: poker cards (88.9 x 62.5 x 29 mm) in exact 89.0 mm bay + flat-base token & dice caddy
+CARD_BAY_LEN = 89.0        # exact 89.0 mm bay flush against caddy's flat left card-stop wall
 UPPER_HEIGHT = 30.5        # 29.0 mm deck + 1.5 mm above divider (2.0 mm headroom over 12 mm holders)
 
-# Removable vaulted mini token caddy
-CADDY_CLEARANCE = 0.30     # lateral clearance on all 4 sides inside the 3.0 mm upper ring
+# Flat-base removable token & dice caddy (11 round tokens + 4 corner 1x1x2 dice towers = 8 dice)
+CADDY_CLEARANCE = 0.30     # lateral clearance on right & front/back inside the 3.0 mm upper ring
 CADDY_TOP_CLEARANCE = 0.20 # vertical clearance under lid plate
-CADDY_FLOOR_MIN = 1.2      # ceiling thickness directly above tunnel vault
-CADDY_BASE_THICK = VAULT_RISE + CADDY_FLOOR_MIN  # 4.0 mm
-CADDY_SIDE_WALL = 1.35     # 1.35 + 25.8 + 1.35 = 28.5 mm exact!
-CARD_STOP_BUMP_PROUD = 1.40  # central bump on caddy left wall: 90.4 -> 89.0 mm exact card bay!
-CARD_STOP_BUMP_WIDTH = 36.0  # centered on left wall (aligns with cradle, clears box walls & slots)
-VAULT_CHAMFER = 3.4        # 45° stress-relief chamfers (0.4 mm vertical base, 9.55 mm bridge)
-VAULT_END_WALL = 3.0       # 3.0 mm end pads closing both Y ends of vault to prevent Layer-1 corner lift
+CADDY_FLOOR_THICK = 2.0    # 100% flat solid Layer-1 floor under dice pockets & finger lanes (no vault!)
+CADDY_CRADLE_BASE_Z = 5.0  # pedestal height under Ø25.8 cradle -> 0.5 mm headroom over tokens under lid
+CADDY_SIDE_WALL = 1.35     # left card-stop wall & right outer wall thickness
+DICE_POCKET_X = 12.40      # 12.0 mm die + 0.40 mm X clearance in each corner tower
+DICE_DIVIDER_X = 1.00      # 1.0 mm divider wall bordering the 14.0 mm central finger lane
+DICE_DIVIDER_H = 26.0      # full 2-dice height (Z=2..26) so top dice stay firmly retained
+DICE_OUTER_LIP_Y = 1.00    # 1.0 mm outer retaining wall -> 12.45 mm inner Y clearance for 12 mm dice
+DICE_OUTER_LIP_H = 26.0    # full 2-dice height, bracing outer divider ears full-height & preventing spills
+DICE_INNER_SLOT_W = 8.0    # 8.0 mm wide push-up U-slot facing 14 mm round-token channel (leaves 2.2 mm braced ears)
+DICE_INNER_SLOT_Z = 4.0    # reaches down to Z = 4.0 mm (exposes both top & bottom dice inside the box!)
 
 # Tapered guide slots in box upper walls + matching guide tongues on caddy left wall
 GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 0.85 mm rim
@@ -74,30 +75,28 @@ ROUND_TOKEN_CRADLE_D = 25.8      # Ø25.0 mm tokens + 0.8 mm diametral clearance
 ROUND_TOKEN_CRADLE_R = ROUND_TOKEN_CRADLE_D / 2.0  # 12.9
 ROUND_TOKEN_STACK_LEN = 34.5     # 11 x 3 mm tokens (33 mm) + 1.5 mm clearance
 CRADLE_END_WALL = 1.2
-CRADLE_CUTOUT_WIDTH = 14.0
+CRADLE_CUTOUT_WIDTH = 14.0       # aligns flush with the 14.0 mm central finger channel!
 CRADLE_CUTOUT_Z = 12.5
 CRADLE_CUTOUT_BOT_R = 4.0
 CRADLE_CUTOUT_TOP_R = 2.0
 
 # Derived outer box dimensions
-INNER_LEN = HOLDER_LEN + LOWER_DIVIDER + TOKEN_LEN               # 119.2 (full height!)
-BOX_LEN = INNER_LEN + 2.0 * WALL                                 # 123.2 (-5.0 mm vs v1)
+INNER_LEN = HOLDER_LEN + LOWER_DIVIDER + DICE_POCKET_LEN         # 132.8 (full height!)
+BOX_LEN = INNER_LEN + 2.0 * WALL                                 # 136.8
 BOX_WIDTH = LOWER_POCKET_WIDTH + 2.0 * WALL                      # 70.4
 UPPER_INNER_WIDTH = BOX_WIDTH - 2.0 * UPPER_LONG_WALL            # 64.4
-LOWER_TOP_Z = FLOOR + LOWER_DEPTH                                # 13.7
-BOX_HEIGHT = LOWER_TOP_Z + UPPER_HEIGHT                          # 43.2
+LOWER_TOP_Z = FLOOR + LOWER_DEPTH                                # 14.5
+BOX_HEIGHT = LOWER_TOP_Z + UPPER_HEIGHT                          # 45.0
 OUTER_CORNER_R = POCKET_CORNER_R + WALL                          # 3.5
 BOTTOM_CHAMFER = 0.5
 
-# Derived caddy dimensions (drops cleanly inside 119.2 x 64.4 mm upper opening)
-CADDY_BAY_X0 = (-BOX_LEN / 2.0 + WALL) + CARD_BAY_LEN            # +30.5
-CADDY_BAY_X1 = BOX_LEN / 2.0 - WALL                              # +59.6
-CADDY_X0 = CADDY_BAY_X0 + CADDY_CLEARANCE                        # +30.8
-CADDY_X1 = CADDY_BAY_X1 - CADDY_CLEARANCE                        # +59.3
-CADDY_LEN = CADDY_X1 - CADDY_X0                                  # 28.5 exact!
-CADDY_WIDTH = UPPER_INNER_WIDTH - 2.0 * CADDY_CLEARANCE          # 63.8
-CADDY_HEIGHT = UPPER_HEIGHT - CADDY_TOP_CLEARANCE                # 29.3
-CADDY_OUTER_R = POCKET_CORNER_R - CADDY_CLEARANCE                # 1.2
+# Derived caddy dimensions (drops cleanly inside 132.8 x 64.4 mm upper opening)
+CADDY_X0 = (-BOX_LEN / 2.0 + WALL) + CARD_BAY_LEN                # +22.60 (exact 89.0 mm card bay!)
+CADDY_X1 = (BOX_LEN / 2.0 - WALL) - CADDY_CLEARANCE              # +66.10
+CADDY_LEN = CADDY_X1 - CADDY_X0                                  # 43.50 exact!
+CADDY_WIDTH = UPPER_INNER_WIDTH - 2.0 * CADDY_CLEARANCE          # 63.80
+CADDY_HEIGHT = UPPER_HEIGHT - CADDY_TOP_CLEARANCE                # 30.30
+CADDY_OUTER_R = POCKET_CORNER_R - CADDY_CLEARANCE                # 1.20
 
 # Rim & lid skirt (1.20 mm long-wall skirt for firm snap, 1.00 mm short-end skirt to protect 2 mm ends)
 RIM_HEIGHT = 4.0
@@ -424,35 +423,36 @@ def build_box() -> m3d.Manifold:
     slot_neg = extrude_xz(slot_xz, uy0 - GUIDE_SLOT_DEPTH, uy0 + 0.5)
     box = box - slot_pos - slot_neg
 
-    # 6. Lower T-token pocket (Z = 1.2 .. 13.7): 19.0 x 66.4 mm, R1.5 corners,
-    #    R2.5 divider scoop, R5 far-end scoop, MINUS two R1.5 rounded corner posts.
-    tp_x0 = hp_x1 + LOWER_DIVIDER         # +41.6
-    tp_x1 = tp_x0 + TOKEN_LEN             # +60.6
-    assert abs(tp_x1 - lx1) < 1e-9
+    # 6. Lower 10-dice pocket (Z = 2.0 .. 14.5): 30.6 x 66.4 mm, R1.5 corners, sharp divider
+    #    wall + R5.0 far-end scoop (25.6 mm flat floor for 2x5 flat 12 mm dice), MINUS two
+    #    compact 2.0 x 3.0 mm far-right caddy corner support posts (outside the 60 mm dice grid).
+    dp_x0 = hp_x1 + LOWER_DIVIDER         # +35.8
+    dp_x1 = dp_x0 + DICE_POCKET_LEN       # +66.4
+    assert abs(dp_x1 - lx1) < 1e-9
 
-    token_xy = loft_rings([
-        (FLOOR - 0.5, rounded_rect_ring(tp_x0, tp_x1, ly0, ly1, POCKET_CORNER_R)),
-        (LOWER_TOP_Z + 0.5, rounded_rect_ring(tp_x0, tp_x1, ly0, ly1, POCKET_CORNER_R)),
+    dice_xy = loft_rings([
+        (FLOOR - 0.5, rounded_rect_ring(dp_x0, dp_x1, ly0, ly1, POCKET_CORNER_R)),
+        (LOWER_TOP_Z + 0.5, rounded_rect_ring(dp_x0, dp_x1, ly0, ly1, POCKET_CORNER_R)),
     ])
-    token_xz_poly = (
-        arc_points(tp_x0 + SCOOP_DIVIDER_R, FLOOR + SCOOP_DIVIDER_R, SCOOP_DIVIDER_R, math.pi, 1.5 * math.pi)
-        + arc_points(tp_x1 - SCOOP_END_R, FLOOR + SCOOP_END_R, SCOOP_END_R, 1.5 * math.pi, 2.0 * math.pi)
-        + [(tp_x1, LOWER_TOP_Z + 0.5), (tp_x0, LOWER_TOP_Z + 0.5)]
+    dice_xz_poly = (
+        [(dp_x0, FLOOR)]
+        + arc_points(dp_x1 - SCOOP_END_R, FLOOR + SCOOP_END_R, SCOOP_END_R, 1.5 * math.pi, 2.0 * math.pi)
+        + [(dp_x1, LOWER_TOP_Z + 0.5), (dp_x0, LOWER_TOP_Z + 0.5)]
     )
-    token_xz = extrude_xz(token_xz_poly, ly0 - 1.0, ly1 + 1.0)
-    token_pocket = token_xy ^ token_xz
+    dice_xz = extrude_xz(dice_xz_poly, ly0 - 1.0, ly1 + 1.0)
+    dice_pocket = dice_xy ^ dice_xz
 
     post_r = POCKET_CORNER_R
     post_pos = loft_rings([
-        (0.0, rounded_rect_ring(tp_x1 - POST_X, tp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
-        (LOWER_TOP_Z + 1.0, rounded_rect_ring(tp_x1 - POST_X, tp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
+        (0.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
+        (LOWER_TOP_Z + 1.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
     ])
     post_neg = loft_rings([
-        (0.0, rounded_rect_ring(tp_x1 - POST_X, tp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
-        (LOWER_TOP_Z + 1.0, rounded_rect_ring(tp_x1 - POST_X, tp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
+        (0.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
+        (LOWER_TOP_Z + 1.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
     ])
-    token_pocket = token_pocket - post_pos - post_neg
-    box = box - token_pocket
+    dice_pocket = dice_pocket - post_pos - post_neg
+    box = box - dice_pocket
 
     # 7. Full-height finger notches (22 mm inner / 24 mm outer via 1.0 mm 45° X-Y dust-seal bevel,
     #    Z = 1.2 .. 43.2, R4 bottom corners, R2 top rounds at the Z = 39.2 rim shoulder)
@@ -523,32 +523,37 @@ def build_box() -> m3d.Manifold:
 
 
 # ---------------------------------------------------------------------------
-# Vaulted, zero-gap removable mini token caddy with tapered guide tongues
+# Flat-base removable token & dice caddy (11 round tokens + 8 upper dice in
+# 4 corner towers flanking two open 14.0 mm finger channels)
 # ---------------------------------------------------------------------------
 
 def build_caddy() -> m3d.Manifold:
-    """Build the vaulted mini token caddy (28.5 x 63.8 x 29.3 mm + 0.6 mm guide tongues)."""
-    chx = CADDY_LEN / 2.0                         # 14.25
+    """Build the flat-base token & dice caddy (43.5 x 63.8 x 30.3 mm + 1.0 mm guide tongues)."""
+    chx = CADDY_LEN / 2.0                         # 21.75
     chy = CADDY_WIDTH / 2.0                       # 31.90
     cradle_hy = ROUND_TOKEN_STACK_LEN / 2.0       # 17.25
     wall_outer_y = cradle_hy + CRADLE_END_WALL    # 18.45
-    cz = CADDY_BASE_THICK + ROUND_TOKEN_CRADLE_R  # 16.90 (Z_box = 30.6)
+    cradle_hx = ROUND_TOKEN_CRADLE_R + CADDY_SIDE_WALL  # 14.25 (centered cradle outer X)
+    cz = CADDY_CRADLE_BASE_Z + ROUND_TOKEN_CRADLE_R     # 17.90 (Z_box = 32.4, 0.5 mm under lid)
+    lane_hx = CRADLE_CUTOUT_WIDTH / 2.0           # 7.00 (14.0 mm open central finger lane)
+    div_outer_x = lane_hx + DICE_DIVIDER_X        # 8.00 (inner X wall of corner dice towers)
+    inner_outer_x = chx - CADDY_SIDE_WALL         # 20.40 (outer X wall of corner dice towers)
 
-    assert abs((2.0 * CADDY_SIDE_WALL + ROUND_TOKEN_CRADLE_D) - CADDY_LEN) < 1e-6
+    assert abs((inner_outer_x - div_outer_x) - DICE_POCKET_X) < 1e-6
 
-    # 1. Full 28.5 x 63.8 x 4.0 mm baseplate
+    # 1. Flat solid 43.5 x 63.8 x 2.0 mm baseplate (100% flat on bed — zero vault/bridging!)
     base_extruded = loft_rings([
         (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
         (CADDY_HEIGHT, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
     ])
     baseplate = loft_rings([
         (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
-        (CADDY_BASE_THICK, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
+        (CADDY_FLOOR_THICK, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
     ])
 
     # 2. Left card-stop wall (uniform 1.35 mm thick) extending +1.00 mm on each Y side as
-    #    integrated guide tongues (65.80 mm tip-to-tip -> 0.10 mm/side to 66.00 mm box slot
-    #    bottoms, 0.70 mm slot engagement per side) sliding snugly inside the 1.50 mm box slot!
+    #    integrated guide tongues (65.80 mm tip-to-tip -> 0.10 mm/side Y clearance to box
+    #    slots, 0.075 mm/side snug X fit inside 1.50 mm box slot)
     tongue_hy = chy + GUIDE_TONGUE_PROUD          # 32.90 (65.80 mm tip-to-tip)
     wall_top_r = 2.0
     left_wall_yz = (
@@ -563,38 +568,61 @@ def build_caddy() -> m3d.Manifold:
     ])
     left_wall = left_wall_shape ^ left_wall_xy
 
-    # 2b. Central card-stop bump on the left wall (-X face) to tighten card bay 90.4 -> 89.0 mm:
-    #     1.40 mm proud, 36.0 mm wide, 45° side & top lead-in chamfers, flat on bed (zero overhang)
-    bp = CARD_STOP_BUMP_PROUD                     # 1.40
-    bhy = CARD_STOP_BUMP_WIDTH / 2.0              # 18.0
-    bump_xy = [
-        (-chx + 0.3, -bhy),
-        (-chx, -bhy),
-        (-chx - bp, -bhy + bp),
-        (-chx - bp, +bhy - bp),
-        (-chx, +bhy),
-        (-chx + 0.3, +bhy),
+    # 3. Right outer wall (1.35 mm thick, full height, clipped to caddy outer rounded footprint)
+    right_wall = m3d.Manifold.cube([CADDY_SIDE_WALL, CADDY_WIDTH, CADDY_HEIGHT]).translate(
+        [inner_outer_x, -chy, 0.0]
+    ) ^ base_extruded
+
+    # 4. Full-X center section (|y| <= 18.45, full 30.3 mm height): contains the centered
+    #    Ø25.8 x 34.5 mm round-token cradle plus two hollowed 6.15 x 34.5 mm truss chambers
+    center_block = m3d.Manifold.cube([CADDY_LEN, 2.0 * wall_outer_y, CADDY_HEIGHT]).translate(
+        [-chx, -wall_outer_y, 0.0]
+    ) ^ base_extruded
+
+    # 5. Four corner dice-tower enclosures (|x| = 7.0 .. 21.75, |y| = 18.45 .. 31.90):
+    #    - 1.0 mm thick x 26.0 mm tall inner X dividers at |x| = 7.0..8.0 (flush with the 2-dice
+    #      stack height) leaving a completely open 14.0 mm central finger channel (|x| <= 7.0)!
+    #    - 1.0 mm thick x 26.0 mm tall solid outer Y retaining walls at |y| = 30.9..31.9 (braces
+    #      the outer divider ears full-height, prevents top dice spilling, and guides slide-up)
+    div_yz_pos = [
+        (wall_outer_y - 0.5, 0.0),
+        (chy, 0.0),
+        (chy, DICE_DIVIDER_H),
+        (wall_outer_y - 0.5, DICE_DIVIDER_H),
     ]
-    bump_extruded = m3d.CrossSection([_ensure_ccw(bump_xy)]).extrude(CADDY_HEIGHT)
-    bump_xz = [
-        (-chx + 0.3, 0.0),
-        (-chx - bp, 0.0),
-        (-chx - bp, CADDY_HEIGHT - bp),
-        (-chx, CADDY_HEIGHT),
-        (-chx + 0.3, CADDY_HEIGHT),
+    div_yz_neg = [
+        (-chy, 0.0),
+        (-wall_outer_y + 0.5, 0.0),
+        (-wall_outer_y + 0.5, DICE_DIVIDER_H),
+        (-chy, DICE_DIVIDER_H),
     ]
-    card_stop_bump = bump_extruded ^ extrude_xz(bump_xz, -bhy - 1.0, +bhy + 1.0)
-    left_wall = left_wall + card_stop_bump
+    wing_walls = []
+    for sx in (-1.0, +1.0):
+        dx0 = lane_hx if sx > 0 else -div_outer_x
+        dx1 = div_outer_x if sx > 0 else -lane_hx
+        wing_walls.append(extrude_yz(div_yz_pos, dx0, dx1))
+        wing_walls.append(extrude_yz(div_yz_neg, dx0, dx1))
 
-    # 3. Compact full-X cradle body (28.5 x 36.9 x 29.3 mm) with R1.0 outer vertical edges
-    cradle_block = loft_rings([
-        (0.0, rounded_rect_ring(-chx, chx, -wall_outer_y, wall_outer_y, 1.0)),
-        (CADDY_HEIGHT, rounded_rect_ring(-chx, chx, -wall_outer_y, wall_outer_y, 1.0)),
-    ]) ^ base_extruded
+        # Low 15.0 mm outer retaining lips spanning the corner dice pockets (|x| = 7.0 .. 21.75)
+        lx_a = lane_hx if sx > 0 else -chx
+        lx_b = chx if sx > 0 else -lane_hx
+        wing_walls.append(
+            m3d.Manifold.cube([lx_b - lx_a, DICE_OUTER_LIP_Y, DICE_OUTER_LIP_H]).translate(
+                [lx_a, chy - DICE_OUTER_LIP_Y, 0.0]
+            ) ^ base_extruded
+        )
+        wing_walls.append(
+            m3d.Manifold.cube([lx_b - lx_a, DICE_OUTER_LIP_Y, DICE_OUTER_LIP_H]).translate(
+                [lx_a, -chy, 0.0]
+            ) ^ base_extruded
+        )
 
-    caddy = baseplate + left_wall + cradle_block
+    caddy = m3d.Manifold.batch_boolean(
+        [baseplate, left_wall, right_wall, center_block, *wing_walls],
+        m3d.OpType.Add,
+    )
 
-    # 4. Cut the Ø25.8 x 34.5 mm semicircular U-trough
+    # 6. Cut the centered Ø25.8 x 34.5 mm semicircular U-trough (bottom at Z = 5.0 mm)
     cradle_poly = (
         arc_points(0.0, cz, ROUND_TOKEN_CRADLE_R, math.pi, 2.0 * math.pi, n=CRADLE_SEGMENTS)
         + [(+ROUND_TOKEN_CRADLE_R, CADDY_HEIGHT + 1.0),
@@ -602,7 +630,19 @@ def build_caddy() -> m3d.Manifold:
     )
     caddy = caddy - extrude_xz(cradle_poly, -cradle_hy, +cradle_hy)
 
-    # 5. Cut 14 mm wide U-shaped finger cutouts through both cradle end-stops
+    # 7. Hollow the two lightweight 6.15 x 34.5 mm side chambers flanking the centered cradle
+    #    down to Z = 2.0 mm (keeps 1.35 mm walls everywhere, saves ~6 g PLA & reduces warp)
+    for sx in (-1.0, +1.0):
+        hx_a = cradle_hx if sx > 0 else -inner_outer_x
+        hx_b = inner_outer_x if sx > 0 else -cradle_hx
+        hollow = loft_rings([
+            (CADDY_FLOOR_THICK, rounded_rect_ring(hx_a, hx_b, -cradle_hy, +cradle_hy, 1.0)),
+            (CADDY_HEIGHT + 1.0, rounded_rect_ring(hx_a, hx_b, -cradle_hy, +cradle_hy, 1.0)),
+        ])
+        caddy = caddy - hollow
+
+    # 8. Cut 14 mm wide U-shaped finger cutouts through both cradle end-stops, flush with
+    #    the 14.0 mm open finger channels between the four corner dice towers!
     end_cut_poly = u_notch_poly(
         cx=0.0,
         width=CRADLE_CUTOUT_WIDTH,
@@ -615,25 +655,24 @@ def build_caddy() -> m3d.Manifold:
     end_cut_neg = extrude_xz(end_cut_poly, -wall_outer_y - 0.5, -cradle_hy + 0.5)
     caddy = caddy - end_cut_pos - end_cut_neg
 
-    # 6. Enclosed recessed vault directly over the T-token pocket (x_box = +41.6 .. +57.95,
-    #    |y| <= 28.90 -> 3.0 mm end pads closing Layer 1 into one solid perimeter frame)
-    #    with 3.4 mm 45° stress-relief chamfers on both inside edges (9.55 mm flat bridge)
-    caddy_cx_box = (CADDY_X0 + CADDY_X1) / 2.0    # +45.05
-    divider_right_box = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER  # +41.6
-    vx0 = divider_right_box - caddy_cx_box        # -3.45
-    vx1 = chx - CADDY_SIDE_WALL                   # +12.90
-    vc = VAULT_CHAMFER                            # 3.4
-
-    vault_xz = [
-        (vx0, -0.5),
-        (vx1, -0.5),
-        (vx1, VAULT_RISE - vc),
-        (vx1 - vc, VAULT_RISE),
-        (vx0 + vc, VAULT_RISE),
-        (vx0, VAULT_RISE - vc),
-    ]
-    vault_hy = chy - VAULT_END_WALL               # 28.90 (3.0 mm solid anchor pad at each Y end)
-    caddy = caddy - extrude_xz(vault_xz, -vault_hy, +vault_hy)
+    # 9. Cut 8.0 mm wide push-up U-slots (down to Z = 4.0 mm) through all four 26.0 mm inner
+    #    divider walls facing the 14.0 mm round-token finger channels so you can slide both top
+    #    and bottom dice straight up WITHOUT lifting or moving the caddy out of the box!
+    dice_pocket_y = (chy - DICE_OUTER_LIP_Y) - wall_outer_y   # 12.45
+    slot_cy = wall_outer_y + dice_pocket_y / 2.0              # 24.675
+    inner_slots = []
+    for sy in (-1.0, +1.0):
+        inner_slot_poly = u_notch_poly(
+            cx=sy * slot_cy,
+            width=DICE_INNER_SLOT_W,
+            z_bot=DICE_INNER_SLOT_Z,
+            z_top=DICE_DIVIDER_H,
+            r_bot=2.5,
+            r_top=1.0,
+        )
+        inner_slots.append(extrude_yz(inner_slot_poly, lane_hx - 0.5, div_outer_x + 0.5))
+        inner_slots.append(extrude_yz(inner_slot_poly, -div_outer_x - 0.5, -lane_hx + 0.5))
+    caddy = caddy - m3d.Manifold.batch_boolean(inner_slots, m3d.OpType.Add)
     return caddy
 
 
@@ -904,19 +943,40 @@ def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -
     assert ov_caddy_lid == 0.0, f"Caddy-lid overlap: {ov_caddy_lid}"
     assert ov_lid_180 == 0.0, f"Rotated lid overlap: {ov_lid_180}"
 
-    # Verify exact usable T-token cavity volume
-    tp_x0 = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER
-    tp_x1 = BOX_LEN / 2.0 - WALL
-    probe = m3d.Manifold.cube([tp_x1 - tp_x0, LOWER_POCKET_WIDTH, LOWER_DEPTH + VAULT_RISE]).translate(
-        [tp_x0, -LOWER_POCKET_WIDTH / 2.0, FLOOR]
-    )
-    t_cavity = probe - box - caddy_seated
-    t_vol = t_cavity.volume()
-    fill_20 = (20 * 405.0) / t_vol * 100.0
-    print(f"T-token cavity   | usable={t_vol:.0f} mm3 | 20 tokens={fill_20:.1f}% fill")
+    # Verify 10 lower 12 mm d6 dice (2x5 flat at Z = 2.0 .. 14.0 mm, clearing R5 scoop & posts)
+    dp_x0 = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER  # +35.8
+    lower_dice = []
+    for ix in range(2):
+        for iy in range(5):
+            dx = dp_x0 + 0.8 + ix * 12.2 + 6.0
+            dy = -30.0 + iy * 12.0 + 6.0
+            lower_dice.append(m3d.Manifold.cube([12.0, 12.0, 12.0], center=True).translate([dx, dy, FLOOR + 6.001]))
+    lower_dice_u = m3d.Manifold.batch_boolean(lower_dice, m3d.OpType.Add)
+    ov_lower_dice = (closed ^ lower_dice_u).volume()
+    assert ov_lower_dice == 0.0, f"Lower 10-dice collision: {ov_lower_dice} mm3"
+
+    # Verify 8 upper 12 mm d6 dice (4 corner 1x1x2 towers inside caddy at Z = 16.5 .. 40.5 mm)
+    upper_dice = []
+    lane_hx = CRADLE_CUTOUT_WIDTH / 2.0
+    div_outer_x = lane_hx + DICE_DIVIDER_X
+    wall_outer_y = ROUND_TOKEN_STACK_LEN / 2.0 + CRADLE_END_WALL
+    chy = CADDY_WIDTH / 2.0
+    for sx in (-1.0, +1.0):
+        dcx = caddy_cx + sx * (div_outer_x + DICE_POCKET_X / 2.0)
+        for sy in (-1.0, +1.0):
+            dcy = sy * (wall_outer_y + (chy - DICE_OUTER_LIP_Y - wall_outer_y) / 2.0)
+            for iz in range(2):
+                dcz = LOWER_TOP_Z + CADDY_FLOOR_THICK + iz * 12.0 + 6.001
+                upper_dice.append(
+                    m3d.Manifold.cube([12.0, 12.0, 12.0], center=True).translate([dcx, dcy, dcz])
+                )
+    upper_dice_u = m3d.Manifold.batch_boolean(upper_dice, m3d.OpType.Add)
+    ov_upper_dice = (closed ^ upper_dice_u).volume()
+    assert ov_upper_dice == 0.0, f"Upper 8-dice collision: {ov_upper_dice} mm3"
+    print(f"18x 12mm dice    | lower 10 (2x5x1) ov={ov_lower_dice:.6f} | upper 8 (4x 1x1x2) ov={ov_upper_dice:.6f} (OK)")
 
     # Verify poker card deck (88.9 x 62.5 x 29 mm, R3.0 corners) fits cleanly in 89.0 mm bay
-    card_bay_clear = (CADDY_X0 - CARD_STOP_BUMP_PROUD) - (-BOX_LEN / 2.0 + WALL)  # 89.00 mm exact
+    card_bay_clear = CADDY_X0 - (-BOX_LEN / 2.0 + WALL)           # 89.00 mm exact
     assert abs(card_bay_clear - 89.0) < 1e-6, f"Unexpected card bay length: {card_bay_clear}"
     dx_center = (-BOX_LEN / 2.0 + WALL) + card_bay_clear / 2.0
     deck = loft_rings([
@@ -928,7 +988,7 @@ def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -
     assert ov_deck == 0.0, f"Card deck collision: {ov_deck} mm3"
 
     # Verify 11 round tokens (Ø25 x 34.0 mm) in horizontal caddy cradle fit cleanly
-    cz = LOWER_TOP_Z + CADDY_BASE_THICK + ROUND_TOKEN_CRADLE_R
+    cz = LOWER_TOP_Z + CADDY_CRADLE_BASE_Z + ROUND_TOKEN_CRADLE_R
     tokens_cyl = (
         m3d.Manifold.cylinder(34.0, 12.5, 12.5, circular_segments=64, center=True)
         .rotate([90.0, 0.0, 0.0])
@@ -947,7 +1007,7 @@ def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -
     print(
         f"contents fit     | poker deck (88.9x62.5x29 in {card_bay_clear:.1f}mm bay) gap={deck_gap:.3f} mm (OK) "
         f"| round tokens (Ø25x34) gap={tokens_gap:.3f} mm (OK) "
-        f"| caddy slide-out clear (OK)"
+        f"| 18x 12mm dice (OK) | caddy slide-out clear (OK)"
     )
 
 
@@ -966,10 +1026,10 @@ def main(argv: Iterable[str]) -> int:
     print_stats("box_caddy_lid", plate)
     verify_assembly(box, caddy, lid)
 
-    write_binary_stl(box, out_dir / "box.stl", "Hanabi compact box 123.2x70.4x45.0 (print orientation)")
-    write_binary_stl(caddy, out_dir / "caddy.stl", "Hanabi vaulted mini token caddy w/ guide tongues")
-    write_binary_stl(lid, out_dir / "lid.stl", "Hanabi lid with stepped 3->2mm tabs (upside down)")
-    write_binary_stl(plate, out_dir / "box_caddy_lid.stl", "Hanabi box, vaulted caddy, and lid on one plate")
+    write_binary_stl(box, out_dir / "box.stl", "Hanabi 18-dice box 136.8x70.4x45.0 (print orientation)")
+    write_binary_stl(caddy, out_dir / "caddy.stl", "Hanabi flat-base token & dice caddy w/ 14 mm finger lanes")
+    write_binary_stl(lid, out_dir / "lid.stl", "Hanabi lid with stepped 4->3->2 mm dust-seal tabs (upside down)")
+    write_binary_stl(plate, out_dir / "box_caddy_lid.stl", "Hanabi box, token/dice caddy, and lid on one plate")
 
     print(f"Wrote STLs to {out_dir}")
     return 0

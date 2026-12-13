@@ -1,6 +1,6 @@
 # Hanabi card holder — design
 
-Status: draft · Owner: phamminh · Last updated: 2026-11-17
+Status: draft · Owner: phamminh · Last updated: 2026-12-12
 
 ## Purpose
 
@@ -108,7 +108,7 @@ along one long sloped surface.
   front card (5 unsleeved cards), so the hand can't flop forward or rattle.
 - **Channel walls:** both 3 mm above the floor (top at 4 mm, level with the
   base top).
-- **Weight:** ~12.0 g.
+- **Weight:** ~10.0 g.
 - **Depth:** 33 mm (−15.77 to +17.23).
 
 ## Front guard
@@ -164,13 +164,21 @@ because the channel's front wall stops its bottom edge, so a push on a card
 tips the whole holder. Tipping forward puts the cards face down and reveals nothing.
 
 Assumptions: PLA ≈ 1.24 g/cm³ (thin parts print solid), 5 unsleeved cards
-(~8.3 g), tipping edge at the foot's rear edge.
+(~8.3 g), 12 mm d6 ≈ 1.8 g each, tipping edge at the foot's rear edge.
+Computed from the mesh volumes and centroids.
 
 | Base | Holder weight | Push at card tops (~88 mm) | at mid-card (~45 mm) | at backdrop top (~28.5 mm) |
 |------|---------------|---------------------------|----------------------|--------------------------|
-| **Tilted guard, 15.77 mm foot, 4 mm channel, 33 mm base** | ~18.1 g | **~5.2 gf** | ~10.2 gf | ~16.2 gf |
+| **Die pockets, 4 dice seated** | ~16.2 g + 7.2 g dice | **~5.9 gf** | ~11.5 gf | ~18.2 gf |
+| Die pockets, no dice | ~16.2 g | ~5.3 gf | ~10.3 gf | ~16.2 gf |
+| (previous token-slot base, no tokens) | ~18.1 g | ~5.2 gf | ~10.2 gf | ~16.2 gf |
 | (19.4 mm foot, for reference) | ~20.5 g | ~6.7 gf | ~13 gf | ~19 gf |
 | (without the guard, 3.2 mm channel) | ~17.1 g | ~5.0 gf | ~9.8 gf | ~14.5 gf |
+
+- The dice sit ~7.9 mm in front of the tipping edge, so they add ~12% to the
+  push needed to tip the holder. The lighter base (the die pockets remove ~2 g
+  from the rear foot) costs nothing, because that material sat close to the
+  tipping edge.
 
 - The foot depth is the strongest lever: every millimetre moves the tipping
   edge further behind all the weight.
@@ -180,7 +188,7 @@ Assumptions: PLA ≈ 1.24 g/cm³ (thin parts print solid), 5 unsleeved cards
 - Weight added near the rear edge barely helps; weight at the front, or a
   heavier backdrop, helps more. A 1.5 mm plate gives ~3.0 gf on the 10 mm foot.
 - The holder slides only at about 6–8 gf at the base, so it tips before it
-  slides.
+  slides, with or without dice.
 - In use: pull cards straight up rather than tilting them back toward you.
 
 ## Hand layout and card artwork
@@ -194,42 +202,37 @@ None of the current card faces fit their corner index into a 9.45 mm strip
 a narrow index (rank ~8 mm tall plus a small suit icon within 1.5–8.5 mm of the
 left edge) to the artwork, or overlap less (80% gives a 12.6 mm strip).
 
-## Clue-token slots
+## Clue-dice pockets
 
-Four plus-shaped (+) pockets in the rear foot hold I tokens as per-card clue
-markers. A token drops into either arm of the "+", so it stands **along** or
-**across** the holder; the direction records the clue (for example, across =
-colour clued, along = number clued).
+Four square pockets in the rear foot hold standard **12 mm d6** as per-card
+clue markers (bought dice, not printed). The face showing records the clue,
+for example 1–5 for a number clue and a pip/colour convention or stickers for
+a colour clue.
 
 | Feature | Value | Parameter |
 |---------|-------|-----------|
-| Count, placement | 4, evenly spread: centres at 12.5 / 37.5 / 62.5 / 87.5 mm along the length (not tied to card positions) | `TOKEN_SLOTS` |
+| Count, placement | 4, evenly spread: centres at 12.5 / 37.5 / 62.5 / 87.5 mm along the length (not tied to card positions) | `DIE_SLOTS` |
 | Across the foot | centred in the foot depth, ~7.9 mm behind the backdrop slot | |
-| Shape | cross of two 10.4 × 3.4 mm arms (token + 0.2 mm per side) | `TOKEN_CLEAR` |
-| Depth | 3 mm, leaving a 1 mm floor | `TOKEN_SLOT_DEPTH` |
-| Lead-in | 0.5 mm × 45° chamfer around each opening: arms open to 11.4 × 4.4 mm at the top | `TOKEN_SLOT_CHAMFER` |
-| Margins | ~2.7 mm wall behind each pocket (~1.4 mm of flat top between the chamfer and the rear rounding), 14 mm between openings | |
+| Shape | 12.4 × 12.4 mm square (12 mm die + 0.2 mm per side) | `DIE_SIZE`, `DIE_CLEAR` |
+| Depth | 3.4 mm, leaving a 0.6 mm floor | `DIE_POCKET_DEPTH` |
+| Lead-in | 0.5 mm × 45° chamfer around each opening (13.4 mm square at the top) | `DIE_POCKET_CHAMFER` |
+| Margins | ~1.7 mm wall behind each pocket (only ~0.4 mm of flat top between the chamfer and the 0.8 mm rear rounding), ~2.7 mm of solid in front before the backdrop slot, 12.6 mm between pockets | |
 
-**I tokens:** 10 mm long × 3 mm thick × 10 mm tall (`TOKEN_L`, `TOKEN_T`,
-`TOKEN_H`), with a 0.5 mm chamfer on **every edge**: all the way around both
-10 × 10 faces and on the four corners. Any of its four edges leads into the
-slot, so it goes in at 0°, 90°, 180° or 270° (turned within its square face),
-either face forward. A seated
-token stands 7 mm above the base top (11 mm above the table). Printed lying
-flat (10 × 10 face down, 3 mm thick), in a
-separate STL with 4 tokens (`TOKEN_COUNT`).
-
-**Fit:** 0.2 mm per side (0.1 mm printed too tight). If the tokens bind,
-raise `TOKEN_CLEAR`; if they're loose, lower it. Then regenerate.
-
-**T tokens:** seen from above, a 10 × 3 mm bar plus a 3 mm-wide stem reaching
-5 mm from the centre (10 × 6.5 mm overall). It fills 3 of the cross's 4 arms,
-so it fits pointing in any of 4 directions, and the stem's direction is the
-marker. 10 mm tall (`T_TOKEN_H`): 3 mm in the slot and 7 mm above the base,
-the same height as the I token. Same 0.2 mm
-per-side fit (the generator checks all 4 directions), 0.5 mm chamfer on both
-ends, printed standing on its T face. 4 T tokens in a separate STL
-(`T_TOKEN_COUNT`).
+- A seated die stands 8.6 mm above the base top (12.6 mm above the table),
+  well below the backdrop, so the other players can't see it.
+- **Grip:** 3.4 mm of the die is in the pocket. Spinning in place is limited
+  to ~2° by the 0.2 mm clearance (and never changes the face). Rolling to a
+  new face needs the die lifted ~2 mm first (3.4 mm depth minus the 0.5 mm
+  lead-in and the die's ~1 mm corner rounding); a sideways push just jams it
+  against the walls, and the holder slides or tips (~5–10 gf) long before the
+  die can roll. The real risks are a finger lifting a die or the holder
+  tipping over. The base can't get taller without breaking the 12 mm stack
+  (base + backdrop + guard) in the box.
+- **Fit:** the generator checks a sharp-cornered 12 mm cube drops into every
+  pocket (square and skewed 1°). If your dice are oversize or the pockets
+  print tight, raise `DIE_CLEAR`; if they rattle, lower it. Then regenerate.
+- **Storage:** 4 holders need 16 dice; the box doesn't hold them yet (see
+  Open questions).
 
 ## Rounded edges
 
@@ -266,17 +269,16 @@ Generated by [card_holder.py](card_holder.py) (Python 3 with `manifold3d` and
 `.venv/bin/python card_holder/card_holder.py` from the repo root to
 regenerate. The generator checks each mesh is closed, that the seated
 backdrop and guard don't overlap the base (or each other), that both slide out
-without snagging, that the end stop engages, and that the I and T tokens fit
+without snagging, that the end stop engages, and that a 12 mm die fits
+each pocket.
 their pockets in every direction.
 
 | File | Print orientation | Size (mm) | ~PLA |
 |------|-------------------|-----------|------|
-| **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98 bed area, 4 tall: backdrop + guard + base | 18.1 g |
-| `card_holder_base_v3_foot15p77.stl` | upright | 100 × 33 × 4, two slots (guard slot tilted), 4 token slots | 12.0 g |
+| **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98 bed area, 4 tall: backdrop + guard + base | 16.2 g |
+| `card_holder_base_v3_foot15p77.stl` | upright | 100 × 33 × 4, two slots (guard slot tilted), 4 die pockets | 10.0 g |
 | `card_holder_backdrop_v3.stl` | flat on its front face | 100 × 27 × 4 | 4.0 g |
 | `card_holder_guard_v3.stl` | flat on its card-side face | 100 × 26 × 4, 4 windows | 2.1 g |
-| `card_holder_tokens.stl` | 4 I tokens, lying flat | 49 × 10 × 3 (each 10 × 3 × 10) | 1.4 g |
-| `card_holder_t_tokens.stl` | 4 T tokens, standing on the T face | 49 × 6.5 × 10 (each 10 × 6.5 × 10) | 2.0 g |
 
 ## Decisions
 
@@ -290,10 +292,12 @@ their pockets in every direction.
   (23.1 × 15 mm, 8–23 mm above the table, 1.5 mm posts, 1 mm corner radii).
 - No ballast in the base.
 - 100 mm long, cards overlapping 85%.
-- 4 plus-shaped token slots in the rear foot (25 mm pitch, 3 mm deep, 0.2 mm
-  clearance, 0.5 mm lead-in); 10 × 3 × 10 mm I tokens in a separate STL.
-- T tokens: plan-view T filling 3 arms (10 × 6.5 mm), 10 mm tall, separate STL.
+- 4 square pockets in the rear foot for 12 mm d6 clue markers (25 mm pitch,
+  12.4 mm square, 3.4 mm deep on a 0.6 mm floor, 0.5 mm lead-in); replaces the
+  printed I/T tokens.
 
 ## Open questions
 
 - Final clearances, after the first print.
+- Dice storage: 4 holders need 16 × 12 mm d6; the box's token pocket
+  (17 × 66.4 × ~16.3 mm) holds only 5. To be solved in `box.py`.

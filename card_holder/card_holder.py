@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Parametric STL generator for the Hanabi card holder (v3), per design.md.
 
-Three printed parts on mirrored sliding 45° wedge joints, plus clue tokens:
-  - card_holder_base_v3_foot<F>.stl : base, upright (two slots, guard slot tilted, 4 token pockets)
+Three printed parts on mirrored sliding 45° wedge joints; four 12 mm d6 act as clue markers:
+  - card_holder_base_v3_foot<F>.stl : base, upright (two slots, guard slot tilted, 4 die pockets)
   - card_holder_backdrop_v3.stl     : backdrop, flat on its front face
   - card_holder_guard_v3.stl        : front guard, flat on its card-side face (4 windows)
   - card_holder_v3_plate.stl        : all three parts on one build plate
-  - card_holder_tokens.stl          : 4 I tokens, lying flat
-  - card_holder_t_tokens.stl        : 4 T tokens, standing on the T face
 
 Coordinates (assembled): X along the holder (0..100, end stop at X = 100, open end at X = 0),
 Y front/back (0 = backdrop slot rear, -Y toward the owner, +Y toward the other players), Z up
@@ -76,19 +74,12 @@ GUARD_POST = 1.5
 GUARD_WINDOW_Z = (8.0, 23.0)   # untilted part frame, above the table
 GUARD_WINDOW_R = 1.0
 
-# Clue-token pockets (in the rear foot)
-TOKEN_SLOTS = 4
-TOKEN_L = 10.0
-TOKEN_T = 3.0
-TOKEN_H = 10.0
-TOKEN_CHAMFER = 0.5
-TOKEN_CLEAR = 0.2              # per side
-TOKEN_SLOT_DEPTH = 3.0
-TOKEN_SLOT_CHAMFER = 0.5
-TOKEN_COUNT = 4
-T_TOKEN_H = 10.0
-T_TOKEN_STEM = 5.0             # stem reaches this far from the token centre
-T_TOKEN_COUNT = 4
+# Clue-die pockets (in the rear foot)
+DIE_SLOTS = 4
+DIE_SIZE = 12.0                # standard 12 mm d6
+DIE_CLEAR = 0.2                # per side -> 12.4 mm square pocket
+DIE_POCKET_DEPTH = 3.4         # leaves a 0.6 mm floor under the die
+DIE_POCKET_CHAMFER = 0.5       # 45° lead-in around each opening
 
 PLATE_GAP = 6.0                # gap between parts on the combined plate
 ARC_SEG = 16                   # segments per 90° of arc
@@ -390,24 +381,21 @@ def base_profile(rear: float, front: float) -> Poly:
     return p
 
 
-def token_pocket_cutter(cx: float, cy: float) -> m3d.Manifold:
-    a = TOKEN_L / 2 + TOKEN_CLEAR
-    b = TOKEN_T / 2 + TOKEN_CLEAR
-    c = TOKEN_SLOT_CHAMFER
-    z0 = BASE_TOP - TOKEN_SLOT_DEPTH
-    arms = []
-    for hx, hy in ((a, b), (b, a)):
-        pts = []
-        for (dx, dy, z) in ((hx, hy, z0), (hx, hy, BASE_TOP - c), (hx + c, hy + c, BASE_TOP), (hx + c, hy + c, BASE_TOP + 1)):
-            pts += [(cx + sx * dx, cy + sy * dy, z) for sx in (-1, 1) for sy in (-1, 1)]
-        arms.append(m3d.Manifold.hull_points(np.asarray(pts, dtype=np.float64)))
-    return arms[0] + arms[1]
+def die_pocket_cutter(cx: float, cy: float) -> m3d.Manifold:
+    """Square pocket for a d6 with a 45° lead-in chamfer at the top."""
+    a = DIE_SIZE / 2 + DIE_CLEAR
+    c = DIE_POCKET_CHAMFER
+    z0 = BASE_TOP - DIE_POCKET_DEPTH
+    pts = []
+    for d, z in ((a, z0), (a, BASE_TOP - c), (a + c, BASE_TOP), (a + c, BASE_TOP + 1)):
+        pts += [(cx + sx * d, cy + sy * d, z) for sx in (-1, 1) for sy in (-1, 1)]
+    return m3d.Manifold.hull_points(np.asarray(pts, dtype=np.float64))
 
 
-def token_centres(rear: float) -> list[tuple[float, float]]:
+def die_centres(rear: float) -> list[tuple[float, float]]:
     cy = rear / 2.0  # centred in the foot (rear .. 0)
-    pitch = LENGTH / TOKEN_SLOTS
-    return [(pitch * (i + 0.5), cy) for i in range(TOKEN_SLOTS)]
+    pitch = LENGTH / DIE_SLOTS
+    return [(pitch * (i + 0.5), cy) for i in range(DIE_SLOTS)]
 
 
 def build_base(tilt: float) -> tuple[m3d.Manifold, float, float]:
@@ -416,49 +404,9 @@ def build_base(tilt: float) -> tuple[m3d.Manifold, float, float]:
     backdrop_slot = slot_cutter(V3_SEATED_CLEAR)
     guard_slot = rotate_about_x(slot_cutter(GUARD_SEATED_CLEAR).mirror([0.0, 1.0, 0.0])
                                 .translate([0.0, GUARD_MIRROR, 0.0]), tilt, PIVOT)
-    pockets = [token_pocket_cutter(x, y) for x, y in token_centres(rear)]
+    pockets = [die_pocket_cutter(x, y) for x, y in die_centres(rear)]
     cut = m3d.Manifold.batch_boolean([backdrop_slot, guard_slot] + pockets, m3d.OpType.Add)
     return body - cut, rear, front
-
-
-# ---------------------------------------------------------------------------
-# Tokens
-# ---------------------------------------------------------------------------
-
-def chamfered_box(lx: float, ly: float, lz: float, c: float) -> m3d.Manifold:
-    """Box centred on the origin with every edge chamfered by c."""
-    parts = [m3d.Manifold.cube([lx, ly - 2 * c, lz - 2 * c], center=True),
-             m3d.Manifold.cube([lx - 2 * c, ly, lz - 2 * c], center=True),
-             m3d.Manifold.cube([lx - 2 * c, ly - 2 * c, lz], center=True)]
-    return m3d.Manifold.batch_hull(parts)
-
-
-def i_token() -> m3d.Manifold:
-    """Seated orientation: 10 long (X), 3 thick (Y), 10 tall (Z), bottom at Z = 0."""
-    return chamfered_box(TOKEN_L, TOKEN_T, TOKEN_H, TOKEN_CHAMFER).translate([0, 0, TOKEN_H / 2])
-
-
-def t_token() -> m3d.Manifold:
-    """Plan-view T: bar along X (10 x 3), stem toward +Y reaching T_TOKEN_STEM; Z = 0..T_TOKEN_H."""
-    c, h = TOKEN_CHAMFER, T_TOKEN_H
-    a, b = TOKEN_L / 2, TOKEN_T / 2
-
-    def chamfered_prism(full: Poly, inset: Poly) -> m3d.Manifold:
-        pts = [(x, y, z) for x, y in inset for z in (0.0, h)] + [(x, y, z) for x, y in full for z in (c, h - c)]
-        return m3d.Manifold.hull_points(np.asarray(pts, dtype=np.float64))
-
-    bar = chamfered_prism([(-a, -b), (a, -b), (a, b), (-a, b)],
-                          [(-a + c, -b + c), (a - c, -b + c), (a - c, b - c), (-a + c, b - c)])
-    stem = chamfered_prism([(-b, 0), (b, 0), (b, T_TOKEN_STEM), (-b, T_TOKEN_STEM)],
-                           [(-b + c, 0), (b - c, 0), (b - c, T_TOKEN_STEM - c), (-b + c, T_TOKEN_STEM - c)])
-    return bar + stem
-
-
-def token_row(token: m3d.Manifold, count: int, gap: float = 3.0) -> m3d.Manifold:
-    bb = token.bounding_box()
-    w = bb[3] - bb[0]
-    t = token.translate([-bb[0], -bb[1], -bb[2]])
-    return m3d.Manifold.batch_boolean([t.translate([i * (w + gap), 0, 0]) for i in range(count)], m3d.OpType.Add)
 
 
 # ---------------------------------------------------------------------------
@@ -531,13 +479,12 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
         checks[f"backdrop slide-out dx={dx:g}"] = overlap(base, backdrop.translate([-dx, 0, 0]))
         g_slid = rotate_about_x(guard_untilted.translate([-dx, 0, 0]), tilt, PIVOT)
         checks[f"guard slide-out dx={dx:g}"] = overlap(base, g_slid)
-    # Tokens: I in both arms, T in all 4 directions, sitting on the pocket floor
-    z_floor = BASE_TOP - TOKEN_SLOT_DEPTH + 0.001
-    for cx, cy in token_centres(rear)[:1]:
-        for ang in (0, 90):
-            checks[f"I token {ang}°"] = overlap(base, i_token().rotate([0, 0, ang]).translate([cx, cy, z_floor]))
-        for ang in (0, 90, 180, 270):
-            checks[f"T token {ang}°"] = overlap(base, t_token().rotate([0, 0, ang]).translate([cx, cy, z_floor]))
+    # Dice: a sharp-cornered 12 mm cube (worst case) drops into every pocket, square or skewed 1°
+    z_floor = BASE_TOP - DIE_POCKET_DEPTH + 0.001
+    die = m3d.Manifold.cube([DIE_SIZE] * 3, center=True).translate([0, 0, DIE_SIZE / 2])
+    for i, (cx, cy) in enumerate(die_centres(rear)):
+        for ang in (0, 1):
+            checks[f"die {i + 1} rot {ang:g}°"] = overlap(base, die.rotate([0, 0, ang]).translate([cx, cy, z_floor]))
     for k, v in checks.items():
         status = "OK" if v < tol else "FAIL"
         print(f"  {k:<28} overlap={v:.5f} mm³  {status}")
@@ -545,6 +492,11 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
     # end stop: backdrop and guard can't go further than seated
     assert overlap(base, backdrop.translate([0.5, 0, 0])) > 0.1, "backdrop end stop missing"
     print("  end stop engages                     OK")
+    cy = die_centres(rear)[0][1]
+    a = DIE_SIZE / 2 + DIE_CLEAR
+    print(f"  die pocket {2 * a:.1f} sq x {DIE_POCKET_DEPTH} deep | floor {BASE_TOP - DIE_POCKET_DEPTH:.1f}"
+          f" | rear wall {cy - a - rear:.2f} | to backdrop slot {TAIL_Y0 - V3_TIP_CLEAR - (cy + a):.2f}"
+          f" | die stands {DIE_SIZE - DIE_POCKET_DEPTH:.1f} above the base")
 
 
 def main(argv: Iterable[str]) -> int:
@@ -566,8 +518,6 @@ def main(argv: Iterable[str]) -> int:
     backdrop_p = backdrop_print(backdrop)
     guard_p = guard_print(guard_u)
     plate = build_plate(base_p, backdrop_p, guard_p)
-    tokens = token_row(chamfered_box(TOKEN_L, TOKEN_H, TOKEN_T, TOKEN_CHAMFER), TOKEN_COUNT)
-    t_tokens = token_row(t_token(), T_TOKEN_COUNT)
 
     foot_tag = f"{-rear:.2f}".rstrip("0").rstrip(".").replace(".", "p")
     files = [
@@ -575,8 +525,6 @@ def main(argv: Iterable[str]) -> int:
         (base_p, f"card_holder_base_v3_foot{foot_tag}.stl", "Hanabi card holder v3 base (upright)"),
         (backdrop_p, "card_holder_backdrop_v3.stl", "Hanabi card holder v3 backdrop (front face down)"),
         (guard_p, "card_holder_guard_v3.stl", "Hanabi card holder v3 front guard (card side down)"),
-        (tokens, "card_holder_tokens.stl", "Hanabi card holder I tokens x4 (flat)"),
-        (t_tokens, "card_holder_t_tokens.stl", "Hanabi card holder T tokens x4 (standing)"),
     ]
     print("checks:")
     verify(base, backdrop, guard_s, guard_u, tilt, rear)

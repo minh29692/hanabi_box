@@ -1,159 +1,157 @@
-#!/usr/bin/env python3
-"""Parametric STL generator for the ultra-compact Hanabi box.
+"""Parametric CAD generator for the 4-part full-cover telescoping Hanabi box.
 
-Generates exact, watertight 2-manifold meshes matching BOX_DESIGN.md:
-  - box.stl           : outer box (136.8 x 70.4 x 45.0 mm), 2 mm floor & 3 mm upper long walls
-  - caddy.stl         : flat-base token & dice caddy (43.5 x 65.8 x 30.3 mm) w/ 14 mm finger lanes
-  - lid.stl           : snap-fit lid with stepped 4->3->2 mm dust-seal plug tabs
-  - box_caddy_lid.stl : all three parts arranged flat on one build plate
+Closed outer dimensions: 134.5 x 74.7 x 47.5 mm (all 4 parts 100% support-free, single-plate 209 x 157 mm).
+Holds:
+  - Bottom left:  4 disassembled card holders (100 x 33 x 6 mm each, stacked 2x2 = 100 x 66 x 12 mm)
+  - Top left:     removable flat-base card caddy (92.5 mm deck tray + 4.6 mm flush bumpers = 97.1 x 66.4 x 30.8 mm)
+                  holding 1 poker deck (88.9 x 62.5 x 29.0 mm, R3); doubles as a tabletop draw-pile tray
+  - Bottom right: 20x 12 mm d6 dice (2 x 5 x 2 = 24.0 x 60.0 x 24.0 mm in snug 24.8 mm pocket, 1.2 mm floor)
+                  with anti-fallout finger cutouts on front, back, and twin y = ±18 mm right end
+  - Top right:    minimal-height flat-base token caddy (28.8 x 66.4 x 19.4 mm, 1.2 mm floor) holding 11 round
+                  tokens (Ø25 x 3 mm) in two identical flat circular wells (6 + 5 tokens, 18 mm tall)
+
+Closure:
+  - 100% symmetric full-cover telescoping lid (closes either way round!) covering ALL side finger
+    cutouts down to the Z = 4.5 mm plinth, with 4 symmetric snap detents and shallow 14 x 4.5 mm
+    bottom thumb cutouts over solid inner box walls.
 
 Usage:
-  python3 box.py [out_dir]
+    .venv/bin/python box.py [output_dir]
 """
 
 from __future__ import annotations
 
 import math
-import struct
 import sys
 from pathlib import Path
-from typing import Iterable
 
 import manifold3d as m3d
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# Design parameters (mm) — directly from BOX_DESIGN.md
+# Design parameters (all in mm)
 # ---------------------------------------------------------------------------
 
-# Lower tier: 4 disassembled card holders (100x66x12) + 10x 12 mm d6 dice (2x5 flat)
-HOLDER_LEN = 101.0
-DICE_POCKET_LEN = 30.6     # 25.6 mm flat floor (2x12 mm dice) + R5.0 far-end scoop -> 136.8 mm box
-LOWER_POCKET_WIDTH = 66.4
-LOWER_DEPTH = 12.5         # Z = 2.0 .. 14.5 (clears 12.0 mm holders & 12.0 mm lower dice by 0.5 mm)
+# Lower tier: 4 card holders (100 x 66 x 12) + divider + 20x 12 mm d6 dice (2 x 5 x 2 = 24 x 60 x 24)
+HOLDER_LEN = 100.8          # 100.0 + 0.8 clearance (compact lower floor!)
+LOWER_DIVIDER = 1.2         # separates holders from 2-high dice pocket (Z = 2.0 .. 26.4)
+DICE_POCKET_LEN = 24.8      # 24.0 (2 rows) + 0.8 X clearance (snug! token caddy overhangs 3.1 mm over divider)
+INNER_WIDTH = 67.0          # 66.0 holders (+0.5/side); 66.4 card caddy -> 63.8 inside for 62.5 deck!
 POCKET_CORNER_R = 1.5
 
-# Lower dice pocket far-end scoop & compact corner support posts (clear of 5x12 = 60 mm dice)
-SCOOP_END_R = 5.0
-POST_X = 2.0               # reaches under the caddy's right outer wall (x = +64.4..66.4)
-POST_Y = 3.0               # strictly outside 5x12 mm dice (|y| = 30.2..33.2 vs dice |y| <= 30.0)
+FLOOR = 2.0                 # rigid 2.0 mm floor under wide 100.8 mm card-holder bay (zero flex!)
+DICE_FLOOR = 1.2            # 1.2 mm floor under compact 24.8 mm dice pocket (boxed in by 4.5 mm plinth!)
+DICE_STACK_H = 24.0         # 2 stacked 12 mm d6 dice
+DICE_CLEAR_Z = 0.4          # clearance under minimal token caddy
+DICE_TOP_Z = DICE_FLOOR + DICE_STACK_H + DICE_CLEAR_Z            # 25.6 (-0.8 mm lower!)
 
-# Walls, floor, divider
-WALL = 2.0                 # lower outer walls and short end walls (Z = 0 .. 45.0)
-UPPER_LONG_WALL = 3.0      # both full-length long walls thicken 2->3 mm behind all 4 snap bumps
-WALL_STEP = UPPER_LONG_WALL - WALL  # 1.0 mm 45° inward ramp on both long walls
-WALL_RAMP_Z = 25.8         # ramp starts at Z = 25.8 mm (11.8 mm open clearance above holders)
-LOWER_DIVIDER = 1.2
-FLOOR = 2.0                # 2.0 mm rigid base floor (4.63x stiffer than 1.2 mm!)
+# Full-depth 2.9 mm front & back lower side ledges in the 20-dice pocket (Z = 1.2 .. 25.6 mm):
+# narrows dice pocket Y from 67.0 -> 61.2 mm (1.2 mm play for 5x 12 mm dice -> zero rattle!)
+# and gives the flat token caddy rock-solid full-edge front & back support!
+DICE_LEDGE_Y = 2.9          # 67.0 - 2 * 2.9 = 61.2 mm exact inner Y width for 60.0 mm 5-die row!
+DICE_POCKET_CORNER_R = 1.2  # clears even sharp 90° cubes by 0.20 mm radially!
 
-# Upper tier: poker cards (88.9 x 62.5 x 29 mm) in exact 89.0 mm bay + flat-base token & dice caddy
-CARD_BAY_LEN = 89.0        # exact 89.0 mm bay flush against caddy's flat left card-stop wall
-UPPER_HEIGHT = 30.5        # 29.0 mm deck + 1.5 mm above divider (2.0 mm headroom over 12 mm holders)
+# Removable flat-base card caddy (sits directly on 12 mm holders at Z = 14.0 .. 44.8 mm)
+CARD_CADDY_CLEARANCE = 0.30
+CARD_CADDY_FLOOR = 1.2      # flat solid Layer-1 base (6 layers @ 0.2 mm)
+CARD_CADDY_SIDE_WALL = 1.3  # sturdy 3-perimeter side walls -> 63.8 mm inside (0.65 mm/side for 62.5 deck)
+CARD_CADDY_END_WALL = 1.5   # left and right deck walls
+CARD_BAY_LEN = 89.5         # snug fit for 88.9 mm poker deck (+0.30 mm/end)
+CARD_CADDY_MAIN_LEN = CARD_BAY_LEN + 2.0 * CARD_CADDY_END_WALL   # 92.50 (zero dead bay!)
+CARD_CADDY_BUMPER_X = 4.6   # flush corner bumpers kissing token caddy at 0.30 mm clearance (zero rattle!)
+CARD_CADDY_LEN = CARD_CADDY_MAIN_LEN + CARD_CADDY_BUMPER_X       # 97.10
+CARD_CADDY_WIDTH = INNER_WIDTH - 2.0 * CARD_CADDY_CLEARANCE      # 66.40
+CARD_CADDY_HEIGHT = 30.8    # 1.2 floor + 29.6 walls (Z_box = 14.0 .. 44.8 -> 0.9 mm under lid ceiling)
+CARD_CADDY_OUTER_R = 1.2
+CARD_BAY_CORNER_R = 3.0     # matches poker card R3 corners
+CARD_CADDY_RIGHT_SLOT_W = 50.0  # y = +/-25.0 mm: flush w/ corner bumpers AND clears both token -X U-slots!
+CARD_CADDY_BUMPER_Y = CARD_CADDY_WIDTH / 2.0 - CARD_CADDY_RIGHT_SLOT_W / 2.0  # 8.20 (flush w/ 50 mm slot!)
 
-# Flat-base removable token & dice caddy (11 round tokens + 4 corner 1x1x2 dice towers = 8 dice)
-CADDY_CLEARANCE = 0.30     # lateral clearance on right & front/back inside the 3.0 mm upper ring
-CADDY_TOP_CLEARANCE = 0.20 # vertical clearance under lid plate
-CADDY_FLOOR_THICK = 2.0    # 100% flat solid Layer-1 floor under dice pockets & finger lanes (no vault!)
-CADDY_CRADLE_BASE_Z = 5.0  # pedestal height under Ø25.8 cradle -> 0.5 mm headroom over tokens under lid
-CADDY_SIDE_WALL = 1.35     # left card-stop wall & right outer wall thickness
-DICE_POCKET_X = 12.40      # 12.0 mm die + 0.40 mm X clearance in each corner tower
-DICE_DIVIDER_X = 1.00      # 1.0 mm divider wall bordering the 14.0 mm central finger lane
-DICE_DIVIDER_H = 26.0      # full 2-dice height (Z=2..26) so top dice stay firmly retained
-DICE_OUTER_LIP_Y = 1.00    # 1.0 mm outer retaining wall -> 12.45 mm inner Y clearance for 12 mm dice
-DICE_OUTER_LIP_H = 26.0    # full 2-dice height, bracing outer divider ears full-height & preventing spills
-DICE_INNER_SLOT_W = 8.0    # 8.0 mm wide push-up U-slot facing 14 mm round-token channel (leaves 2.2 mm braced ears)
-DICE_INNER_SLOT_Z = 4.0    # reaches down to Z = 4.0 mm (exposes both top & bottom dice inside the box!)
+# Minimal-height flat-base token caddy (two flat circular stacks: 6 + 5 tokens, 18.0 mm tall)
+CADDY_CLEARANCE = 0.30
+CADDY_FLOOR = 1.2           # flat solid Layer-1 floor (6 layers @ 0.2 mm)
+CADDY_WELL_D = 25.8         # Ø25.0 mm tokens + 0.8 mm diametral clearance
+CADDY_WELL_R = CADDY_WELL_D / 2.0                                # 12.9
+CADDY_WELL_DEPTH = 18.2     # 6 x 3.0 mm tokens (18.0 mm) + 0.2 mm lip
+CADDY_HEIGHT = CADDY_FLOOR + CADDY_WELL_DEPTH                    # 19.4 (Z_box = 25.6 .. 45.0)
+CADDY_WELL_CY = 18.0        # aligns EXACTLY with die seams at y = +/-18 mm (Die 1|2 and Die 4|5)!
+CADDY_SLOT_W = 14.0         # 14.0 mm wide finger U-slots on BOTH -X and +X sides of each well
+CADDY_SLOT_Z = 2.8          # reaches 1.6 mm above well floor (exposes bottom token!)
+CADDY_OUTER_R = 1.2
+TOKEN_CADDY_LEN = 28.8      # 1.5 wall + 25.8 well + 1.5 wall (overhangs 3.1 mm left of lower divider!)
 
-# Tapered guide slots in box upper walls + matching guide tongues on caddy left wall
-GUIDE_SLOT_DEPTH = 0.80    # recessed into 3.0 mm wall -> leaves 2.2 mm wall / 0.85 mm rim
-GUIDE_TONGUE_PROUD = 1.00  # extends 1.00 mm past 63.8 mm body -> 65.80 mm tip-to-tip (0.10 mm/side to slot)
-GUIDE_SLOT_CLEAR_X = 0.075 # 0.075 mm X clearance/side -> 1.50 mm snug slot for 1.35 mm wall!
-GUIDE_FLARE_H = 4.0        # top 4.0 mm of slot flares outward as a lead-in funnel
-GUIDE_FLARE_EXTRA = 1.0    # flares +1.0 mm per side at Z = BOX_HEIGHT (3.50 mm top mouth)
-
-ROUND_TOKEN_CRADLE_D = 25.8      # Ø25.0 mm tokens + 0.8 mm diametral clearance
-ROUND_TOKEN_CRADLE_R = ROUND_TOKEN_CRADLE_D / 2.0  # 12.9
-ROUND_TOKEN_STACK_LEN = 34.5     # 11 x 3 mm tokens (33 mm) + 1.5 mm clearance
-CRADLE_END_WALL = 1.2
-CRADLE_CUTOUT_WIDTH = 14.0       # aligns flush with the 14.0 mm central finger channel!
-CRADLE_CUTOUT_Z = 12.5
-CRADLE_CUTOUT_BOT_R = 4.0
-CRADLE_CUTOUT_TOP_R = 2.0
-
-# Derived outer box dimensions
-INNER_LEN = HOLDER_LEN + LOWER_DIVIDER + DICE_POCKET_LEN         # 132.8 (full height!)
-BOX_LEN = INNER_LEN + 2.0 * WALL                                 # 136.8
-BOX_WIDTH = LOWER_POCKET_WIDTH + 2.0 * WALL                      # 70.4
-UPPER_INNER_WIDTH = BOX_WIDTH - 2.0 * UPPER_LONG_WALL            # 64.4
-LOWER_TOP_Z = FLOOR + LOWER_DEPTH                                # 14.5
-BOX_HEIGHT = LOWER_TOP_Z + UPPER_HEIGHT                          # 45.0
-OUTER_CORNER_R = POCKET_CORNER_R + WALL                          # 3.5
+# Box outer shell, plinth & 100% symmetric full-cover telescoping lid
+BOX_WALL = 2.0              # uniform 2.0 mm inner box walls (Z = 0 .. BOX_HEIGHT)
+LID_CLEARANCE = 0.25        # per-side sliding clearance between inner box and big telescoping lid
+LID_WALL = 1.6              # sturdy 4-perimeter outer lid wall
+LID_STEP = LID_CLEARANCE + LID_WALL                              # 1.85 mm plinth step all around
+PLINTH_H = 4.5              # bottom plinth height (lid seats flush at Z = 4.5 mm)
 BOTTOM_CHAMFER = 0.5
 
-# Derived caddy dimensions (drops cleanly inside 132.8 x 64.4 mm upper opening)
-CADDY_X0 = (-BOX_LEN / 2.0 + WALL) + CARD_BAY_LEN                # +22.60 (exact 89.0 mm card bay!)
-CADDY_X1 = (BOX_LEN / 2.0 - WALL) - CADDY_CLEARANCE              # +66.10
-CADDY_LEN = CADDY_X1 - CADDY_X0                                  # 43.50 exact!
-CADDY_WIDTH = UPPER_INNER_WIDTH - 2.0 * CADDY_CLEARANCE          # 63.80
-CADDY_HEIGHT = UPPER_HEIGHT - CADDY_TOP_CLEARANCE                # 30.30
-CADDY_OUTER_R = POCKET_CORNER_R - CADDY_CLEARANCE                # 1.20
-
-# Rim & lid skirt (1.20 mm long-wall skirt for firm snap, 1.00 mm short-end skirt to protect 2 mm ends)
-RIM_HEIGHT = 4.0
-SKIRT_THICK_SHORT = 1.00   # 1.00 mm short-end skirt -> 0.85 mm short-end rim (2+ lines)
-SKIRT_THICK_LONG = 1.20    # 1.20 mm long-wall skirt -> 0.85 mm solid behind 0.35 mm recess, 1.65 mm rim
-SKIRT_CLEARANCE = 0.15
-RIM_STEP_SHORT = SKIRT_THICK_SHORT + SKIRT_CLEARANCE             # 1.15 -> 0.85 mm short-end rim
-RIM_STEP_LONG = SKIRT_THICK_LONG + SKIRT_CLEARANCE               # 1.35 -> 1.65 mm long-wall rim
-RIM_TOP_CHAMFER = 0.6
-
-# Lid plate & fillet
-LID_PLATE = 1.2
+BOX_HEIGHT = 45.4           # inner box rim (0.4 mm above token caddy, 0.6 mm above card caddy)
+LID_TOP_GAP = 0.30          # gap between box rim and lid ceiling so lid bottoms cleanly on plinth
+LID_CEIL_Z = BOX_HEIGHT + LID_TOP_GAP                            # 45.7 (1.5 mm over deck, 0.9 mm over tokens!)
+LID_PLATE = 1.8             # rigid 1.8 mm flat symmetric lid top plate (2.1x stiffer than 1.4 mm!)
 LID_TOP_CHAMFER = 0.6
 LID_ROOT_FILLET = 0.5
-CLOSED_HEIGHT = BOX_HEIGHT + LID_PLATE                           # 44.4
+CLOSED_HEIGHT = LID_CEIL_Z + LID_PLATE                           # 47.5
 
-# Full-height finger notches (box) & stepped 3.0 -> 2.0 mm notch-plug tabs (lid)
-NOTCH_WIDTH = 22.0             # inner finger-notch width (outer widens by 2 * NOTCH_CHAMFER_DEPTH)
-NOTCH_BOTTOM_R = 4.0
-NOTCH_TOP_R = 2.0
-NOTCH_CHAMFER_DEPTH = 1.00     # 45° X-Y dust-seal bevel across wall (0.80 mm overlap in card zone)
-NOTCH_CHAMFER_OUTER_LAND = 0.60  # outer flat land (|y| = 34.60..35.20); bevel at |y| = 33.60..34.60
-OPENING_SLIT = 3.0
+# Derived symmetric footprints (closes either way round!)
+INNER_LEN = HOLDER_LEN + LOWER_DIVIDER + DICE_POCKET_LEN         # 127.6
+BOX_BODY_LEN = INNER_LEN + 2.0 * BOX_WALL                        # 131.6
+BOX_BODY_WIDTH = INNER_WIDTH + 2.0 * BOX_WALL                    # 71.0
+OUTER_LEN = BOX_BODY_LEN + 2.0 * LID_STEP                        # 135.3
+OUTER_WIDTH = BOX_BODY_WIDTH + 2.0 * LID_STEP                    # 74.7
 
-TAB_CLEARANCE_TOP = 0.20
-TAB_CLEARANCE_TIP = 0.40
-TAB_WIDTH_TOP = NOTCH_WIDTH - 2.0 * TAB_CLEARANCE_TOP            # 21.6
-TAB_WIDTH_TIP = NOTCH_WIDTH - 2.0 * TAB_CLEARANCE_TIP            # 21.2
-TAB_THICK_ROOT = 4.0                                             # 4 -> 3 mm 60° root bevel at lid plate
-TAB_ROOT_BEVEL_DEG = 60.0                                        # 60° from horizontal (1.73 mm tall)
-TAB_THICK_UPPER = UPPER_LONG_WALL                                # 3.0 (card zone)
-TAB_THICK_TIP = WALL                                             # 2.0 (holder zone)
-TAB_HANG = BOX_HEIGHT - FLOOR - OPENING_SLIT                     # 39.0
-TAB_CORNER_R = 3.0         # rounded tip corners (bottom when closed)
-TAB_ROOT_R = 2.0           # rounded root fillets where tab meets the 4.0 mm skirt!
+OUTER_CORNER_R = 4.0        # clean uniform symmetric corners all around!
+BODY_CORNER_R = OUTER_CORNER_R - LID_STEP                        # 2.15
+LID_INNER_R = OUTER_CORNER_R - LID_WALL                          # 2.40 (concentric 0.25 mm gap!)
 
-# Snap bumps (box rim) & snap recesses (lid skirt) — kept 22.5 mm from either end
-SNAP_X_OFFSET = (BOX_LEN / 2.0) - 22.5                           # 39.1 mm
-BUMP_LEN = 6.0
-BUMP_PROUD = 0.45      # 0.30 mm interference (0.45 - 0.15) -> crisp ~3.5x firmer snap!
-BUMP_HEIGHT = 1.50     # 0.45 lower 45° flank + 0.60 flat + 0.45 upper 45° flank
-BUMP_BOTTOM_Z = 0.80
+# Derived caddy placement in box X coordinates
+CARD_CADDY_X0 = -INNER_LEN / 2.0 + CARD_CADDY_CLEARANCE          # -63.50
+CARD_CADDY_CX = CARD_CADDY_X0 + CARD_CADDY_LEN / 2.0             # -15.30
+DECK_CENTER_X = CARD_CADDY_X0 + CARD_CADDY_END_WALL + CARD_BAY_LEN / 2.0  # -17.25
 
-RECESS_LEN = BUMP_LEN + 0.40                                     # 6.4 (0.20 mm/end axial play)
-RECESS_DEPTH = 0.35    # 0.85 mm solid skirt behind (2+ full lines), 0.05 mm unloaded gap
-RECESS_LIP = 0.80      # 4 full layers @ 0.2 mm below recess
-RECESS_FULL_LO = RECESS_LIP + RECESS_DEPTH                       # 1.15
-RECESS_FULL_HI = 2.40
-RECESS_TOP = RECESS_FULL_HI + RECESS_DEPTH                       # 2.75 (0.75 mm clear below fillet)
+TOKEN_CADDY_X1 = (INNER_LEN / 2.0) - CADDY_CLEARANCE             # +63.10
+TOKEN_CADDY_X0 = TOKEN_CADDY_X1 - TOKEN_CADDY_LEN                # +34.30 (0.30 mm right of card caddy +34.00!)
+TOKEN_CADDY_WIDTH = INNER_WIDTH - 2.0 * CADDY_CLEARANCE          # 66.40
+TOKEN_CADDY_CX = TOKEN_CADDY_X0 + TOKEN_CADDY_LEN / 2.0          # +48.70
+DICE_POCKET_CX = (-INNER_LEN / 2.0 + HOLDER_LEN + LOWER_DIVIDER) + DICE_POCKET_LEN / 2.0  # +51.00
+
+# Finger U-cutouts on inner box walls (ALL 100% covered by the big telescoping lid!)
+CUTOUT_BOT_Z = 5.0          # front & back cutouts: 0.5 mm above plinth (reaches bottom holder & bottom dice)
+DICE_END_CUTOUT_BOT_Z = 10.0  # twin right cutouts start at Z=10 mm (+48% stiffer right center pillar!)
+CUTOUT_BOT_R = 4.0
+CUTOUT_TOP_R = 2.0
+CARD_CUTOUT_W = 22.0        # front & back card/holder cutouts aligned with card caddy (-28.25 .. -6.25)
+DICE_SIDE_CUTOUT_W = 11.0   # front & back max anti-fallout dice/caddy cutouts (11 < 11.8 mm die, 14 mm mouth!)
+DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (matches 14 mm token mouth & die seams!)
+DICE_CUTOUT_BOT_R = 3.0
+DICE_CUTOUT_TOP_R = 1.5
+
+# 4x symmetric snap detents (x = +/-36.0 mm -> clear of ALL cutouts & lid closes 180° either way!)
+SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (3.15 mm clear of card cut, 5.5 mm clear of dice cut!)
+SNAP_LEN = 10.0
+SNAP_PROUD = 0.45           # 0.20 mm net interference across 0.25 mm sliding gap
+SNAP_HEIGHT = 2.10          # 0.45 mm 45° lower flank + 1.20 mm flat + 0.45 mm 45° upper flank
+SNAP_Z_BOT = 12.5           # ~8 mm above lid skirt mouth -> smooth slide, crisp final click
+RECESS_LEN = SNAP_LEN + 0.60
+RECESS_DEPTH = 0.35         # leaves 1.25 mm (3+ perimeters) solid lid wall behind recess
+RECESS_CLEAR_Z = 0.25
+
+# Shallow bottom thumb cutouts on front & back lid edges (centered at x = 0 over solid box wall!)
+LID_NOTCH_W = 14.0          # strictly over solid inner box wall (>= 1.75 mm seal overlap everywhere!)
+LID_NOTCH_H = 4.5           # exposes 9.0 mm total thumb grip (4.5 mm plinth + 4.5 mm notch)
+LID_NOTCH_BOT_R = 3.5       # concave floor in print orientation -> 0.0° overhang!
+LID_NOTCH_TOP_R = 1.5
 
 # Combined plate layout
 PLATE_GAP = 8.0
 
 # Tessellation resolution
 ARC_SEGMENTS = 16
-CRADLE_SEGMENTS = 48
-FILLET_STEPS = 12
+CIRCLE_SEGMENTS = 64
+FILLET_STEPS = 10
 
 
 # ---------------------------------------------------------------------------
@@ -177,8 +175,7 @@ def rounded_rect_ring(
     ]
     pts = []
     for cx, cy, a0, a1 in corners:
-        angles = np.linspace(a0, a1, n_arc + 1)
-        for a in angles:
+        for a in np.linspace(a0, a1, n_arc + 1):
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return np.asarray(pts, dtype=np.float64)
 
@@ -205,13 +202,13 @@ def loft_rings(rings_with_z: list[tuple[float, np.ndarray]]) -> m3d.Manifold:
     verts.append((float(c_top[0]), float(c_top[1]), float(z_top)))
 
     tris: list[tuple[int, int, int]] = []
-    for k in range(n_rings - 1):
-        b0 = k * n_pts
-        b1 = (k + 1) * n_pts
+    for r_i in range(n_rings - 1):
+        base_a = r_i * n_pts
+        base_b = (r_i + 1) * n_pts
         for i in range(n_pts):
             j = (i + 1) % n_pts
-            tris.append((b0 + i, b0 + j, b1 + j))
-            tris.append((b0 + i, b1 + j, b1 + i))
+            tris.append((base_a + i, base_a + j, base_b + j))
+            tris.append((base_a + i, base_b + j, base_b + i))
 
     for i in range(n_pts):
         j = (i + 1) % n_pts
@@ -227,83 +224,22 @@ def loft_rings(rings_with_z: list[tuple[float, np.ndarray]]) -> m3d.Manifold:
         tri_verts=np.asarray(tris, dtype=np.uint32),
     )
     solid = m3d.Manifold(mesh)
-    assert solid.status() == m3d.Error.NoError, f"Loft error: {solid.status()}"
+    assert solid.status() == m3d.Error.NoError, f"loft_rings error: {solid.status()}"
     return solid
-
-
-def _ensure_ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    area2 = 0.0
-    n = len(pts)
-    for i in range(n):
-        x0, y0 = pts[i]
-        x1, y1 = pts[(i + 1) % n]
-        area2 += x0 * y1 - x1 * y0
-    return pts if area2 >= 0.0 else list(reversed(pts))
 
 
 def extrude_xz(poly_xz: list[tuple[float, float]], y0: float, y1: float) -> m3d.Manifold:
-    pts = _ensure_ccw([(x, -z) for x, z in poly_xz])
-    cs = m3d.CrossSection([pts])
-    return cs.extrude(y1 - y0).rotate([-90.0, 0.0, 0.0]).translate([0.0, y0, 0.0])
+    """Extrude a 2D (x, z) polygon along Y from y0 to y1."""
+    cs = m3d.CrossSection([poly_xz])
+    solid = m3d.Manifold.extrude(cs, y1 - y0)
+    return solid.rotate([90.0, 0.0, 0.0]).translate([0.0, y1, 0.0])
 
 
 def extrude_yz(poly_yz: list[tuple[float, float]], x0: float, x1: float) -> m3d.Manifold:
-    pts = _ensure_ccw([(-z, y) for y, z in poly_yz])
-    cs = m3d.CrossSection([pts])
-    return cs.extrude(x1 - x0).rotate([0.0, 90.0, 0.0]).translate([x0, 0.0, 0.0])
-
-
-def loft_xz_along_y(
-    rings_with_y: list[tuple[float, list[tuple[float, float]]]],
-    cap_center_xz: tuple[float, float],
-) -> m3d.Manifold:
-    """Loft star-shaped X-Z polygons along +Y (strictly increasing y) using a known interior cap center."""
-    n_rings = len(rings_with_y)
-    assert n_rings >= 2
-    # Normalize each X-Z ring to CCW in (x, -z) so outward normals match +Y loft orientation
-    norm_rings: list[tuple[float, list[tuple[float, float]]]] = []
-    for y, poly_xz in rings_with_y:
-        pts_ccw = _ensure_ccw([(x, -z) for x, z in poly_xz])
-        norm_rings.append((float(y), [(x, -neg_z) for x, neg_z in pts_ccw]))
-
-    n_pts = len(norm_rings[0][1])
-    verts: list[tuple[float, float, float]] = []
-    for y, ring in norm_rings:
-        assert len(ring) == n_pts
-        for x, z in ring:
-            verts.append((float(x), y, float(z)))
-
-    cx, cz = float(cap_center_xz[0]), float(cap_center_xz[1])
-    idx_bot_center = len(verts)
-    verts.append((cx, norm_rings[0][0], cz))
-    idx_top_center = len(verts)
-    verts.append((cx, norm_rings[-1][0], cz))
-
-    tris: list[tuple[int, int, int]] = []
-    for k in range(n_rings - 1):
-        b0 = k * n_pts
-        b1 = (k + 1) * n_pts
-        for i in range(n_pts):
-            j = (i + 1) % n_pts
-            tris.append((b0 + i, b0 + j, b1 + j))
-            tris.append((b0 + i, b1 + j, b1 + i))
-
-    for i in range(n_pts):
-        j = (i + 1) % n_pts
-        tris.append((idx_bot_center, j, i))
-
-    top_base = (n_rings - 1) * n_pts
-    for i in range(n_pts):
-        j = (i + 1) % n_pts
-        tris.append((idx_top_center, top_base + i, top_base + j))
-
-    mesh = m3d.Mesh(
-        vert_properties=np.asarray(verts, dtype=np.float32),
-        tri_verts=np.asarray(tris, dtype=np.uint32),
-    )
-    solid = m3d.Manifold(mesh)
-    assert solid.status() == m3d.Error.NoError, f"Y-loft error: {solid.status()}"
-    return solid
+    """Extrude a 2D (y, z) polygon along X from x0 to x1."""
+    cs = m3d.CrossSection([poly_yz])
+    solid = m3d.Manifold.extrude(cs, x1 - x0)
+    return solid.rotate([90.0, 0.0, 90.0]).translate([x0, 0.0, 0.0])
 
 
 def arc_points(
@@ -327,7 +263,7 @@ def u_notch_poly(
     z_top: float,
     r_bot: float,
     r_top: float,
-    z_overshoot: float = 1.0,
+    z_overshoot: float = 1.5,
 ) -> list[tuple[float, float]]:
     nh = width / 2.0
     return (
@@ -340,700 +276,493 @@ def u_notch_poly(
 
 
 # ---------------------------------------------------------------------------
-# Box geometry (upright, open side up, centered in X/Y, bottom at Z = 0)
+# 1. Inner Box (upright, Z = 0 on bed, flush 4.5 mm plinth step)
 # ---------------------------------------------------------------------------
 
 def build_box() -> m3d.Manifold:
-    hx = BOX_LEN / 2.0                    # 62.6
-    hy = BOX_WIDTH / 2.0                  # 35.2
-    shoulder_z = BOX_HEIGHT - RIM_HEIGHT  # 40.2
+    ohx = OUTER_LEN / 2.0           # 69.65
+    ohy = OUTER_WIDTH / 2.0         # 37.35
+    bhx = BOX_BODY_LEN / 2.0        # 67.80
+    bhy = BOX_BODY_WIDTH / 2.0      # 35.50
+    ix0 = -INNER_LEN / 2.0          # -65.80
+    ix1 = +INNER_LEN / 2.0          # +65.80
+    iy0 = -INNER_WIDTH / 2.0        # -33.50
+    iy1 = +INNER_WIDTH / 2.0        # +33.50
 
-    # 1. Outer body below rim shoulder (Z = 0 .. 40.2) with 0.5 mm bottom chamfer
-    lower_body = loft_rings([
+    # 1. Bottom plinth (Z = 0 .. 4.5 mm) matching closed lid footprint flush + 0.5 mm bed chamfer
+    plinth = loft_rings([
         (0.0, rounded_rect_ring(
-            -hx + BOTTOM_CHAMFER, hx - BOTTOM_CHAMFER,
-            -hy + BOTTOM_CHAMFER, hy - BOTTOM_CHAMFER,
+            -ohx + BOTTOM_CHAMFER, ohx - BOTTOM_CHAMFER,
+            -ohy + BOTTOM_CHAMFER, ohy - BOTTOM_CHAMFER,
             OUTER_CORNER_R - BOTTOM_CHAMFER,
         )),
-        (BOTTOM_CHAMFER, rounded_rect_ring(-hx, hx, -hy, hy, OUTER_CORNER_R)),
-        (shoulder_z, rounded_rect_ring(-hx, hx, -hy, hy, OUTER_CORNER_R)),
+        (BOTTOM_CHAMFER, rounded_rect_ring(-ohx, ohx, -ohy, ohy, OUTER_CORNER_R)),
+        (PLINTH_H, rounded_rect_ring(-ohx, ohx, -ohy, ohy, OUTER_CORNER_R)),
     ])
 
-    # 2. Stepped-in rim (Z = 40.2 .. 44.2) with 0.6 mm top outer chamfer
-    #    (1.15 mm step on 2 mm short ends -> 0.85 mm rim; 1.35 mm step on 3 mm long walls -> 1.65 mm rim)
-    rhx = hx - RIM_STEP_SHORT
-    rhy = hy - RIM_STEP_LONG
-    rr = OUTER_CORNER_R - RIM_STEP_LONG   # 2.15 (concentric with lid R2.30 -> exact 0.15 mm gap!)
-    rim = loft_rings([
-        (shoulder_z - 0.5, rounded_rect_ring(-rhx, rhx, -rhy, rhy, rr)),
-        (BOX_HEIGHT - RIM_TOP_CHAMFER, rounded_rect_ring(-rhx, rhx, -rhy, rhy, rr)),
+    # 2. Inner box body (Z = 4.0 .. 47.0 mm) with 0.6 mm top outer lead-in chamfer for lid
+    top_ch = 0.6
+    body = loft_rings([
+        (PLINTH_H - 0.5, rounded_rect_ring(-bhx, bhx, -bhy, bhy, BODY_CORNER_R)),
+        (BOX_HEIGHT - top_ch, rounded_rect_ring(-bhx, bhx, -bhy, bhy, BODY_CORNER_R)),
         (BOX_HEIGHT, rounded_rect_ring(
-            -rhx + RIM_TOP_CHAMFER, rhx - RIM_TOP_CHAMFER,
-            -rhy + RIM_TOP_CHAMFER, rhy - RIM_TOP_CHAMFER,
-            rr - RIM_TOP_CHAMFER,
+            -bhx + top_ch, bhx - top_ch,
+            -bhy + top_ch, bhy - top_ch,
+            BODY_CORNER_R - top_ch,
         )),
     ])
-    box = lower_body + rim
+    box = plinth + body
 
-    # 3. Lower holder pocket (Z = 1.2 .. 13.7): 101.0 x 66.4 mm, R1.5 corners
-    lx0 = -hx + WALL                      # -60.6
-    lx1 = hx - WALL                       # +60.6
-    hp_x1 = lx0 + HOLDER_LEN              # +40.4
-    ly0 = -LOWER_POCKET_WIDTH / 2.0       # -33.2
-    ly1 = +LOWER_POCKET_WIDTH / 2.0       # +33.2
-    holder_pocket = loft_rings([
-        (FLOOR, rounded_rect_ring(lx0, hp_x1, ly0, ly1, POCKET_CORNER_R)),
-        (LOWER_TOP_Z + 0.05, rounded_rect_ring(lx0, hp_x1, ly0, ly1, POCKET_CORNER_R)),
+    # 3. Cut lower-left card-holder pocket (100.8 x 67.0 mm, Z = 2.0 .. 25.6 mm, R1.5 corners)
+    hp_x1 = ix0 + HOLDER_LEN        # +37.40
+    lower_left_cavity = loft_rings([
+        (FLOOR, rounded_rect_ring(ix0, hp_x1, iy0, iy1, POCKET_CORNER_R)),
+        (DICE_TOP_Z + 0.2, rounded_rect_ring(ix0, hp_x1, iy0, iy1, POCKET_CORNER_R)),
     ])
-    box = box - holder_pocket
 
-    # 4. Uniform upper cavity (Z = 13.7 .. 43.2):
-    #    Stays full 119.2 x 66.4 mm up to Z = 25.0 mm (11.8 mm clearance above holders),
-    #    then BOTH full-length long walls ramp inward at 45° (Z = 25.0 .. 26.0 mm) to
-    #    64.4 mm -> 3.0 mm long walls & sturdy 1.95 mm rim behind ALL FOUR snap bumps!
-    #    Short end walls stay 2.0 mm (X remains 119.2 mm) so box length stays 123.2 mm.
-    uy0 = ly0 + WALL_STEP                 # -32.2
-    uy1 = ly1 - WALL_STEP                 # +32.2
+    # 4. Cut lower-right 20-dice pocket (snug 24.8 x 61.2 mm, Z = 1.2 .. 25.6 mm, R1.2 corners)
+    dp_x0 = hp_x1 + LOWER_DIVIDER   # +38.60
+    dp_x1 = ix1                     # +63.40
+    assert abs((dp_x1 - dp_x0) - DICE_POCKET_LEN) < 1e-9
+
+    dy0 = iy0 + DICE_LEDGE_Y        # -30.60 (61.20 mm clear for 60.0 mm 5-die row -> 1.2 mm play!)
+    dy1 = iy1 - DICE_LEDGE_Y        # +30.60
+    lower_dice_cavity = loft_rings([
+        (DICE_FLOOR, rounded_rect_ring(dp_x0, dp_x1, dy0, dy1, DICE_POCKET_CORNER_R)),
+        (DICE_TOP_Z + 0.2, rounded_rect_ring(dp_x0, dp_x1, dy0, dy1, DICE_POCKET_CORNER_R)),
+    ])
+
+    # 5. Cut ONE unified full-length upper cavity (126.8 x 67.0 mm, Z = 25.6 .. 45.4 mm, R1.5 corners)
+    #    Leaves 100% mirror-smooth continuous upper inner walls with zero grooves or corner artifacts!
     upper_cavity = loft_rings([
-        (LOWER_TOP_Z, rounded_rect_ring(lx0, lx1, ly0, ly1, POCKET_CORNER_R)),
-        (WALL_RAMP_Z, rounded_rect_ring(lx0, lx1, ly0, ly1, POCKET_CORNER_R)),
-        (WALL_RAMP_Z + WALL_STEP, rounded_rect_ring(lx0, lx1, uy0, uy1, POCKET_CORNER_R)),
-        (BOX_HEIGHT + 1.0, rounded_rect_ring(lx0, lx1, uy0, uy1, POCKET_CORNER_R)),
+        (DICE_TOP_Z, rounded_rect_ring(ix0, ix1, iy0, iy1, POCKET_CORNER_R)),
+        (BOX_HEIGHT + 1.0, rounded_rect_ring(ix0, ix1, iy0, iy1, POCKET_CORNER_R)),
     ])
-    box = box - upper_cavity
+    box = box - lower_left_cavity - lower_dice_cavity - upper_cavity
 
-    # 5. Tapered guide slots in front & back 3.0 mm upper walls for the mini-caddy's
-    #    left card-stop wall (x = +30.8 .. +32.15). Starts cleanly at Z = 25.0 mm
-    #    (where lower wall is already at |y| = 33.2 mm -> zero overhang!) and flares
-    #    into a lead-in funnel over the top 4.0 mm so the caddy self-centers on drop-in.
-    sx0 = CADDY_X0 - GUIDE_SLOT_CLEAR_X                         # +30.50
-    sx1 = CADDY_X0 + CADDY_SIDE_WALL + GUIDE_SLOT_CLEAR_X       # +32.45 (1.95 mm wide)
-    z_flare = BOX_HEIGHT - GUIDE_FLARE_H                        # 39.20
-    slot_xz = [
-        (sx0, WALL_RAMP_Z - 0.5),
-        (sx1, WALL_RAMP_Z - 0.5),
-        (sx1, z_flare),
-        (sx1 + GUIDE_FLARE_EXTRA, BOX_HEIGHT),
-        (sx1 + GUIDE_FLARE_EXTRA, BOX_HEIGHT + 1.0),
-        (sx0 - GUIDE_FLARE_EXTRA, BOX_HEIGHT + 1.0),
-        (sx0 - GUIDE_FLARE_EXTRA, BOX_HEIGHT),
-        (sx0, z_flare),
+    # 6. Cut ergonomic finger U-notches (ALL 100% covered when the big telescoping lid is closed!):
+    #    - Front & back card/holder cutouts (22.0 mm wide, aligned with card caddy at x = -17.25)
+    #    - Front & back anti-fallout dice/caddy cutouts (11.0 mm wide, slicing through 2.9 mm ledges!)
+    #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm): dead-centered on BOTH
+    #      flat token wells (14 mm flush top mouth!) & straddling Die 1|2 and Die 4|5 seams (54% retained!)
+    card_cut_poly = u_notch_poly(DECK_CENTER_X, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
+    dice_side_poly = u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
+    dice_end_pos_poly = u_notch_poly(+CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
+    dice_end_neg_poly = u_notch_poly(-CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
+
+    cutouts = [
+        extrude_xz(card_cut_poly, iy1 - 0.5, bhy + 1.0),
+        extrude_xz(card_cut_poly, -bhy - 1.0, iy0 + 0.5),
+        extrude_xz(dice_side_poly, dy1 - 0.5, bhy + 1.0),
+        extrude_xz(dice_side_poly, -bhy - 1.0, dy0 + 0.5),
+        extrude_yz(dice_end_pos_poly, ix1 - 0.5, bhx + 1.0),
+        extrude_yz(dice_end_neg_poly, ix1 - 0.5, bhx + 1.0),
     ]
-    slot_pos = extrude_xz(slot_xz, uy1 - 0.5, uy1 + GUIDE_SLOT_DEPTH)
-    slot_neg = extrude_xz(slot_xz, uy0 - GUIDE_SLOT_DEPTH, uy0 + 0.5)
-    box = box - slot_pos - slot_neg
+    box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
-    # 6. Lower 10-dice pocket (Z = 2.0 .. 14.5): 30.6 x 66.4 mm, R1.5 corners, sharp divider
-    #    wall + R5.0 far-end scoop (25.6 mm flat floor for 2x5 flat 12 mm dice), MINUS two
-    #    compact 2.0 x 3.0 mm far-right caddy corner support posts (outside the 60 mm dice grid).
-    dp_x0 = hp_x1 + LOWER_DIVIDER         # +35.8
-    dp_x1 = dp_x0 + DICE_POCKET_LEN       # +66.4
-    assert abs(dp_x1 - lx1) < 1e-9
-
-    dice_xy = loft_rings([
-        (FLOOR - 0.5, rounded_rect_ring(dp_x0, dp_x1, ly0, ly1, POCKET_CORNER_R)),
-        (LOWER_TOP_Z + 0.5, rounded_rect_ring(dp_x0, dp_x1, ly0, ly1, POCKET_CORNER_R)),
-    ])
-    dice_xz_poly = (
-        [(dp_x0, FLOOR)]
-        + arc_points(dp_x1 - SCOOP_END_R, FLOOR + SCOOP_END_R, SCOOP_END_R, 1.5 * math.pi, 2.0 * math.pi)
-        + [(dp_x1, LOWER_TOP_Z + 0.5), (dp_x0, LOWER_TOP_Z + 0.5)]
-    )
-    dice_xz = extrude_xz(dice_xz_poly, ly0 - 1.0, ly1 + 1.0)
-    dice_pocket = dice_xy ^ dice_xz
-
-    post_r = POCKET_CORNER_R
-    post_pos = loft_rings([
-        (0.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
-        (LOWER_TOP_Z + 1.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly1 - POST_Y, ly1 + 1.0, post_r)),
-    ])
-    post_neg = loft_rings([
-        (0.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
-        (LOWER_TOP_Z + 1.0, rounded_rect_ring(dp_x1 - POST_X, dp_x1 + 1.0, ly0 - 1.0, ly0 + POST_Y, post_r)),
-    ])
-    dice_pocket = dice_pocket - post_pos - post_neg
-    box = box - dice_pocket
-
-    # 7. Full-height finger notches (22 mm inner / 24 mm outer via 1.0 mm 45° X-Y dust-seal bevel,
-    #    Z = 1.2 .. 43.2, R4 bottom corners, R2 top rounds at the Z = 39.2 rim shoulder)
-    y_ch_out = hy - NOTCH_CHAMFER_OUTER_LAND              # 34.60 (0.60 mm outer flat land)
-    y_ch_in = y_ch_out - NOTCH_CHAMFER_DEPTH              # 33.60 (0.40 mm lower / 1.40 mm upper inner land)
-
-    def _notch_ring(width: float) -> list[tuple[float, float]]:
-        return u_notch_poly(
-            cx=0.0,
-            width=width,
-            z_bot=FLOOR,
-            z_top=shoulder_z,
-            r_bot=NOTCH_BOTTOM_R,
-            r_top=NOTCH_TOP_R,
-            z_overshoot=RIM_HEIGHT + 1.0,
-        )
-
-    notch_in = _notch_ring(NOTCH_WIDTH)
-    notch_out = _notch_ring(NOTCH_WIDTH + 2.0 * NOTCH_CHAMFER_DEPTH)
-    notch_cap = (0.0, shoulder_z + 0.2)
-
-    notch_back = loft_xz_along_y([
-        (uy1 - 0.5, notch_in),
-        (y_ch_in, notch_in),
-        (y_ch_out, notch_out),
-        (hy + 1.0, notch_out),
-    ], notch_cap)
-    notch_front = loft_xz_along_y([
-        (-hy - 1.0, notch_out),
-        (-y_ch_out, notch_out),
-        (-y_ch_in, notch_in),
-        (uy0 + 0.5, notch_in),
-    ], notch_cap)
-    box = box - notch_front - notch_back
-
-    # 8. Snap bumps: 4 ridges on outer face of rim, 45° trapezoid profile
-    bz0 = shoulder_z + BUMP_BOTTOM_Z
-    bz1 = bz0 + BUMP_PROUD
-    bz2 = bz0 + BUMP_HEIGHT - BUMP_PROUD
-    bz3 = bz0 + BUMP_HEIGHT
-    embed = 0.25
-
-    bump_pos_y_poly = [
-        (rhy - embed, bz0),
-        (rhy, bz0),
-        (rhy + BUMP_PROUD, bz1),
-        (rhy + BUMP_PROUD, bz2),
-        (rhy, bz3),
-        (rhy - embed, bz3),
+    # 9. Add 4x symmetric 45° snap detent bumps on front & back walls (x = +/-38.5 mm, Z = 12.5..14.6)
+    bz0 = SNAP_Z_BOT
+    bz3 = SNAP_Z_BOT + SNAP_HEIGHT
+    flank = SNAP_PROUD
+    bz1 = bz0 + flank
+    bz2 = bz3 - flank
+    bump_pos_y = [
+        (bhy - 0.4, bz0),
+        (bhy, bz0),
+        (bhy + SNAP_PROUD, bz1),
+        (bhy + SNAP_PROUD, bz2),
+        (bhy, bz3),
+        (bhy - 0.4, bz3),
     ]
-    bump_neg_y_poly = [
-        (-rhy + embed, bz3),
-        (-rhy, bz3),
-        (-rhy - BUMP_PROUD, bz2),
-        (-rhy - BUMP_PROUD, bz1),
-        (-rhy, bz0),
-        (-rhy + embed, bz0),
-    ]
+    bump_neg_y = [(-y, z) for (y, z) in reversed(bump_pos_y)]
 
     bumps = []
-    for cx in (-SNAP_X_OFFSET, +SNAP_X_OFFSET):
-        x0, x1 = cx - BUMP_LEN / 2.0, cx + BUMP_LEN / 2.0
-        bumps.append(extrude_yz(bump_pos_y_poly, x0, x1))
-        bumps.append(extrude_yz(bump_neg_y_poly, x0, x1))
-
+    for sx in (-SNAP_X_OFFSET, +SNAP_X_OFFSET):
+        bumps.append(extrude_yz(bump_pos_y, sx - SNAP_LEN / 2.0, sx + SNAP_LEN / 2.0))
+        bumps.append(extrude_yz(bump_neg_y, sx - SNAP_LEN / 2.0, sx + SNAP_LEN / 2.0))
     box = m3d.Manifold.batch_boolean([box, *bumps], m3d.OpType.Add)
+
     return box
 
 
 # ---------------------------------------------------------------------------
-# Flat-base removable token & dice caddy (11 round tokens + 8 upper dice in
-# 4 corner towers flanking two open 14.0 mm finger channels)
+# 2. Removable Flat-Base Card Caddy (100.4 x 66.4 x 31.8 mm, 0.0° overhang)
 # ---------------------------------------------------------------------------
 
-def build_caddy() -> m3d.Manifold:
-    """Build the flat-base token & dice caddy (43.5 x 63.8 x 30.3 mm + 1.0 mm guide tongues)."""
-    chx = CADDY_LEN / 2.0                         # 21.75
-    chy = CADDY_WIDTH / 2.0                       # 31.90
-    cradle_hy = ROUND_TOKEN_STACK_LEN / 2.0       # 17.25
-    wall_outer_y = cradle_hy + CRADLE_END_WALL    # 18.45
-    cradle_hx = ROUND_TOKEN_CRADLE_R + CADDY_SIDE_WALL  # 14.25 (centered cradle outer X)
-    cz = CADDY_CRADLE_BASE_Z + ROUND_TOKEN_CRADLE_R     # 17.90 (Z_box = 32.4, 0.5 mm under lid)
-    lane_hx = CRADLE_CUTOUT_WIDTH / 2.0           # 7.00 (14.0 mm open central finger lane)
-    div_outer_x = lane_hx + DICE_DIVIDER_X        # 8.00 (inner X wall of corner dice towers)
-    inner_outer_x = chx - CADDY_SIDE_WALL         # 20.40 (outer X wall of corner dice towers)
+def build_card_caddy() -> m3d.Manifold:
+    """Build the compact flat-base card caddy (92.5 mm deck tray + 3.9 mm corner bumper ears)."""
+    chx = CARD_CADDY_LEN / 2.0      # 48.20 (spans -48.20 .. +48.20)
+    chy = CARD_CADDY_WIDTH / 2.0    # 33.20
+    iy0 = -chy + CARD_CADDY_SIDE_WALL  # -31.90 (63.80 mm inside for 62.5 mm deck!)
+    iy1 = +chy - CARD_CADDY_SIDE_WALL  # +31.90
+    main_x1 = -chx + CARD_CADDY_MAIN_LEN  # +44.30 (leaves 3.9 mm corner bumper ears to +48.20!)
 
-    assert abs((inner_outer_x - div_outer_x) - DICE_POCKET_X) < 1e-6
-
-    # 1. Flat solid 43.5 x 63.8 x 2.0 mm baseplate (100% flat on bed — zero vault/bridging!)
-    base_extruded = loft_rings([
-        (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
-        (CADDY_HEIGHT, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
-    ])
-    baseplate = loft_rings([
-        (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
-        (CADDY_FLOOR_THICK, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
+    # 1. Outer block (100% flat Layer-1 baseplate on bed)
+    caddy = loft_rings([
+        (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CARD_CADDY_OUTER_R)),
+        (CARD_CADDY_HEIGHT, rounded_rect_ring(-chx, chx, -chy, chy, CARD_CADDY_OUTER_R)),
     ])
 
-    # 2. Left card-stop wall (uniform 1.35 mm thick) extending +1.00 mm on each Y side as
-    #    integrated guide tongues (65.80 mm tip-to-tip -> 0.10 mm/side Y clearance to box
-    #    slots, 0.075 mm/side snug X fit inside 1.50 mm box slot)
-    tongue_hy = chy + GUIDE_TONGUE_PROUD          # 32.90 (65.80 mm tip-to-tip)
-    wall_top_r = 2.0
-    left_wall_yz = (
-        [(-tongue_hy, 0.0), (tongue_hy, 0.0)]
-        + arc_points(tongue_hy - wall_top_r, CADDY_HEIGHT - wall_top_r, wall_top_r, 0.0, math.pi / 2.0)
-        + arc_points(-(tongue_hy - wall_top_r), CADDY_HEIGHT - wall_top_r, wall_top_r, math.pi / 2.0, math.pi)
+    # 2. Cut snug 89.5 x 63.8 mm poker deck pocket (R3.0 corners, floor at Z = 1.4 mm)
+    dx0 = -chx + CARD_CADDY_END_WALL           # -46.70
+    dx1 = dx0 + CARD_BAY_LEN                   # +42.80
+    deck_pocket = loft_rings([
+        (CARD_CADDY_FLOOR, rounded_rect_ring(dx0, dx1, iy0, iy1, CARD_BAY_CORNER_R)),
+        (CARD_CADDY_HEIGHT + 1.0, rounded_rect_ring(dx0, dx1, iy0, iy1, CARD_BAY_CORNER_R)),
+    ])
+
+    # 3. Cut open 50.0 mm valley between the two 3.1 x 8.2 mm right corner bumpers (flush at y = +/-25.0!)
+    #    Use sharp 0.0 corner radius on the cutout so it meets the 50.0 mm right U-slot with zero step!
+    valley_hy = CARD_CADDY_RIGHT_SLOT_W / 2.0  # 25.00 exact!
+    bumper_cut = m3d.Manifold.cube([CARD_CADDY_BUMPER_X + 2.0, 2.0 * valley_hy, CARD_CADDY_HEIGHT + 2.0]).translate(
+        [main_x1, -valley_hy, -0.5]
     )
-    left_wall_shape = extrude_yz(left_wall_yz, -chx, -chx + CADDY_SIDE_WALL)
-    left_wall_xy = loft_rings([
-        (-0.5, rounded_rect_ring(-chx, -chx + CADDY_SIDE_WALL, -tongue_hy, tongue_hy, 0.55)),
-        (CADDY_HEIGHT + 0.5, rounded_rect_ring(-chx, -chx + CADDY_SIDE_WALL, -tongue_hy, tongue_hy, 0.55)),
-    ])
-    left_wall = left_wall_shape ^ left_wall_xy
 
-    # 3. Right outer wall (1.35 mm thick, full height, clipped to caddy outer rounded footprint)
-    right_wall = m3d.Manifold.cube([CADDY_SIDE_WALL, CADDY_WIDTH, CADDY_HEIGHT]).translate(
-        [inner_outer_x, -chy, 0.0]
-    ) ^ base_extruded
-
-    # 4. Full-X center section (|y| <= 18.45, full 30.3 mm height): contains the centered
-    #    Ø25.8 x 34.5 mm round-token cradle plus two hollowed 6.15 x 34.5 mm truss chambers
-    center_block = m3d.Manifold.cube([CADDY_LEN, 2.0 * wall_outer_y, CADDY_HEIGHT]).translate(
-        [-chx, -wall_outer_y, 0.0]
-    ) ^ base_extruded
-
-    # 5. Four corner dice-tower enclosures (|x| = 7.0 .. 21.75, |y| = 18.45 .. 31.90):
-    #    - 1.0 mm thick x 26.0 mm tall inner X dividers at |x| = 7.0..8.0 (flush with the 2-dice
-    #      stack height) leaving a completely open 14.0 mm central finger channel (|x| <= 7.0)!
-    #    - 1.0 mm thick x 26.0 mm tall solid outer Y retaining walls at |y| = 30.9..31.9 (braces
-    #      the outer divider ears full-height, prevents top dice spilling, and guides slide-up)
-    div_yz_pos = [
-        (wall_outer_y - 0.5, 0.0),
-        (chy, 0.0),
-        (chy, DICE_DIVIDER_H),
-        (wall_outer_y - 0.5, DICE_DIVIDER_H),
+    # 4. Matching 22.0 mm front & back U-cutouts centered on deck (flush with box cutouts & deck floor!)
+    deck_cx_local = (dx0 + dx1) / 2.0          # -1.95 (maps to x_box = -17.25 exact!)
+    side_cut_poly = u_notch_poly(
+        cx=deck_cx_local,
+        width=CARD_CUTOUT_W,
+        z_bot=CARD_CADDY_FLOOR,
+        z_top=CARD_CADDY_HEIGHT,
+        r_bot=3.0,
+        r_top=2.0,
+    )
+    side_cuts = [
+        extrude_xz(side_cut_poly, iy1 - 0.5, chy + 1.0),
+        extrude_xz(side_cut_poly, -chy - 1.0, iy0 + 0.5),
     ]
-    div_yz_neg = [
-        (-chy, 0.0),
-        (-wall_outer_y + 0.5, 0.0),
-        (-wall_outer_y + 0.5, DICE_DIVIDER_H),
-        (-chy, DICE_DIVIDER_H),
-    ]
-    wing_walls = []
-    for sx in (-1.0, +1.0):
-        dx0 = lane_hx if sx > 0 else -div_outer_x
-        dx1 = div_outer_x if sx > 0 else -lane_hx
-        wing_walls.append(extrude_yz(div_yz_pos, dx0, dx1))
-        wing_walls.append(extrude_yz(div_yz_neg, dx0, dx1))
 
-        # Low 15.0 mm outer retaining lips spanning the corner dice pockets (|x| = 7.0 .. 21.75)
-        lx_a = lane_hx if sx > 0 else -chx
-        lx_b = chx if sx > 0 else -lane_hx
-        wing_walls.append(
-            m3d.Manifold.cube([lx_b - lx_a, DICE_OUTER_LIP_Y, DICE_OUTER_LIP_H]).translate(
-                [lx_a, chy - DICE_OUTER_LIP_Y, 0.0]
-            ) ^ base_extruded
-        )
-        wing_walls.append(
-            m3d.Manifold.cube([lx_b - lx_a, DICE_OUTER_LIP_Y, DICE_OUTER_LIP_H]).translate(
-                [lx_a, -chy, 0.0]
-            ) ^ base_extruded
-        )
-
-    caddy = m3d.Manifold.batch_boolean(
-        [baseplate, left_wall, right_wall, center_block, *wing_walls],
-        m3d.OpType.Add,
-    )
-
-    # 6. Cut the centered Ø25.8 x 34.5 mm semicircular U-trough (bottom at Z = 5.0 mm)
-    cradle_poly = (
-        arc_points(0.0, cz, ROUND_TOKEN_CRADLE_R, math.pi, 2.0 * math.pi, n=CRADLE_SEGMENTS)
-        + [(+ROUND_TOKEN_CRADLE_R, CADDY_HEIGHT + 1.0),
-           (-ROUND_TOKEN_CRADLE_R, CADDY_HEIGHT + 1.0)]
-    )
-    caddy = caddy - extrude_xz(cradle_poly, -cradle_hy, +cradle_hy)
-
-    # 7. Hollow the two lightweight 6.15 x 34.5 mm side chambers flanking the centered cradle
-    #    down to Z = 2.0 mm (keeps 1.35 mm walls everywhere, saves ~6 g PLA & reduces warp)
-    for sx in (-1.0, +1.0):
-        hx_a = cradle_hx if sx > 0 else -inner_outer_x
-        hx_b = inner_outer_x if sx > 0 else -cradle_hx
-        hollow = loft_rings([
-            (CADDY_FLOOR_THICK, rounded_rect_ring(hx_a, hx_b, -cradle_hy, +cradle_hy, 1.0)),
-            (CADDY_HEIGHT + 1.0, rounded_rect_ring(hx_a, hx_b, -cradle_hy, +cradle_hy, 1.0)),
-        ])
-        caddy = caddy - hollow
-
-    # 8. Cut 14 mm wide U-shaped finger cutouts through both cradle end-stops, flush with
-    #    the 14.0 mm open finger channels between the four corner dice towers!
-    end_cut_poly = u_notch_poly(
+    # 5. Wide 50.0 mm thumb-push U-slot cutting flush through right deck wall & bumper ears
+    #    (y = +/-25.0 mm -> zero step, 100% aligns with both token caddy -X U-slots!)
+    right_slot_poly = u_notch_poly(
         cx=0.0,
-        width=CRADLE_CUTOUT_WIDTH,
-        z_bot=CRADLE_CUTOUT_Z,
-        z_top=CADDY_HEIGHT,
-        r_bot=CRADLE_CUTOUT_BOT_R,
-        r_top=CRADLE_CUTOUT_TOP_R,
+        width=CARD_CADDY_RIGHT_SLOT_W,
+        z_bot=8.0,
+        z_top=CARD_CADDY_HEIGHT,
+        r_bot=4.0,
+        r_top=1.5,
     )
-    end_cut_pos = extrude_xz(end_cut_poly, cradle_hy - 0.5, wall_outer_y + 0.5)
-    end_cut_neg = extrude_xz(end_cut_poly, -wall_outer_y - 0.5, -cradle_hy + 0.5)
-    caddy = caddy - end_cut_pos - end_cut_neg
+    right_slot = extrude_yz(right_slot_poly, dx1 - 0.5, chx + 1.0)
 
-    # 9. Cut 8.0 mm wide push-up U-slots (down to Z = 4.0 mm) through all four 26.0 mm inner
-    #    divider walls facing the 14.0 mm round-token finger channels so you can slide both top
-    #    and bottom dice straight up WITHOUT lifting or moving the caddy out of the box!
-    dice_pocket_y = (chy - DICE_OUTER_LIP_Y) - wall_outer_y   # 12.45
-    slot_cy = wall_outer_y + dice_pocket_y / 2.0              # 24.675
-    inner_slots = []
-    for sy in (-1.0, +1.0):
-        inner_slot_poly = u_notch_poly(
-            cx=sy * slot_cy,
-            width=DICE_INNER_SLOT_W,
-            z_bot=DICE_INNER_SLOT_Z,
-            z_top=DICE_DIVIDER_H,
-            r_bot=2.5,
-            r_top=1.0,
-        )
-        inner_slots.append(extrude_yz(inner_slot_poly, lane_hx - 0.5, div_outer_x + 0.5))
-        inner_slots.append(extrude_yz(inner_slot_poly, -div_outer_x - 0.5, -lane_hx + 0.5))
-    caddy = caddy - m3d.Manifold.batch_boolean(inner_slots, m3d.OpType.Add)
+    caddy = caddy - m3d.Manifold.batch_boolean([deck_pocket, bumper_cut, *side_cuts, right_slot], m3d.OpType.Add)
     return caddy
 
 
 # ---------------------------------------------------------------------------
-# Lid geometry (print orientation: upside down, top face on bed at Z = 0)
+# 3. Minimal-Height Flat-Base Token Caddy (28.8 x 66.4 x 20.0 mm, 0.0° overhang)
 # ---------------------------------------------------------------------------
 
-def _build_stepped_tab(sign_y: float) -> m3d.Manifold:
-    hy = BOX_WIDTH / 2.0                          # 35.2
-    tab_base_z = LID_TOP_CHAMFER                  # 0.6
-    skirt_top_z = LID_PLATE + RIM_HEIGHT          # 5.2 (bottom edge of 4.0 mm skirt when closed)
-    tab_top_z = LID_PLATE + TAB_HANG              # 40.2
-    tr = TAB_CORNER_R                             # 3.0 (tip corner radius)
-    rr = TAB_ROOT_R                               # 2.0 (root fillet radius at skirt junction)
+def build_token_caddy() -> m3d.Manifold:
+    """Build the 28.8 x 66.4 x 20.0 mm flat-base twin-stack token caddy (6 + 5 flat tokens)."""
+    chx = TOKEN_CADDY_LEN / 2.0      # 14.40
+    chy = TOKEN_CADDY_WIDTH / 2.0    # 33.20
 
-    z_step_lo = CLOSED_HEIGHT - (LOWER_TOP_Z + WALL_STEP)  # 29.7
-    z_step_hi = CLOSED_HEIGHT - LOWER_TOP_Z                # 30.7
-
-    ht_root = TAB_WIDTH_TOP / 2.0                 # 10.8 (nominal inner half-width below fillet)
-    ht_tip = TAB_WIDTH_TIP / 2.0                  # 10.6 (tapered inner tip half-width)
-    # Taper starts smoothly below the R2 root fillet (Z_print = skirt_top_z + rr = 7.2)
-    z_taper_start = skirt_top_z + rr              # 7.2
-    frac_arc = (tab_top_z - tr - z_taper_start) / (tab_top_z - z_taper_start)
-
-    def _tab_ring(dx: float) -> list[tuple[float, float]]:
-        hr = ht_root + dx
-        ht = ht_tip + dx
-        hx_arc = hr + (ht - hr) * frac_arc
-        return (
-            [(hr + rr, tab_base_z), (hr + rr, skirt_top_z)]
-            + arc_points(hr + rr, z_taper_start, rr, -math.pi / 2.0, -math.pi)
-            + arc_points(hx_arc - tr, tab_top_z - tr, tr, 0.0, math.pi / 2.0)
-            + arc_points(-(hx_arc - tr), tab_top_z - tr, tr, math.pi / 2.0, math.pi)
-            + arc_points(-(hr + rr), z_taper_start, rr, 0.0, -math.pi / 2.0)
-            + [(-(hr + rr), skirt_top_z), (-(hr + rr), tab_base_z)]
-        )
-
-    # Parallel offset by TAB_CLEARANCE_TOP along the 45° bevel gives exact 0.20 mm perpendicular
-    # clearance on both the diagonal dust-seal bevel AND the inner/outer flat lands.
-    y_shift = TAB_CLEARANCE_TOP * (math.sqrt(2.0) - 1.0)
-    y_ch_out = hy - NOTCH_CHAMFER_OUTER_LAND + y_shift    # 34.683 (0.52 mm outer flat land)
-    y_ch_in = y_ch_out - NOTCH_CHAMFER_DEPTH              # 33.683 (0.48 mm lower / 1.48 mm upper inner land)
-
-    ring_in = _tab_ring(0.0)
-    ring_out = _tab_ring(NOTCH_CHAMFER_DEPTH)
-    tab_cap = (0.0, skirt_top_z - 0.2)
-
-    if sign_y > 0:
-        tab_xz = loft_xz_along_y([
-            (hy - TAB_THICK_ROOT - 1.0, ring_in),
-            (y_ch_in, ring_in),
-            (y_ch_out, ring_out),
-            (hy + 1.0, ring_out),
-        ], tab_cap)
-    else:
-        tab_xz = loft_xz_along_y([
-            (-hy - 1.0, ring_out),
-            (-y_ch_out, ring_out),
-            (-y_ch_in, ring_in),
-            (-hy + TAB_THICK_ROOT + 1.0, ring_in),
-        ], tab_cap)
-
-    root_bevel_h = (TAB_THICK_ROOT - TAB_THICK_UPPER) * math.tan(math.radians(TAB_ROOT_BEVEL_DEG))
-    z_root_bevel_top = LID_PLATE + root_bevel_h   # 2.932 mm (closed Z = 42.47 mm, clears 42.2 mm deck!)
-
-    max_hx = ht_root + NOTCH_CHAMFER_DEPTH + rr
-    if sign_y > 0:
-        yz_poly = [
-            (hy, tab_base_z),
-            (hy, tab_top_z + 1.0),
-            (hy - TAB_THICK_TIP, tab_top_z + 1.0),
-            (hy - TAB_THICK_TIP, z_step_hi),
-            (hy - TAB_THICK_UPPER, z_step_lo),
-            (hy - TAB_THICK_UPPER, z_root_bevel_top),
-            (hy - TAB_THICK_ROOT, LID_PLATE),
-            (hy - TAB_THICK_ROOT, tab_base_z),
-        ]
-    else:
-        yz_poly = [
-            (-hy, tab_base_z),
-            (-hy + TAB_THICK_ROOT, tab_base_z),
-            (-hy + TAB_THICK_ROOT, LID_PLATE),
-            (-hy + TAB_THICK_UPPER, z_root_bevel_top),
-            (-hy + TAB_THICK_UPPER, z_step_lo),
-            (-hy + TAB_THICK_TIP, z_step_hi),
-            (-hy + TAB_THICK_TIP, tab_top_z + 1.0),
-            (-hy, tab_top_z + 1.0),
-        ]
-    tab_yz = extrude_yz(yz_poly, -max_hx - 1.0, max_hx + 1.0)
-    return tab_xz ^ tab_yz
-
-
-def build_lid() -> m3d.Manifold:
-    hx = BOX_LEN / 2.0                    # 62.6
-    hy = BOX_WIDTH / 2.0                  # 35.2
-    skirt_top_z = LID_PLATE + RIM_HEIGHT  # 4.2
-
-    outer_shell = loft_rings([
-        (0.0, rounded_rect_ring(
-            -hx + LID_TOP_CHAMFER, hx - LID_TOP_CHAMFER,
-            -hy + LID_TOP_CHAMFER, hy - LID_TOP_CHAMFER,
-            OUTER_CORNER_R - LID_TOP_CHAMFER,
-        )),
-        (LID_TOP_CHAMFER, rounded_rect_ring(-hx, hx, -hy, hy, OUTER_CORNER_R)),
-        (skirt_top_z, rounded_rect_ring(-hx, hx, -hy, hy, OUTER_CORNER_R)),
+    caddy = loft_rings([
+        (0.0, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
+        (CADDY_HEIGHT, rounded_rect_ring(-chx, chx, -chy, chy, CADDY_OUTER_R)),
     ])
 
+    wells = []
+    for sy in (-1.0, +1.0):
+        wells.append(
+            m3d.Manifold.cylinder(
+                height=CADDY_WELL_DEPTH + 1.0,
+                radius_low=CADDY_WELL_R,
+                circular_segments=CIRCLE_SEGMENTS,
+            ).translate([0.0, sy * CADDY_WELL_CY, CADDY_FLOOR])
+        )
+    caddy = caddy - m3d.Manifold.batch_boolean(wells, m3d.OpType.Add)
+
+    slots = []
+    for sy in (-1.0, +1.0):
+        slot_poly = u_notch_poly(
+            cx=sy * CADDY_WELL_CY,
+            width=CADDY_SLOT_W,
+            z_bot=CADDY_SLOT_Z,
+            z_top=CADDY_HEIGHT,
+            r_bot=3.0,
+            r_top=1.5,
+        )
+        slots.append(extrude_yz(slot_poly, -chx - 1.0, +chx + 1.0))
+
+    # Hollow a clean 23.0 x 6.2 mm center finger-grip / weight-relief pocket in the 10.2 mm spine
+    # (keeps >= 2.0 mm wall to both circular wells and 2.9 mm on X ends, 0.0° overhang!)
+    center_relief = loft_rings([
+        (CADDY_FLOOR, rounded_rect_ring(-11.5, +11.5, -3.1, +3.1, 2.0)),
+        (CADDY_HEIGHT + 1.0, rounded_rect_ring(-11.5, +11.5, -3.1, +3.1, 2.0)),
+    ])
+    caddy = caddy - m3d.Manifold.batch_boolean([*slots, center_relief], m3d.OpType.Add)
+    return caddy
+
+
+# ---------------------------------------------------------------------------
+# 4. 100% Symmetric Full-Cover Telescoping Lid (print orientation: upside-down)
+# ---------------------------------------------------------------------------
+
+def build_lid() -> m3d.Manifold:
+    """Build the 100% symmetric full-cover telescoping lid (top face on bed at Z = 0)."""
+    ohx = OUTER_LEN / 2.0             # 69.65
+    ohy = OUTER_WIDTH / 2.0           # 37.35
+    ihx = ohx - LID_WALL              # 68.05 (0.25 mm clear of 67.80 box body)
+    ihy = ohy - LID_WALL              # 35.75 (0.25 mm clear of 35.50 box body)
+    lid_h = CLOSED_HEIGHT - PLINTH_H  # 44.40 (seats flush on Z = 4.50 mm plinth!)
+
+    # 1. Outer telescoping hood (uniform symmetric R4.0 corners, 0.6 mm top chamfer)
+    outer = loft_rings([
+        (0.0, rounded_rect_ring(
+            -ohx + LID_TOP_CHAMFER, ohx - LID_TOP_CHAMFER,
+            -ohy + LID_TOP_CHAMFER, ohy - LID_TOP_CHAMFER,
+            OUTER_CORNER_R - LID_TOP_CHAMFER,
+        )),
+        (LID_TOP_CHAMFER, rounded_rect_ring(-ohx, ohx, -ohy, ohy, OUTER_CORNER_R)),
+        (lid_h, rounded_rect_ring(-ohx, ohx, -ohy, ohy, OUTER_CORNER_R)),
+    ])
+
+    # 2. Inner cavity (flat symmetric ceiling, 0.5 mm root fillet, 0.4 mm mouth lead-in chamfer)
     cavity_rings: list[tuple[float, np.ndarray]] = []
-    for i in range(FILLET_STEPS + 1):
-        phi = (math.pi / 2.0) * (i / FILLET_STEPS)
-        z = LID_PLATE + LID_ROOT_FILLET * (1.0 - math.cos(phi))
-        f_off = LID_ROOT_FILLET * (1.0 - math.sin(phi))
-        inset_x = SKIRT_THICK_SHORT + f_off
-        inset_y = SKIRT_THICK_LONG + f_off
+    for k in range(FILLET_STEPS + 1):
+        theta = (math.pi / 2.0) * (k / FILLET_STEPS)
+        z = LID_PLATE + LID_ROOT_FILLET * (1.0 - math.cos(theta))
+        inset = LID_ROOT_FILLET * (1.0 - math.sin(theta))
         cavity_rings.append((
             z,
-            rounded_rect_ring(
-                -hx + inset_x, hx - inset_x,
-                -hy + inset_y, hy - inset_y,
-                OUTER_CORNER_R - inset_y,
-            ),
+            rounded_rect_ring(-ihx + inset, ihx - inset, -ihy + inset, ihy - inset, LID_INNER_R - inset),
         ))
+    mouth_ch = 0.4
+    cavity_rings.append((lid_h - mouth_ch, rounded_rect_ring(-ihx, ihx, -ihy, ihy, LID_INNER_R)))
     cavity_rings.append((
-        skirt_top_z + 1.0,
-        rounded_rect_ring(
-            -hx + SKIRT_THICK_SHORT, hx - SKIRT_THICK_SHORT,
-            -hy + SKIRT_THICK_LONG, hy - SKIRT_THICK_LONG,
-            OUTER_CORNER_R - SKIRT_THICK_LONG,
-        ),
+        lid_h + 0.5,
+        rounded_rect_ring(-ihx - mouth_ch, ihx + mouth_ch, -ihy - mouth_ch, ihy + mouth_ch, LID_INNER_R + mouth_ch),
     ))
-    cavity = loft_rings(cavity_rings)
-    lid = outer_shell - cavity
+    lid = outer - loft_rings(cavity_rings)
 
-    inner_y = hy - SKIRT_THICK_LONG
-    deep_y = inner_y + RECESS_DEPTH
-    overshoot = 0.25
-
-    rz_top = skirt_top_z - RECESS_LIP
-    rz_hi = skirt_top_z - RECESS_FULL_LO
-    rz_lo = skirt_top_z - RECESS_FULL_HI
-    rz_bot = skirt_top_z - RECESS_TOP
-
-    recess_pos_y_poly = [
-        (inner_y - overshoot, rz_bot),
-        (inner_y, rz_bot),
-        (deep_y, rz_lo),
-        (deep_y, rz_hi),
-        (inner_y, rz_top),
-        (inner_y - overshoot, rz_top),
+    # 3. Cut 4x symmetric snap detent recesses inside front & back walls (x = +/-38.5 mm)
+    rz_lo = CLOSED_HEIGHT - (SNAP_Z_BOT + SNAP_HEIGHT) - RECESS_CLEAR_Z   # 34.05
+    rz_hi = CLOSED_HEIGHT - SNAP_Z_BOT + RECESS_CLEAR_Z                   # 36.65
+    rf = RECESS_DEPTH
+    rec_pos_y = [
+        (ihy - 0.5, rz_lo - rf),
+        (ihy, rz_lo - rf),
+        (ihy + RECESS_DEPTH, rz_lo),
+        (ihy + RECESS_DEPTH, rz_hi),
+        (ihy, rz_hi + rf),
+        (ihy - 0.5, rz_hi + rf),
     ]
-    recess_neg_y_poly = [
-        (-inner_y + overshoot, rz_top),
-        (-inner_y, rz_top),
-        (-deep_y, rz_hi),
-        (-deep_y, rz_lo),
-        (-inner_y, rz_bot),
-        (-inner_y + overshoot, rz_bot),
-    ]
+    rec_neg_y = [(-y, z) for (y, z) in reversed(rec_pos_y)]
 
     recesses = []
-    for cx in (-SNAP_X_OFFSET, +SNAP_X_OFFSET):
-        x0, x1 = cx - RECESS_LEN / 2.0, cx + RECESS_LEN / 2.0
-        recesses.append(extrude_yz(recess_pos_y_poly, x0, x1))
-        recesses.append(extrude_yz(recess_neg_y_poly, x0, x1))
+    for sx in (-SNAP_X_OFFSET, +SNAP_X_OFFSET):
+        recesses.append(extrude_yz(rec_pos_y, sx - RECESS_LEN / 2.0, sx + RECESS_LEN / 2.0))
+        recesses.append(extrude_yz(rec_neg_y, sx - RECESS_LEN / 2.0, sx + RECESS_LEN / 2.0))
 
-    lid = lid - m3d.Manifold.batch_boolean(recesses, m3d.OpType.Add)
-    lid = lid + _build_stepped_tab(+1.0) + _build_stepped_tab(-1.0)
+    # 4. Cut shallow 16.0 x 4.5 mm bottom thumb cutouts on front & back edges (centered at x = 0,
+    #    strictly over solid inner box wall -> 100% dust-sealed, 0.0° overhang in print!)
+    lid_notch_poly = u_notch_poly(
+        cx=0.0,
+        width=LID_NOTCH_W,
+        z_bot=lid_h - LID_NOTCH_H,
+        z_top=lid_h,
+        r_bot=LID_NOTCH_BOT_R,
+        r_top=LID_NOTCH_TOP_R,
+    )
+    lid_notches = [
+        extrude_xz(lid_notch_poly, ihy - 1.0, ohy + 1.0),
+        extrude_xz(lid_notch_poly, -ohy - 1.0, -ihy + 1.0),
+    ]
+
+    lid = lid - m3d.Manifold.batch_boolean([*recesses, *lid_notches], m3d.OpType.Add)
     return lid
 
 
-def build_plate(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -> m3d.Manifold:
-    """Arrange box, lid, and vaulted mini-caddy flat on one Z = 0 build plate (~162 x 149 mm)."""
-    y_shift = (BOX_WIDTH + PLATE_GAP) / 2.0
-    caddy_x = (BOX_LEN / 2.0) + PLATE_GAP + (CADDY_LEN / 2.0)
-    return (
-        box.translate([0.0, -y_shift, 0.0])
-        + lid.translate([0.0, +y_shift, 0.0])
-        + caddy.translate([caddy_x, -y_shift, 0.0])
+# ---------------------------------------------------------------------------
+# Verification & STL export
+# ---------------------------------------------------------------------------
+
+def max_overhang_deg(solid: m3d.Manifold) -> float:
+    m = solid.to_mesh()
+    v = np.asarray(m.vert_properties)[:, :3]
+    t = np.asarray(m.tri_verts)
+    p0, p1, p2 = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+    n = np.cross(p1 - p0, p2 - p0)
+    lens = np.linalg.norm(n, axis=1)
+    n = n / np.maximum(lens[:, None], 1e-12)
+    zmin = np.minimum(np.minimum(p0[:, 2], p1[:, 2]), p2[:, 2])
+    mask = (n[:, 2] < -1e-3) & (zmin > 0.05)
+    if not np.any(mask):
+        return 0.0
+    return float(np.degrees(np.arcsin(np.clip(-n[mask, 2], 0.0, 1.0))).max())
+
+
+def report_part(name: str, solid: m3d.Manifold) -> None:
+    st = solid.status()
+    assert st == m3d.Error.NoError, f"{name} manifold status: {st}"
+    b = solid.bounding_box()
+    size = (b[3] - b[0], b[4] - b[1], b[5] - b[2])
+    vol_cm3 = solid.volume() / 1000.0
+    mass_g = vol_cm3 * 1.24
+    ovh = max_overhang_deg(solid)
+    print(
+        f"{name:16s} | status={st.name} | tris={solid.num_tri():6d} | genus={solid.genus():2d} | "
+        f"size={size[0]:6.2f} x {size[1]:5.2f} x {size[2]:5.2f} mm | "
+        f"ovh={ovh:4.1f}° | vol={vol_cm3:5.2f} cm3 (~{mass_g:4.1f} g PLA)"
     )
 
 
-# ---------------------------------------------------------------------------
-# Binary STL export & verification
-# ---------------------------------------------------------------------------
+def verify_assembly(
+    box: m3d.Manifold,
+    card_caddy: m3d.Manifold,
+    token_caddy: m3d.Manifold,
+    lid: m3d.Manifold,
+) -> None:
+    card_caddy_closed = card_caddy.translate([CARD_CADDY_CX, 0.0, FLOOR + 12.002])
+    token_caddy_closed = token_caddy.translate([TOKEN_CADDY_CX, 0.0, DICE_TOP_Z + 0.001])
+    lid_closed = lid.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, CLOSED_HEIGHT + 0.001])
 
-def write_binary_stl(manifold: m3d.Manifold, path: Path, header_text: str = "") -> None:
-    mesh = manifold.to_mesh()
-    verts = np.asarray(mesh.vert_properties[:, :3], dtype=np.float32)
-    tris = np.asarray(mesh.tri_verts, dtype=np.uint32)
+    parts_closed = [box, card_caddy_closed, token_caddy_closed, lid_closed]
+    names = ["box", "card_caddy", "token_caddy", "lid"]
+    for i in range(len(parts_closed)):
+        for j in range(i + 1, len(parts_closed)):
+            ov = (parts_closed[i] ^ parts_closed[j]).volume()
+            assert ov < 1e-6, f"{names[i]}/{names[j]} overlap: {ov}"
 
-    v0 = verts[tris[:, 0]]
-    v1 = verts[tris[:, 1]]
-    v2 = verts[tris[:, 2]]
+    # Verify 100% symmetric 180° lid rotation!
+    lid_180 = lid_closed.rotate([0.0, 0.0, 180.0])
+    ov_180 = (box ^ lid_180).volume() + (card_caddy_closed ^ lid_180).volume() + (token_caddy_closed ^ lid_180).volume()
+    assert ov_180 < 1e-6, f"180° symmetric lid overlap: {ov_180}"
 
-    normals = np.cross(v1 - v0, v2 - v0)
-    lengths = np.linalg.norm(normals, axis=1, keepdims=True)
-    safe = np.where(lengths > 0, lengths, 1.0)
-    normals = (normals / safe).astype(np.float32)
+    closed_all = m3d.Manifold.batch_boolean(parts_closed, m3d.OpType.Add)
+    cb = closed_all.bounding_box()
+    print(
+        f"{'closed assembly':16s} | size={cb[3]-cb[0]:.2f} x {cb[4]-cb[1]:.2f} x {cb[5]-cb[2]:.2f} mm | "
+        f"all pairwise ov=0.000000 | 180° lid sym ov={ov_180:.6f} (OK)"
+    )
 
-    dtype = np.dtype([
-        ("normal", "<f4", (3,)),
-        ("v0", "<f4", (3,)),
-        ("v1", "<f4", (3,)),
-        ("v2", "<f4", (3,)),
-        ("attr", "<u2"),
+    # Verify max overhangs <= 45.5° on all 4 parts
+    for nm, s in (("box", box), ("card_caddy", card_caddy), ("token_caddy", token_caddy), ("lid", lid)):
+        ovh = max_overhang_deg(s)
+        assert ovh <= 45.5, f"{nm} overhang {ovh:.1f}° > 45.5°!"
+
+    # Mock 4 disassembled card holders (100 x 66 x 12, R1.5)
+    ix0 = -INNER_LEN / 2.0
+    holders = loft_rings([
+        (FLOOR + 0.001, rounded_rect_ring(ix0 + 0.4, ix0 + 100.4, -33.0, 33.0, 1.5)),
+        (FLOOR + 12.001, rounded_rect_ring(ix0 + 0.4, ix0 + 100.4, -33.0, 33.0, 1.5)),
     ])
-    records = np.zeros(len(tris), dtype=dtype)
-    records["normal"] = normals
-    records["v0"] = v0
-    records["v1"] = v1
-    records["v2"] = v2
+    assert (holders ^ closed_all).volume() < 1e-6, "holders overlap!"
 
-    header = header_text.encode("ascii", errors="replace")[:80].ljust(80, b"\x00")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    # Mock poker deck (88.9 x 62.5 x 29.0, R3) inside card caddy
+    deck_x0 = DECK_CENTER_X - 88.9 / 2.0
+    deck = loft_rings([
+        (FLOOR + 12.002 + CARD_CADDY_FLOOR + 0.001, rounded_rect_ring(deck_x0, deck_x0 + 88.9, -31.25, 31.25, 3.0)),
+        (FLOOR + 12.002 + CARD_CADDY_FLOOR + 29.001, rounded_rect_ring(deck_x0, deck_x0 + 88.9, -31.25, 31.25, 3.0)),
+    ])
+    assert (deck ^ closed_all).volume() < 1e-6, "poker deck overlap!"
+
+    # Mock 20x 12 mm d6 dice (2 x 5 x 2) in lower right pocket (1.2 mm floor!)
+    dp_x0 = ix0 + HOLDER_LEN + LOWER_DIVIDER
+    dice_list = []
+    for ix in range(2):
+        dx = dp_x0 + (DICE_POCKET_LEN - 24.0) / 2.0 + ix * 12.0 + 0.001
+        for iy in range(5):
+            dy = -30.0 + iy * 12.0 + 0.001
+            for iz in range(2):
+                dz = DICE_FLOOR + iz * 12.0 + 0.001
+                dice_list.append(m3d.Manifold.cube([11.998, 11.998, 11.998]).translate([dx, dy, dz]))
+    dice_all = m3d.Manifold.batch_boolean(dice_list, m3d.OpType.Add)
+    ov_dice = (dice_all ^ closed_all).volume()
+    assert ov_dice < 1e-6, f"20 dice overlap: {ov_dice}"
+
+    # Mock 11 round tokens (6 + 5 flat stacks, Ø25 x 3 mm) inside token caddy
+    tok_6 = m3d.Manifold.cylinder(height=18.0, radius_low=12.5, circular_segments=64).translate(
+        [TOKEN_CADDY_CX, +CADDY_WELL_CY, DICE_TOP_Z + CADDY_FLOOR + 0.002]
+    )
+    tok_5 = m3d.Manifold.cylinder(height=15.0, radius_low=12.5, circular_segments=64).translate(
+        [TOKEN_CADDY_CX, -CADDY_WELL_CY, DICE_TOP_Z + CADDY_FLOOR + 0.002]
+    )
+    ov_tok = ((tok_6 + tok_5) ^ closed_all).volume()
+    assert ov_tok < 1e-6, f"round tokens overlap: {ov_tok}"
+
+    # Verify independent vertical lift-out of BOTH caddies clears box & each other
+    for dz in (2.0, 12.0, 25.0):
+        assert (card_caddy_closed.translate([0.0, 0.0, dz]) ^ (box + token_caddy_closed)).volume() < 1e-6
+        assert (token_caddy_closed.translate([0.0, 0.0, dz]) ^ (box + card_caddy_closed)).volume() < 1e-6
+
+    print(
+        f"{'contents fit':16s} | 4 holders (OK) | poker deck in card caddy (89.5x63.8 bay, OK) | "
+        f"20x 12mm dice (2x5x2, ov={ov_dice:.6f}, OK) | 11 round tokens (6+5 flat, ov={ov_tok:.6f}, OK) | "
+        f"both caddies lift cleanly (OK)"
+    )
+
+
+def write_binary_stl(solid: m3d.Manifold, path: Path) -> None:
+    mesh = solid.to_mesh()
+    verts = np.asarray(mesh.vert_properties, dtype=np.float32)[:, :3]
+    tris = np.asarray(mesh.tri_verts, dtype=np.uint32)
+    v0, v1, v2 = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
+    normals = np.cross(v1 - v0, v2 - v0)
+    lens = np.linalg.norm(normals, axis=1, keepdims=True)
+    normals = np.divide(normals, lens, out=np.zeros_like(normals), where=lens > 0)
+
+    rec = np.zeros(
+        len(tris),
+        dtype=[
+            ("n", "<f4", (3,)),
+            ("v0", "<f4", (3,)),
+            ("v1", "<f4", (3,)),
+            ("v2", "<f4", (3,)),
+            ("attr", "<u2"),
+        ],
+    )
+    rec["n"], rec["v0"], rec["v1"], rec["v2"] = normals, v0, v1, v2
+
+    header = b"Hanabi box 4-part telescoping CAD (mm)".ljust(80, b"\x00")[:80]
     with path.open("wb") as f:
         f.write(header)
-        f.write(struct.pack("<I", len(tris)))
-        f.write(records.tobytes())
+        f.write(np.uint32(len(tris)).tobytes())
+        f.write(rec.tobytes())
 
 
-def print_stats(name: str, solid: m3d.Manifold, pla_density_g_cm3: float = 1.24) -> None:
-    bb = solid.bounding_box()
-    size = (bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2])
-    vol_mm3 = solid.volume()
-    weight_g = (vol_mm3 / 1000.0) * pla_density_g_cm3
-    print(
-        f"{name:16s} | status={solid.status().name:7s} "
-        f"| tris={solid.num_tri():6d} | genus={solid.genus():2d} "
-        f"| size={size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f} mm "
-        f"| z=[{bb[2]:.2f}, {bb[5]:.2f}] "
-        f"| vol={vol_mm3 / 1000.0:.2f} cm3 (~{weight_g:.1f} g PLA)"
-    )
-
-
-def verify_assembly(box: m3d.Manifold, caddy: m3d.Manifold, lid: m3d.Manifold) -> None:
-    """Verify full closed assembly, vertical insertion of caddy, and contents fit."""
-    caddy_cx = (CADDY_X0 + CADDY_X1) / 2.0
-    caddy_seated = caddy.translate([caddy_cx, 0.0, LOWER_TOP_Z])
-    lid_closed = lid.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, CLOSED_HEIGHT])
-
-    closed = box + caddy_seated + lid_closed
-    bb = closed.bounding_box()
-    closed_size = (bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2])
-
-    lid_lifted = lid_closed.translate([0.0, 0.0, 0.001])
-    caddy_lifted = caddy_seated.translate([0.0, 0.0, 0.001])
-    ov_box_lid = (box ^ lid_lifted).volume()
-    ov_box_caddy = (box ^ caddy_lifted).volume()
-    ov_caddy_lid = (caddy_seated ^ lid_lifted).volume()
-    ov_lid_180 = (box ^ lid_lifted.rotate([0.0, 0.0, 180.0])).volume()
-
-    # Verify caddy slides cleanly straight up out of the 3 mm upper ring & guide slots
-    for dz in (5.0, 12.0, 20.0, 28.0):
-        ov_slide = (box ^ caddy_seated.translate([0.0, 0.0, dz])).volume()
-        assert ov_slide == 0.0, f"Caddy snag during vertical removal at dz={dz}: {ov_slide}"
-
-    # Verify chamfered lid tabs slide straight up through box notches once clear of the 4 mm rim
-    for dz in (5.0, 15.0, 25.0, 35.0):
-        ov_lid_pull = (box ^ lid_closed.translate([0.0, 0.0, dz])).volume()
-        assert ov_lid_pull == 0.0, f"Lid tab snag during vertical removal at dz={dz}: {ov_lid_pull}"
-
-    print(
-        f"closed assembly  | size={closed_size[0]:.2f} x {closed_size[1]:.2f} x {closed_size[2]:.2f} mm "
-        f"| ov(box,lid)={ov_box_lid:.6f} | ov(box,caddy)={ov_box_caddy:.6f} | ov(caddy,lid)={ov_caddy_lid:.6f}"
-    )
-    assert ov_box_lid == 0.0, f"Box-lid overlap: {ov_box_lid}"
-    assert ov_box_caddy == 0.0, f"Box-caddy overlap: {ov_box_caddy}"
-    assert ov_caddy_lid == 0.0, f"Caddy-lid overlap: {ov_caddy_lid}"
-    assert ov_lid_180 == 0.0, f"Rotated lid overlap: {ov_lid_180}"
-
-    # Verify 10 lower 12 mm d6 dice (2x5 flat at Z = 2.0 .. 14.0 mm, clearing R5 scoop & posts)
-    dp_x0 = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN + LOWER_DIVIDER  # +35.8
-    lower_dice = []
-    for ix in range(2):
-        for iy in range(5):
-            dx = dp_x0 + 0.8 + ix * 12.2 + 6.0
-            dy = -30.0 + iy * 12.0 + 6.0
-            lower_dice.append(m3d.Manifold.cube([12.0, 12.0, 12.0], center=True).translate([dx, dy, FLOOR + 6.001]))
-    lower_dice_u = m3d.Manifold.batch_boolean(lower_dice, m3d.OpType.Add)
-    ov_lower_dice = (closed ^ lower_dice_u).volume()
-    assert ov_lower_dice == 0.0, f"Lower 10-dice collision: {ov_lower_dice} mm3"
-
-    # Verify 8 upper 12 mm d6 dice (4 corner 1x1x2 towers inside caddy at Z = 16.5 .. 40.5 mm)
-    upper_dice = []
-    lane_hx = CRADLE_CUTOUT_WIDTH / 2.0
-    div_outer_x = lane_hx + DICE_DIVIDER_X
-    wall_outer_y = ROUND_TOKEN_STACK_LEN / 2.0 + CRADLE_END_WALL
-    chy = CADDY_WIDTH / 2.0
-    for sx in (-1.0, +1.0):
-        dcx = caddy_cx + sx * (div_outer_x + DICE_POCKET_X / 2.0)
-        for sy in (-1.0, +1.0):
-            dcy = sy * (wall_outer_y + (chy - DICE_OUTER_LIP_Y - wall_outer_y) / 2.0)
-            for iz in range(2):
-                dcz = LOWER_TOP_Z + CADDY_FLOOR_THICK + iz * 12.0 + 6.001
-                upper_dice.append(
-                    m3d.Manifold.cube([12.0, 12.0, 12.0], center=True).translate([dcx, dcy, dcz])
-                )
-    upper_dice_u = m3d.Manifold.batch_boolean(upper_dice, m3d.OpType.Add)
-    ov_upper_dice = (closed ^ upper_dice_u).volume()
-    assert ov_upper_dice == 0.0, f"Upper 8-dice collision: {ov_upper_dice} mm3"
-    print(f"18x 12mm dice    | lower 10 (2x5x1) ov={ov_lower_dice:.6f} | upper 8 (4x 1x1x2) ov={ov_upper_dice:.6f} (OK)")
-
-    # Verify poker card deck (88.9 x 62.5 x 29 mm, R3.0 corners) fits cleanly in 89.0 mm bay
-    card_bay_clear = CADDY_X0 - (-BOX_LEN / 2.0 + WALL)           # 89.00 mm exact
-    assert abs(card_bay_clear - 89.0) < 1e-6, f"Unexpected card bay length: {card_bay_clear}"
-    dx_center = (-BOX_LEN / 2.0 + WALL) + card_bay_clear / 2.0
-    deck = loft_rings([
-        (FLOOR + 12.0, rounded_rect_ring(dx_center - 44.45, dx_center + 44.45, -31.25, 31.25, 3.0)),
-        (FLOOR + 12.0 + 29.0, rounded_rect_ring(dx_center - 44.45, dx_center + 44.45, -31.25, 31.25, 3.0)),
-    ])
-    ov_deck = (closed ^ deck).volume()
-    deck_gap = closed.min_gap(deck, 2.0)
-    assert ov_deck == 0.0, f"Card deck collision: {ov_deck} mm3"
-
-    # Verify 11 round tokens (Ø25 x 34.0 mm) in horizontal caddy cradle fit cleanly
-    cz = LOWER_TOP_Z + CADDY_CRADLE_BASE_Z + ROUND_TOKEN_CRADLE_R
-    tokens_cyl = (
-        m3d.Manifold.cylinder(34.0, 12.5, 12.5, circular_segments=64, center=True)
-        .rotate([90.0, 0.0, 0.0])
-        .translate([caddy_cx, 0.0, cz])
-    )
-    ov_tokens = (closed ^ tokens_cyl).volume()
-    tokens_gap = closed.min_gap(tokens_cyl, 2.0)
-    assert ov_tokens == 0.0, f"Round token stack collision: {ov_tokens} mm3"
-
-    # Verify lower holders (100 x 66 x 12 mm) clear lid tabs and caddy
-    hp_cx = (-BOX_LEN / 2.0 + WALL) + HOLDER_LEN / 2.0
-    holders = m3d.Manifold.cube([100.0, 66.0, 12.0], center=True).translate([hp_cx, 0.0, FLOOR + 6.0])
-    assert (lid_closed ^ holders).volume() == 0.0
-    assert (caddy_seated ^ holders).volume() == 0.0
-
-    print(
-        f"contents fit     | poker deck (88.9x62.5x29 in {card_bay_clear:.1f}mm bay) gap={deck_gap:.3f} mm (OK) "
-        f"| round tokens (Ø25x34) gap={tokens_gap:.3f} mm (OK) "
-        f"| 18x 12mm dice (OK) | caddy slide-out clear (OK)"
-    )
-
-
-def main(argv: Iterable[str]) -> int:
-    args = list(argv)
-    out_dir = Path(args[0]) if args else Path(__file__).resolve().parent
+def main() -> None:
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     box = build_box()
-    caddy = build_caddy()
+    card_caddy = build_card_caddy()
+    token_caddy = build_token_caddy()
     lid = build_lid()
-    plate = build_plate(box, caddy, lid)
 
-    print_stats("box", box)
-    print_stats("caddy", caddy)
-    print_stats("lid", lid)
-    print_stats("box_caddy_lid", plate)
-    verify_assembly(box, caddy, lid)
+    report_part("box", box)
+    report_part("card_caddy", card_caddy)
+    report_part("token_caddy", token_caddy)
+    report_part("lid", lid)
 
-    write_binary_stl(box, out_dir / "box.stl", "Hanabi 18-dice box 136.8x70.4x45.0 (print orientation)")
-    write_binary_stl(caddy, out_dir / "caddy.stl", "Hanabi flat-base token & dice caddy w/ 14 mm finger lanes")
-    write_binary_stl(lid, out_dir / "lid.stl", "Hanabi lid with stepped 4->3->2 mm dust-seal tabs (upside down)")
-    write_binary_stl(plate, out_dir / "box_caddy_lid.stl", "Hanabi box, token/dice caddy, and lid on one plate")
+    # Combined single build plate (~214 x 157 mm — fits standard 220x220 / 250x210 beds in 1 print!)
+    b_box = box.bounding_box()
+    b_lid = lid.bounding_box()
+    cc_rot = card_caddy.rotate([0.0, 0.0, 90.0])
+    tc_rot = token_caddy.rotate([0.0, 0.0, 90.0])
+    b_cc = cc_rot.bounding_box()
+    b_tc = tc_rot.bounding_box()
 
+    box_p = box.translate([-b_box[0], -b_box[1], -b_box[2]])
+    lid_p = lid.translate([-b_lid[0], (b_box[4] - b_box[1]) + PLATE_GAP - b_lid[1], -b_lid[2]])
+    col2_x = (b_box[3] - b_box[0]) + PLATE_GAP
+    cc_p = cc_rot.translate([col2_x - b_cc[0], -b_cc[1], -b_cc[2]])
+    tc_p = tc_rot.translate([col2_x - b_tc[0], (b_cc[4] - b_cc[1]) + PLATE_GAP - b_tc[1], -b_tc[2]])
+
+    plate = m3d.Manifold.batch_boolean([box_p, lid_p, cc_p, tc_p], m3d.OpType.Add)
+    report_part("box_caddy_lid", plate)
+
+    verify_assembly(box, card_caddy, token_caddy, lid)
+
+    write_binary_stl(box, out_dir / "box.stl")
+    write_binary_stl(card_caddy, out_dir / "card_caddy.stl")
+    write_binary_stl(token_caddy, out_dir / "caddy.stl")
+    write_binary_stl(lid, out_dir / "lid.stl")
+    write_binary_stl(plate, out_dir / "box_caddy_lid.stl")
     print(f"Wrote STLs to {out_dir}")
-    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    main()

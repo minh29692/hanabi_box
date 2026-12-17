@@ -34,8 +34,8 @@ rear foot as clue markers.
 | Feature | Value |
 |---------|-------|
 | Plate | **1 mm** thick, 27 mm tall including the tail (top 28.5 mm above the table) |
-| Tail | wedge: 4 mm wide at the bottom, 0.4 mm vertical tip, then **one 45° face** up to the plate |
-| Plate starts at | 4.9 mm above the table (0.9 mm above the base top), where the 45° face meets the plate |
+| Tail | wedge: 0.4 mm vertical tip, then **one 45° face** up to the plate; 4.0 mm wide at the bottom at the open end, narrowing to 3.7 mm at the end stop (the toe follows the taper) |
+| Plate starts at | where the 45° face meets the plate: 4.9 mm above the table at the open end, 4.6 mm at the end stop |
 | Plate → wedge corner | 135° inside corner, 0.5 mm fillet |
 | Front face | flat from the tail bottom to the top; the cards lean on its top edge |
 | Rounding | R0.45 on both top edges; R3 top corners seen from the front |
@@ -57,9 +57,9 @@ along one long sloped surface.
 | Load face | one 45° face, 3.0 mm long inside the base (1.9 → 4.0 mm above the table) | large bearing area |
 | Tail tip | 0.4 mm vertical at the rear-bottom corner | never a knife edge |
 | Behind the slot | the solid 4 mm foot (≥ 1.0 mm at the slot bottom) | no thin wall to flex; the 45° overhang prints without supports |
-| Slot opening at the base top | 2.4 mm (tail bottom is 4 mm) | ~1.9 mm of overlap holds the tail in |
+| Slot opening at the base top | 2.0 mm at the open end, 1.7 mm at the end stop (follows the taper; tail bottom is 4.0 → 3.7 mm) | 2.0 mm of overlap all along holds the tail in |
 | Sideways push on the slot face per 1 g of pull-out | ~1.0 g | a 45° face doesn't pry the slot open the way a shallow dovetail does |
-| Taper | the 45° face (tail and slot) moves 0.3 mm from the open end to the end stop | loose while sliding, tight at the end |
+| Taper | the tail's toe and 45° face **and** the slot's 45° face and rear wall all move 0.3 mm forward (horizontal) from the open end to the end stop | loose while sliding, line-to-line along the whole length once seated |
 | End stop | slot closed at one end by a 2 mm wall | the backdrop slides in from the open end only |
 | Lead-in | 0.3 mm chamfer at the slot entrance and the tail's leading end | eases starting the slide |
 
@@ -78,12 +78,15 @@ along one long sloped surface.
   bottom gaps matter as much as the 45° face.
 - **In use:** the cards keep the backdrop at its backward limit, about 1.9°
   behind design (top ~0.9 mm back).
-- **Insertion:** the taper keeps the 45° face looser while sliding in: roughly
-  0.1 mm halfway, closing to 0 at the end stop.
+- **Insertion:** the taper keeps the 45° face looser while sliding in: slid
+  back by `dx` mm, the 45° face opens by about 0.3·`dx`/98 mm horizontally
+  (roughly 0.1 mm halfway), closing to the seated clearance only when fully
+  home. The seated clearances above hold along the whole length (the generator
+  checks for contact in four windows along X).
 - **Tuning:** 0.05–0.1 mm is at the edge of what FDM reproduces, so check the
   fit after the first print. Too tight: raise `V3_FRONT_CLEAR` or
   `V3_SEATED_CLEAR` by 0.05. Still loose: set `V3_SEATED_CLEAR` to about −0.05
-  (slight interference at the end stop).
+  (slight interference along the whole length when seated).
 
 ## Base
 
@@ -91,7 +94,7 @@ along one long sloped surface.
 |---|---|
 | −15.77 – 0 | rear foot, **solid 4 mm** |
 | 0 – 1.2 | solid behind the slot at the bottom; the 45° slot face cuts back into it |
-| 1.2 – 5.2 | backdrop tail (4 mm wide at the bottom, 1.9 mm at the base top) |
+| 1.2 – 5.2 | backdrop tail (open end: 4.0 mm wide at the bottom, 1.9 mm at the base top; end stop: 3.7 / 1.6 mm, toe at 1.5) |
 | 5.2 – 5.3 | front clearance (0.1 mm) |
 | 5.3 – 6.4 | slot wall (1.1 mm), channel rear wall |
 | 6.4 – 10.4 | **4 mm card channel**, 1 mm floor (flat 3.4 mm between 0.3 mm fillets) |
@@ -109,7 +112,7 @@ along one long sloped surface.
   front card (5 unsleeved cards), so the hand can't flop forward or rattle.
 - **Channel walls:** both 3 mm above the floor (top at 4 mm, level with the
   base top).
-- **Weight:** ~10.3 g.
+- **Weight:** ~10.5 g.
 - **Depth:** 33 mm (−15.77 to +17.23).
 
 ## Front guard
@@ -171,7 +174,7 @@ Computed from the mesh volumes and centroids.
 | Base | Holder weight | Push at card tops (~88 mm) | at mid-card (~45 mm) | at backdrop top (~28.5 mm) |
 |------|---------------|---------------------------|----------------------|--------------------------|
 | **Die pockets, 4 dice seated** | ~16.5 g + 7.2 g dice | **~6.0 gf** | ~11.7 gf | ~18.5 gf |
-| Die pockets, no dice | ~16.5 g | ~5.3 gf | ~10.3 gf | ~16.2 gf |
+| Die pockets, no dice | ~16.5 g | ~5.3 gf | ~10.3 gf | ~16.3 gf |
 | (previous token-slot base, no tokens) | ~18.1 g | ~5.2 gf | ~10.2 gf | ~16.2 gf |
 | (19.4 mm foot, for reference) | ~20.5 g | ~6.7 gf | ~13 gf | ~19 gf |
 | (without the guard, 3.2 mm channel) | ~17.1 g | ~5.0 gf | ~9.8 gf | ~14.5 gf |
@@ -217,7 +220,7 @@ a colour clue.
 | Shape | 12.4 × 12.4 mm square (12 mm die + 0.2 mm per side) | `DIE_SIZE`, `DIE_CLEAR` |
 | Depth | 3.0 mm, leaving a 1.0 mm floor | `DIE_POCKET_DEPTH` |
 | Lead-in | 0.5 mm × 45° chamfer around each opening (13.4 mm square at the top) | `DIE_POCKET_CHAMFER` |
-| Margins | ~2.7 mm wall behind each pocket (~1.4 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.48–1.54 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because of the taper; the generator checks it stays ≥ 1.0 mm); 12.6 mm between pockets | |
+| Margins | ~2.7 mm wall behind each pocket (~1.4 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.57–1.79 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because the slot tapers forward toward the end stop; the generator checks it stays ≥ 1.0 mm); 12.6 mm between pockets | |
 
 - A seated die stands 9.0 mm above the base top (13.0 mm above the table),
   well below the backdrop, so the other players can't see it.
@@ -269,7 +272,8 @@ Generated by [card_holder.py](card_holder.py) (Python 3 with `manifold3d` and
 `numpy`, same as `box.py`; parameters at the top). Run
 `.venv/bin/python card_holder/card_holder.py` from the repo root to
 regenerate. The generator checks each mesh is closed, that the seated
-backdrop and guard don't overlap the base (or each other), that both slide out
+backdrop and guard don't overlap the base (or each other), that they touch the
+base's 45° faces along the whole length when seated, that both slide out
 without snagging, that the end stop engages, that a 12 mm die fits each
 pocket, and that the pockets keep ≥ 1.0 mm of solid to the backdrop slot.
 The overview cross-section is drawn by [render_section.py](render_section.py)
@@ -278,7 +282,7 @@ The overview cross-section is drawn by [render_section.py](render_section.py)
 | File | Print orientation | Size (mm) | ~PLA |
 |------|-------------------|-----------|------|
 | **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98 bed area, 4 tall: backdrop + guard + base | 16.5 g |
-| `card_holder_base_v3_foot15p77.stl` | upright | 100 × 33 × 4, two slots (guard slot tilted), 4 die pockets | 10.3 g |
+| `card_holder_base_v3_foot15p77.stl` | upright | 100 × 33 × 4, two slots (guard slot tilted), 4 die pockets | 10.5 g |
 | `card_holder_backdrop_v3.stl` | flat on its front face | 100 × 27 × 4 | 4.0 g |
 | `card_holder_guard_v3.stl` | flat on its card-side face | 100 × 26 × 4, 4 windows | 2.1 g |
 

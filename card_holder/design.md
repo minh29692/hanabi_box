@@ -1,6 +1,6 @@
 # Hanabi card holder — design
 
-Status: draft · Owner: phamminh · Last updated: 2026-12-12
+Status: draft · Owner: phamminh · Last updated: 2026-12-18
 
 ## Purpose
 
@@ -11,20 +11,21 @@ the other players and the backs toward the owner.
 
 ![Cross-section through a die pocket](die_pocket_section.png)
 
-Three 3D-printed pieces: a base with a 15.77 mm solid rear foot, a 1 mm
+Three 3D-printed pieces: a base with a 16.17 mm solid rear foot, a 1 mm
 backdrop, and a 1 mm front guard. The backdrop and guard each slide into the
-base along a single 45° joint face; the guard's slot is the mirror image of
-the backdrop's. The cards stand in a channel between them and lean back against
-the backdrop's top edge. The guard leans back ~11.8° so its top just touches
+base along a single tapered wedge joint whose base overhang sits at 45° (the
+guard's tail uses a tilt-compensated 56.7° wedge face so its tilted slot still
+prints at 45°). The cards stand in a channel between them and lean back against
+the backdrop's top edge. The guard leans back ~11.7° so its top just touches
 the front card, holding the hand in place. Windows in
 the guard show the bottom of the cards. Four 12 mm d6 sit in pockets in the
 rear foot as clue markers.
 
 | Part | Size (mm) | Notes |
 |------|-----------|-------|
-| Base | 100 L × 33 D × 4 | solid 15.77 mm rear foot, two slots (guard slot tilted) |
+| Base | 100 L × 33 D × 4 | solid 16.17 mm rear foot, two 45° slots (guard slot tilted) |
 | Backdrop | 100 L × 27 H, 1 mm plate | 45° wedge tail along the bottom edge |
-| Front guard | 100 L × 26 H, 1 mm plate, leaning back ~11.8° to touch the cards | mirrored 45° wedge tail; 4 windows |
+| Front guard | 100 L × 26.45 H, 1 mm plate, leaning back ~11.7° to touch the cards | tilt-compensated 56.7° wedge tail (45° in base); 4 windows |
 | Joints | sliding 45° wedge, tapered, end stop | both slide in from the same end |
 | Card channel | 4 mm | cards lean ~8–11° (front card 10.7°); 5 unsleeved cards with ~2.5 mm spare |
 | Hand layout | cards overlap 85% horizontally | the hand may overhang the holder's ends |
@@ -92,15 +93,15 @@ along one long sloped surface.
 
 | y (mm, 0 = slot rear) | Feature |
 |---|---|
-| −15.77 – 0 | rear foot, **solid 4 mm** |
+| −16.17 – 0 | rear foot, **solid 4 mm** |
 | 0 – 1.2 | solid behind the slot at the bottom; the 45° slot face cuts back into it |
 | 1.2 – 5.2 | backdrop tail (open end: 4.0 mm wide at the bottom, 1.9 mm at the base top; end stop: 3.7 / 1.6 mm, toe at 1.5) |
 | 5.2 – 5.3 | front clearance (0.1 mm) |
 | 5.3 – 6.4 | slot wall (1.1 mm), channel rear wall |
 | 6.4 – 10.4 | **4 mm card channel**, 1 mm floor (flat 3.4 mm between 0.3 mm fillets) |
-| 10.4 – ~11.5 | guard slot wall, channel front wall (1.1 mm at the top, ~1.65 mm at the bottom: the slot leans back) |
-| ~11.5 – ~16.2 | tilted guard slot (the mirrored slot rotated 11.8° back about the guard's card-side face at the base top) |
-| ~16.2 – 17.23 | solid in front of the guard slot (≥ 1.0 mm) |
+| 10.4 – ~11.5 | guard slot wall, channel front wall (1.1 mm at the top, ~1.71 mm at the bottom: the slot leans back) |
+| ~11.5 – ~15.8 | tilted guard slot (rotated 11.7° back about the guard's card-side face at the base top; wedge face compensated to 45° in the base; floor ≥ 1.04 mm) |
+| ~15.8 – 16.83 | solid in front of the guard slot (≥ 1.0 mm) |
 
 - **Cards:** 5 unsleeved cards (~1.5 mm) leave ~2.5 mm of spare room; five
   sleeved cards (~3 mm) leave ~1 mm. The bottoms settle against the channel's
@@ -112,47 +113,51 @@ along one long sloped surface.
   front card (5 unsleeved cards), so the hand can't flop forward or rattle.
 - **Channel walls:** both 3 mm above the floor (top at 4 mm, level with the
   base top).
-- **Weight:** ~10.5 g.
-- **Depth:** 33 mm (−15.77 to +17.23).
+- **Weight:** ~10.4 g.
+- **Depth:** 33 mm (−16.17 to +16.83).
 
 ## Front guard
 
-A mirrored 1 mm backdrop on the same 45° wedge joint, sliding into a mirror
-image of the backdrop slot in front of the card channel. The guard's flat face
-faces the cards; its 45° face is on the front, backed by the base.
+A 1 mm windowed plate on a tapered sliding wedge joint in front of the card
+channel. The guard's flat face faces the cards; its wedge face is on the front,
+backed by the base.
 
-**Tilt ("just touch"):** the guard leans back so its top rests on the front of
-a 5-card unsleeved stack. The generator solves for the angle (currently
-**11.8°**, `GUARD_TOUCH_STACK = 1.5`; or set `GUARD_TILT_DEG`). The guard part
-is unchanged and still prints flat; instead its slot in the base is the
-mirrored slot rotated 11.8° back about the guard's card-side face at the base
-top. Seen in the base, the wedge face is then ~57° from horizontal instead of
-45°, and every slot face stays within ~33° of vertical, so the base still
-prints upright without supports. The base front grows to keep ≥ 1 mm of
-material in front of the slot, and the rear foot shrinks to keep the base at
-33 mm (`V3_BASE_DEPTH`).
+**Tilt ("just touch") and overhang compensation:** the guard leans back so its
+top rests on the front of a 5-card unsleeved stack. The generator solves for
+the angle (currently **11.7°**, `GUARD_TOUCH_STACK = 1.5`; or set
+`GUARD_TILT_DEG`). Rather than tilting a 45° mirrored tail—which would flatten
+the base slot's overhang to 33.3° from horizontal (a 56.7° overhang from
+vertical) and chop off the upper lip—the guard tail uses a **56.7°** (`45° + tilt`)
+wedge face and sits **0.45 mm deeper** (`GUARD_TAIL_DROP = 0.45`, `GUARD_TAIL_W = 3.5`
+narrowing to `3.2 mm` at the end stop). The guard still prints flat with zero
+overhang (the wedge face slopes upward on the bed), while in the base the
+tilted slot face sits at an exact **45° overhang** with a **≥ 1.04 mm** floor
+and ~1.8 mm of vertical lip. Because the narrower tail sits closer to the
+channel, the rear foot grows to 16.17 mm within the 33 mm `V3_BASE_DEPTH`.
 
 - With 5 unsleeved cards the guard top just touches (no preload). With fewer
   cards there's a small gap (~0.6 mm for 3 cards); sleeved cards (~3 mm stack)
-  would press it forward ~1.5 mm (the guard bends at ~0.9 N/mm, so ~130 gf):
+  would press it forward ~1.5 mm (the guard bends at ~0.8 N/mm, so ~120 gf):
   set `GUARD_TOUCH_STACK = 3.0` for sleeves.
-- Under card load the backdrop leans ~1.9° back in its joint, which opens a
-  gap of up to ~0.9 mm at the top; the guard can also rock in its own
-  joint (up to ~2.8° with the 0.1 mm seated clearance; the tilt and the
-  cards keep it resting back). Tighten the joint clearances if the hand still
-  moves.
+- Under card load the backdrop leans ~1.8° back in its joint (~0.75 mm at the
+  top). With the 45° compensated slot and line-to-line `GUARD_SEATED_CLEAR = 0`,
+  the guard rocks **~1.4° toward the cards and ~2.1° toward the players (~3.5° /
+  ~1.5 mm total at the top)**, matching the backdrop; gravity and the tilt keep
+  it resting back against the cards. Tighten `V3_FRONT_CLEAR` to `0.05` (~1.0 mm
+  total play) if you want an even snugger fit.
 
 | Feature | Value | Parameter |
 |---------|-------|-----------|
-| Height | 26 mm part height including the tail: top 27.5 mm above the table, 1 mm below the backdrop top | `GUARD_PART_HEIGHT` |
-| Plate | 1 mm; card-side face at the base top 11.6 mm from the slot rear, leaning back 11.8° | |
+| Height | 26.45 mm part height including the deeper tail: top 27.5 mm above the table, 1 mm below the backdrop top | `GUARD_PART_HEIGHT`, `GUARD_TAIL_DROP` |
+| Tail | 3.5 mm wide at the open end → 3.2 mm at the end stop; 56.7° wedge face (45° in the base); sits 0.45 mm deeper than the backdrop tail (floor ≥ 1.04 mm) | `GUARD_TAIL_W`, `GUARD_TAIL_DROP` |
+| Plate | 1 mm; card-side face at the base top 11.6 mm from the slot rear, leaning back 11.7° | |
 | Windows | 4, equal and evenly spread along the whole length (24.6 mm pitch) | `GUARD_WINDOWS` |
 | Window size | 23.1 mm wide × 15 mm tall, from 8 to 23 mm above the table; 1 mm corner radii | `GUARD_WINDOW_Z`, `GUARD_WINDOW_R` |
 | Posts | 1.5 mm between windows and at both ends | `GUARD_POST` |
 | Top rail | 4.5 mm (23 → 27.5 mm above the table), only ~1.5 mm at the R3-rounded ends; R0.45 top edges | |
 | Stiffness | top rail spans 23.1 mm between posts: ~0.05 mm deflection per 100 gf push (estimate, rigid posts); 3 windows is the minimum recommended | |
-| Fit | same as the backdrop except the 45° face: **0.1 mm when seated** (0 printed too tight over the last ~10 mm); the generator checks both parts against the base | `GUARD_SEATED_CLEAR` |
-| Weight | ~2.1 g | |
+| Fit | **0 (line-to-line)** on the 45° base face, same as the backdrop; the generator checks contact along the full length, slide-out clearance, end stop, and ≥ 1.0 mm slot floor | `GUARD_SEATED_CLEAR` |
+| Weight | ~2.2 g | |
 
 - **What the windows show:** a 15 mm band near the bottom of the whole hand,
   where the bottom index sits (about 6–15 mm above the card's bottom edge with
@@ -216,11 +221,11 @@ a colour clue.
 | Feature | Value | Parameter |
 |---------|-------|-----------|
 | Count, placement | 4, evenly spread: centres at 12.5 / 37.5 / 62.5 / 87.5 mm along the length (not tied to card positions) | `DIE_SLOTS` |
-| Across the foot | 1.0 mm in front of the foot's centre (centres 6.9 mm behind the backdrop slot) | `DIE_SHIFT` |
+| Across the foot | 1.0 mm in front of the foot's centre (centres 7.08 mm behind the backdrop slot) | `DIE_SHIFT` |
 | Shape | 12.4 × 12.4 mm square (12 mm die + 0.2 mm per side) | `DIE_SIZE`, `DIE_CLEAR` |
 | Depth | 3.0 mm, leaving a 1.0 mm floor | `DIE_POCKET_DEPTH` |
 | Lead-in | 0.5 mm × 45° chamfer around each opening (13.4 mm square at the top) | `DIE_POCKET_CHAMFER` |
-| Margins | ~2.7 mm wall behind each pocket (~1.4 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.57–1.79 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because the slot tapers forward toward the end stop; the generator checks it stays ≥ 1.0 mm); 12.6 mm between pockets | |
+| Margins | ~2.9 mm wall behind each pocket (~1.6 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.76–1.99 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because the slot tapers forward toward the end stop; the generator checks it stays ≥ 1.0 mm); 12.6 mm between pockets | |
 
 - A seated die stands 9.0 mm above the base top (13.0 mm above the table),
   well below the backdrop, so the other players can't see it.
@@ -248,16 +253,16 @@ a colour clue.
 | Backdrop and guard top edges | 0.45 mm |
 | Backdrop and guard top corners (seen from the front) | 3 mm |
 | Guard window corners | 1 mm (reduces stress where posts meet the rails) |
-| Plate → 45° face | 0.5 mm fillet (backdrop and guard) |
+| Plate → wedge face | 0.5 mm fillet (backdrop and guard) |
 
 Kept sharp on purpose: edges on the print bed, the joint faces (they set the
 fit), and the base's end corners.
 
 ## Printing and assembly
 
-- **Base:** upright, as modelled. No supports.
+- **Base:** upright, as modelled. No supports (both slot overhangs are 45°).
 - **Backdrop:** flat on its front face, 45° face up. No supports.
-- **Front guard:** flat on its card-side face, 45° face up. No supports.
+- **Front guard:** flat on its card-side face, 56.7° wedge face up. No supports.
 - Turn on elephant's-foot compensation (or set the first-layer horizontal
   expansion to −0.1 to −0.15 mm): the backdrop's bed face slides against the
   slot's front wall.
@@ -274,26 +279,27 @@ Generated by [card_holder.py](card_holder.py) (Python 3 with `manifold3d` and
 regenerate. The generator checks each mesh is closed, that the seated
 backdrop and guard don't overlap the base (or each other), that they touch the
 base's 45° faces along the whole length when seated, that both slide out
-without snagging, that the end stop engages, that a 12 mm die fits each
-pocket, and that the pockets keep ≥ 1.0 mm of solid to the backdrop slot.
+without snagging, that the end stop engages, that the guard slot keeps a
+≥ 1.0 mm floor, that a 12 mm die fits each pocket, and that the pockets keep
+≥ 1.0 mm of solid to the backdrop slot.
 The overview cross-section is drawn by [render_section.py](render_section.py)
 (`.venv/bin/python card_holder/render_section.py`, needs `pillow`).
 
 | File | Print orientation | Size (mm) | ~PLA |
 |------|-------------------|-----------|------|
-| **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98 bed area, 4 tall: backdrop + guard + base | 16.5 g |
-| `card_holder_base_v3_foot15p77.stl` | upright | 100 × 33 × 4, two slots (guard slot tilted), 4 die pockets | 10.5 g |
+| **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98.5 bed area, 4 tall: backdrop + guard + base | 16.6 g |
+| `card_holder_base_v3_foot16p17.stl` | upright | 100 × 33 × 4, two 45° slots (guard slot tilted), 4 die pockets | 10.4 g |
 | `card_holder_backdrop_v3.stl` | flat on its front face | 100 × 27 × 4 | 4.0 g |
-| `card_holder_guard_v3.stl` | flat on its card-side face | 100 × 26 × 4, 4 windows | 2.1 g |
+| `card_holder_guard_v3.stl` | flat on its card-side face | 100 × 26.45 × 3.5, 4 windows | 2.2 g |
 
 ## Decisions
 
-- Three pieces: base, backdrop and front guard, on mirrored sliding 45° wedge
-  joints with a shared end stop.
+- Three pieces: base, backdrop and front guard, on tapered sliding wedge
+  joints (both base slot overhangs at 45°) with a shared end stop.
 - 1 mm backdrop plate, 27 mm tall.
-- Base 33 mm deep; the rear foot (15.77 mm) takes whatever the tilted guard
+- Base 33 mm deep; the rear foot (16.17 mm) takes whatever the tilted guard
   slot leaves.
-- 4 mm card channel (cards lean ~8–11°); front guard 26 mm tall (1 mm below the backdrop) with
+- 4 mm card channel (cards lean ~8–11°); front guard 26.45 mm tall incl. tail (top 27.5 mm above table, 1 mm below the backdrop) with
   4 evenly spaced windows
   (23.1 × 15 mm, 8–23 mm above the table, 1.5 mm posts, 1 mm corner radii).
 - No ballast in the base.

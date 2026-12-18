@@ -47,11 +47,11 @@ TOP_CORNER_R = 3.0             # top corners seen from the front
 
 # Joint clearances (seated)
 V3_SEATED_CLEAR = 0.0          # backdrop 45° face (line-to-line)
-GUARD_SEATED_CLEAR = 0.1       # guard 45° face
+GUARD_SEATED_CLEAR = 0.0       # guard wedge face (line-to-line; compensated to 45° in the base)
 V3_FRONT_CLEAR = 0.1           # flat face
 V3_BOTTOM_CLEAR = 0.05         # tail bottom
 V3_TIP_CLEAR = 0.2             # vertical rear tip (never bears)
-V3_TAPER = 0.3                 # tail toe and 45° face (tail AND slot) move this far forward (+Y, horizontal)
+V3_TAPER = 0.3                 # tail toe and wedge face (tail AND slot) move this far forward (+Y, horizontal)
                                # from the open end (X = 0) to the end stop (X = SLOT_X1)
 END_STOP = 2.0                 # wall closing the slots at X = LENGTH
 LEAD_IN = 0.3                  # chamfer at the slot entrance and the tail's leading end
@@ -67,7 +67,9 @@ BASE_EDGE_R = 0.8              # foot rear top edge and base front top edge
 FRONT_SOLID_MIN = 1.0          # material in front of the guard slot
 
 # Front guard
-GUARD_PART_HEIGHT = 26.0       # part height incl. tail -> top 27.5 above the table (untilted)
+GUARD_PART_HEIGHT = 26.0       # nominal height above TAIL_Z0 -> top 27.5 above the table (untilted)
+GUARD_TAIL_DROP = 0.45         # guard tail sits this far deeper than the backdrop tail (keeps >= 1.0 mm floor)
+GUARD_TAIL_W = 3.5             # guard tail width at the open end (narrows by V3_TAPER to 3.2 at the end stop)
 GUARD_TILT_DEG: float | None = None  # None -> solve so the guard top just touches the front card
 GUARD_TOUCH_STACK = 1.5        # hand thickness used by the solver (5 unsleeved cards; 3.0 for sleeves)
 GUARD_WINDOWS = 4
@@ -93,6 +95,8 @@ TAIL_YF = TAIL_Y0 + TAIL_W                          # 5.2 backdrop front face
 PLATE_YR = TAIL_YF - V3_PLATE                       # 4.2 backdrop rear face
 WEDGE_Z0 = TAIL_Z0 + TAIL_TIP_H                     # 1.9 bottom of the 45° face
 PLATE_Z0 = WEDGE_Z0 + (PLATE_YR - TAIL_Y0)          # 4.9 where the 45° face meets the plate
+GUARD_TAIL_Y0 = TAIL_YF - GUARD_TAIL_W              # 1.7 guard tail toe Y in unmirrored frame
+GUARD_TAIL_Z0 = TAIL_Z0 - GUARD_TAIL_DROP           # 1.05 guard tail bottom Z (untilted)
 BACKDROP_TOP = TAIL_Z0 + BACKDROP_HEIGHT            # 28.5
 GUARD_TOP = TAIL_Z0 + GUARD_PART_HEIGHT             # 27.5 (untilted)
 CHANNEL_Y0 = TAIL_YF + V3_FRONT_CLEAR + SLOT_WALL   # 6.4
@@ -257,53 +261,62 @@ def solve_guard_tilt(stack: float) -> tuple[float, float]:
 # Backdrop / guard
 # ---------------------------------------------------------------------------
 
-def toe_y(x: float) -> float:
+def guard_wedge_deg(tilt: float) -> float:
+    """Guard tail wedge angle (from horizontal, untilted) so the tilted slot face sits at 45° in the base."""
+    return 45.0 + tilt
+
+
+def toe_y(x: float, tail_y0: float = TAIL_Y0) -> float:
     """Tail rear tip Y at position x along the slot; moves forward toward the end stop."""
-    return TAIL_Y0 + V3_TAPER * min(max(x, 0.0), SLOT_X1) / SLOT_X1
+    return tail_y0 + V3_TAPER * min(max(x, 0.0), SLOT_X1) / SLOT_X1
 
 
-def plate_junction_z(y_toe: float) -> float:
-    """Z where the 45° face meets the plate rear face, for a given toe position."""
-    return WEDGE_Z0 + (PLATE_YR - y_toe)
+def plate_junction_z(y_toe: float, tail_z0: float = TAIL_Z0, wedge_deg: float = 45.0) -> float:
+    """Z where the wedge face meets the plate rear face, for a given toe position."""
+    return (tail_z0 + TAIL_TIP_H) + (PLATE_YR - y_toe) * math.tan(math.radians(wedge_deg))
 
 
-def tail_section(y_toe: float = TAIL_Y0) -> Poly:
-    """Convex wedge tail (Y-Z), from the tail bottom up to where the 45° face meets the plate."""
-    pj = plate_junction_z(y_toe)
+def tail_section(y_toe: float = TAIL_Y0, tail_z0: float = TAIL_Z0, wedge_deg: float = 45.0) -> Poly:
+    """Convex wedge tail (Y-Z), from the tail bottom up to where the wedge face meets the plate."""
+    pj = plate_junction_z(y_toe, tail_z0, wedge_deg)
     return [
-        (y_toe, TAIL_Z0),
-        (TAIL_YF, TAIL_Z0),
+        (y_toe, tail_z0),
+        (TAIL_YF, tail_z0),
         (TAIL_YF, pj),
         (PLATE_YR, pj),
-        (y_toe, WEDGE_Z0),
+        (y_toe, tail_z0 + TAIL_TIP_H),
     ]
 
 
-def fillet_section(y_toe: float = TAIL_Y0) -> Poly:
-    """Material filling the 135° inside corner between the plate rear face and the 45° face."""
+def fillet_section(y_toe: float = TAIL_Y0, tail_z0: float = TAIL_Z0, wedge_deg: float = 45.0) -> Poly:
+    """Material filling the inside corner between the plate rear face and the wedge face."""
     r = PLATE_FILLET
+    a = math.radians(wedge_deg)
     cy = PLATE_YR - r
-    cz = cy + (WEDGE_Z0 - y_toe) + r * math.sqrt(2.0)
-    # arc from the tangent point on the 45° face (angle -45°) to the plate face (angle 0°)
-    return [(PLATE_YR, plate_junction_z(y_toe))] + arc(cy, cz, r, -45.0, 0.0, 8)
+    cz = (tail_z0 + TAIL_TIP_H) + (cy - y_toe) * math.tan(a) + r / math.cos(a)
+    # arc from the tangent point on the wedge face (angle wedge_deg - 90°) to the plate face (angle 0°)
+    return [(PLATE_YR, plate_junction_z(y_toe, tail_z0, wedge_deg))] + arc(cy, cz, r, wedge_deg - 90.0, 0.0, 8)
 
 
-def tapered_fillet() -> m3d.Manifold:
-    """Fillet following the taper. Moving the toe forward by s moves the 45° face down by s along the
-    (fixed) plate face, so the fillet section just translates in Z: extrude and warp linearly in X."""
+def tapered_fillet(tail_y0: float = TAIL_Y0, tail_z0: float = TAIL_Z0, wedge_deg: float = 45.0) -> m3d.Manifold:
+    """Fillet following the taper. Moving the toe forward by s moves the wedge face down by s*tan(angle)
+    along the (fixed) plate face, so the fillet section just translates in Z: extrude and warp linearly in X."""
+    dz_taper = V3_TAPER * math.tan(math.radians(wedge_deg))
+
     def warp(v):
-        v[:, 2] -= V3_TAPER * np.clip(v[:, 0], 0.0, SLOT_X1) / SLOT_X1
+        v[:, 2] -= dz_taper * np.clip(v[:, 0], 0.0, SLOT_X1) / SLOT_X1
         return v
-    sec = fillet_section(toe_y(0.0))
+
+    sec = fillet_section(toe_y(0.0, tail_y0), tail_z0, wedge_deg)
     tapered = extrude_x(sec, 0.0, SLOT_X1).warp_batch(warp)
-    over_stop = extrude_x(fillet_section(toe_y(SLOT_X1)), SLOT_X1 - 0.5, LENGTH)
+    over_stop = extrude_x(fillet_section(toe_y(SLOT_X1, tail_y0), tail_z0, wedge_deg), SLOT_X1 - 0.5, LENGTH)
     return tapered + over_stop
 
 
-def plate_body(top: float) -> m3d.Manifold:
+def plate_body(top: float, tail_y0: float = TAIL_Y0, tail_z0: float = TAIL_Z0, wedge_deg: float = 45.0) -> m3d.Manifold:
     """Plate Y = PLATE_YR..TAIL_YF with R TOP_EDGE_R on both top edges and R TOP_CORNER_R top corners."""
     # starts inside the tail (whose plate junction is lowest at the end stop), above the end stop wall
-    zb = (BASE_TOP + END_STOP_GAP_Z + plate_junction_z(toe_y(SLOT_X1))) / 2
+    zb = (BASE_TOP + END_STOP_GAP_Z + plate_junction_z(toe_y(SLOT_X1, tail_y0), tail_z0, wedge_deg)) / 2
     assert zb > BASE_TOP + END_STOP_GAP_Z
     R, r = TOP_CORNER_R, TOP_EDGE_R
     zc = top - R
@@ -327,30 +340,37 @@ def plate_body(top: float) -> m3d.Manifold:
     return loft_y(rings)
 
 
-def build_backdrop_like(top: float) -> m3d.Manifold:
+def build_backdrop_like(top: float, tail_y0: float = TAIL_Y0, tail_z0: float = TAIL_Z0,
+                        wedge_deg: float = 45.0) -> m3d.Manifold:
     """Backdrop-shaped part in the backdrop's seated position (front face at Y = TAIL_YF).
 
-    The tail tapers with the slot: its toe and 45° face move forward by V3_TAPER toward the end stop,
+    The tail tapers with the slot: its toe and wedge face move forward by V3_TAPER toward the end stop,
     so the seated fit is the same along the whole length."""
-    end = tail_section(toe_y(SLOT_X1))
-    tail = hull_x([(0.0, tail_section(toe_y(0.0))),
-                   (SLOT_X1 - LEAD_IN, tail_section(toe_y(SLOT_X1 - LEAD_IN))),
+    end = tail_section(toe_y(SLOT_X1, tail_y0), tail_z0, wedge_deg)
+    tail = hull_x([(0.0, tail_section(toe_y(0.0, tail_y0), tail_z0, wedge_deg)),
+                   (SLOT_X1 - LEAD_IN, tail_section(toe_y(SLOT_X1 - LEAD_IN, tail_y0), tail_z0, wedge_deg)),
                    (SLOT_X1, offset_convex(end, -LEAD_IN))])
     z_cut = BASE_TOP + END_STOP_GAP_Z
-    y_toe = toe_y(SLOT_X1)
-    pj = plate_junction_z(y_toe)
-    upper = [(y_toe + (z_cut - WEDGE_Z0), z_cut), (TAIL_YF, z_cut), (TAIL_YF, pj), (PLATE_YR, pj)]
+    wedge_z0 = tail_z0 + TAIL_TIP_H
+    y_toe = toe_y(SLOT_X1, tail_y0)
+    pj = plate_junction_z(y_toe, tail_z0, wedge_deg)
+    upper = [(y_toe + (z_cut - wedge_z0) / math.tan(math.radians(wedge_deg)), z_cut),
+             (TAIL_YF, z_cut), (TAIL_YF, pj), (PLATE_YR, pj)]
     tail_over_stop = extrude_x(upper, SLOT_X1 - 1.0, LENGTH)
-    return m3d.Manifold.batch_boolean([tail, tail_over_stop, tapered_fillet(), plate_body(top)], m3d.OpType.Add)
+    return m3d.Manifold.batch_boolean([tail, tail_over_stop,
+                                       tapered_fillet(tail_y0, tail_z0, wedge_deg),
+                                       plate_body(top, tail_y0, tail_z0, wedge_deg)], m3d.OpType.Add)
 
 
 def build_backdrop() -> m3d.Manifold:
     return build_backdrop_like(BACKDROP_TOP)
 
 
-def build_guard_untilted() -> m3d.Manifold:
-    """Guard in its untilted seated frame: card-side face at Y = GUARD_FACE_Y, 45° face toward +Y."""
-    g = build_backdrop_like(GUARD_TOP)
+def build_guard_untilted(tilt: float | None = None) -> m3d.Manifold:
+    """Guard in its untilted seated frame: card-side face at Y = GUARD_FACE_Y, wedge face toward +Y."""
+    if tilt is None:
+        tilt = GUARD_TILT_DEG if GUARD_TILT_DEG is not None else solve_guard_tilt(GUARD_TOUCH_STACK)[0]
+    g = build_backdrop_like(GUARD_TOP, GUARD_TAIL_Y0, GUARD_TAIL_Z0, guard_wedge_deg(tilt))
     pitch = (LENGTH - GUARD_POST) / GUARD_WINDOWS
     win_w = pitch - GUARD_POST
     z0, z1 = GUARD_WINDOW_Z
@@ -370,23 +390,28 @@ def build_guard_untilted() -> m3d.Manifold:
 # Base
 # ---------------------------------------------------------------------------
 
-def slot_section(seated_clear: float, y_toe: float = TAIL_Y0) -> Poly:
-    """Backdrop slot (Y-Z), convex, for the tail section whose toe is at y_toe (same clearance at every X)."""
-    h = seated_clear * math.sqrt(2.0)
+def slot_section(seated_clear: float, y_toe: float = TAIL_Y0, tail_z0: float = TAIL_Z0,
+                 wedge_deg: float = 45.0) -> Poly:
+    """Slot cross-section (Y-Z), convex, for the tail section whose toe is at y_toe (same clearance at every X)."""
+    a = math.radians(wedge_deg)
+    h = seated_clear / math.sin(a)
+    wedge_z0 = tail_z0 + TAIL_TIP_H
     y_rear = y_toe - V3_TIP_CLEAR
-    z_bot = TAIL_Z0 - V3_BOTTOM_CLEAR
+    z_bot = tail_z0 - V3_BOTTOM_CLEAR
     z_top = BASE_TOP + 1.0
-    y45 = lambda z: y_toe + (z - WEDGE_Z0) - h  # noqa: E731
-    z_tip = WEDGE_Z0 + (y_rear - y_toe) + h
+    y_w = lambda z: y_toe + (z - wedge_z0) / math.tan(a) - h  # noqa: E731
+    z_tip = wedge_z0 + (y_rear - y_toe + h) * math.tan(a)
+    assert z_tip > z_bot, f"slot tip collapses into floor ({z_tip:.3f} <= {z_bot:.3f})"
     yf = TAIL_YF + V3_FRONT_CLEAR
-    return [(y_rear, z_bot), (yf, z_bot), (yf, z_top), (y45(z_top), z_top), (y_rear, z_tip)]
+    return [(y_rear, z_bot), (yf, z_bot), (yf, z_top), (y_w(z_top), z_top), (y_rear, z_tip)]
 
 
-def slot_cutter(seated_clear: float) -> m3d.Manifold:
+def slot_cutter(seated_clear: float, tail_y0: float = TAIL_Y0, tail_z0: float = TAIL_Z0,
+                wedge_deg: float = 45.0) -> m3d.Manifold:
     """Slot tapering with the tail, with a lead-in at the open end (X = 0) and an end stop at X = SLOT_X1."""
-    at_open = slot_section(seated_clear, toe_y(0.0))
-    at_lead = slot_section(seated_clear, toe_y(LEAD_IN))
-    at_stop = slot_section(seated_clear, toe_y(SLOT_X1))
+    at_open = slot_section(seated_clear, toe_y(0.0, tail_y0), tail_z0, wedge_deg)
+    at_lead = slot_section(seated_clear, toe_y(LEAD_IN, tail_y0), tail_z0, wedge_deg)
+    at_stop = slot_section(seated_clear, toe_y(SLOT_X1, tail_y0), tail_z0, wedge_deg)
     entrance = hull_x([(-1.0, offset_convex(at_open, LEAD_IN)), (0.0, offset_convex(at_open, LEAD_IN)),
                        (LEAD_IN, at_lead)])
     main = hull_x([(LEAD_IN, at_lead), (SLOT_X1, at_stop)])
@@ -395,7 +420,8 @@ def slot_cutter(seated_clear: float) -> m3d.Manifold:
 
 def guard_slot_points(tilt: float) -> list[tuple[float, float]]:
     # worst case for the solid in front of the guard slot: the open end
-    return [rot2((GUARD_MIRROR - y, z), tilt, PIVOT) for y, z in slot_section(GUARD_SEATED_CLEAR, toe_y(0.0))]
+    sec = slot_section(GUARD_SEATED_CLEAR, toe_y(0.0, GUARD_TAIL_Y0), GUARD_TAIL_Z0, guard_wedge_deg(tilt))
+    return [rot2((GUARD_MIRROR - y, z), tilt, PIVOT) for y, z in sec]
 
 
 def base_extent(tilt: float) -> tuple[float, float]:
@@ -436,8 +462,12 @@ def build_base(tilt: float) -> tuple[m3d.Manifold, float, float]:
     rear, front = base_extent(tilt)
     body = extrude_x(base_profile(rear, front), 0.0, LENGTH)
     backdrop_slot = slot_cutter(V3_SEATED_CLEAR)
-    guard_slot = rotate_about_x(slot_cutter(GUARD_SEATED_CLEAR).mirror([0.0, 1.0, 0.0])
-                                .translate([0.0, GUARD_MIRROR, 0.0]), tilt, PIVOT)
+    guard_slot = rotate_about_x(
+        slot_cutter(GUARD_SEATED_CLEAR, GUARD_TAIL_Y0, GUARD_TAIL_Z0, guard_wedge_deg(tilt))
+        .mirror([0.0, 1.0, 0.0])
+        .translate([0.0, GUARD_MIRROR, 0.0]),
+        tilt, PIVOT,
+    )
     pockets = [die_pocket_cutter(x, y) for x, y in die_centres(rear)]
     cut = m3d.Manifold.batch_boolean([backdrop_slot, guard_slot] + pockets, m3d.OpType.Add)
     return body - cut, rear, front
@@ -523,15 +553,16 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
         status = "OK" if v < tol else "FAIL"
         print(f"  {k:<28} overlap={v:.5f} mm³  {status}")
         assert v < tol, f"{k}: overlap {v}"
-    # Seated contact along the whole length: nudge each part a little past its 45°-face clearance, along
-    # the face normal (backdrop: toward -Y/+Z; guard, untilted: toward +Y/+Z), and require the overlap
-    # with the base to be non-zero in every window along X. A slot-only taper fails this at the open end.
+    # Seated contact along the whole length: nudge each part a little past its wedge-face clearance, along
+    # the face normal (backdrop: 45° toward -Y/+Z; guard: compensated to 45° in the base toward +Y/+Z),
+    # and require the overlap with the base to be non-zero in every window along X.
     nudge = 0.03
     contact: dict[str, float] = {}
     k = 1.0 / math.sqrt(2.0)
-    bd_n = backdrop.translate([0.0, -nudge * k, nudge * k])
-    g_n = rotate_about_x(guard_untilted.translate([0.0, (GUARD_SEATED_CLEAR + nudge) * k,
-                                                     (GUARD_SEATED_CLEAR + nudge) * k]), tilt, PIVOT)
+    bd_n = backdrop.translate([0.0, -(V3_SEATED_CLEAR + nudge) * k, (V3_SEATED_CLEAR + nudge) * k])
+    ga = math.radians(guard_wedge_deg(tilt))
+    g_n = rotate_about_x(guard_untilted.translate([0.0, (GUARD_SEATED_CLEAR + nudge) * math.sin(ga),
+                                                     (GUARD_SEATED_CLEAR + nudge) * math.cos(ga)]), tilt, PIVOT)
     for x0, x1 in ((2, 12), (30, 40), (60, 70), (86, 96)):
         win = box(x0, x1, -50, 50, -1, 10)
         contact[f"backdrop contact X {x0}-{x1}"] = overlap(base, bd_n ^ win)
@@ -542,7 +573,14 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
         assert v > CONTACT_MIN, f"{k_}: no seated contact ({v})"
     # end stop: backdrop and guard can't go further than seated
     assert overlap(base, backdrop.translate([0.5, 0, 0])) > 0.1, "backdrop end stop missing"
+    assert overlap(base, rotate_about_x(guard_untilted.translate([0.5, 0, 0]), tilt, PIVOT)) > 0.1, \
+        "guard end stop missing"
     print("  end stop engages                     OK")
+    # Guard slot floor must stay >= CHANNEL_FLOOR (1.0 mm)
+    guard_floor = min(z for _, z in guard_slot_points(tilt))
+    print(f"  guard slot min floor {guard_floor:.2f} mm (need >= {CHANNEL_FLOOR:.2f})  "
+          f"{'OK' if guard_floor >= CHANNEL_FLOOR else 'FAIL'}")
+    assert guard_floor >= CHANNEL_FLOOR, f"guard slot floor too thin: {guard_floor:.3f} mm"
     # Die pockets must never break into the backdrop slot: keep >= FRONT_SOLID_MIN of solid between them
     slot = slot_cutter(V3_SEATED_CLEAR)
     gaps = [die_pocket_cutter(x, y).min_gap(slot, 5.0) for x, y in die_centres(rear)]
@@ -563,10 +601,11 @@ def main(argv: Iterable[str]) -> int:
 
     solved, lean = solve_guard_tilt(GUARD_TOUCH_STACK)
     tilt = GUARD_TILT_DEG if GUARD_TILT_DEG is not None else solved
-    print(f"front card lean {lean:.1f}° | guard tilt {tilt:.2f}° (solved {solved:.2f}° for a {GUARD_TOUCH_STACK} mm hand)")
+    print(f"front card lean {lean:.1f}° | guard tilt {tilt:.2f}° (solved {solved:.2f}° for a {GUARD_TOUCH_STACK} mm hand)"
+          f" | guard wedge {guard_wedge_deg(tilt):.2f}° -> 45.0° in base")
 
     backdrop = build_backdrop()
-    guard_u = build_guard_untilted()
+    guard_u = build_guard_untilted(tilt)
     guard_s = rotate_about_x(guard_u, tilt, PIVOT)
     base, rear, front = build_base(tilt)
     print(f"base Y {rear:.2f} .. {front:.2f} (rear foot {-rear:.2f} mm)")

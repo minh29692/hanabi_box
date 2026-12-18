@@ -19,35 +19,45 @@ import card_holder as c  # noqa: E402
 SS = 2                      # supersampling
 S = 16 * SS                 # px per mm
 W, H = 1368 * SS, 720 * SS
-Y_REF, X_REF = -15.77, 320 * SS   # base rear edge sits at x = 320 px
+X_REF = 350 * SS            # base rear edge sits at x = 350 px
 Z_TABLE = 655 * SS
 SECTION_X = 12.5            # centre of the first die pocket
 POST_X = c.GUARD_POST + (c.LENGTH - c.GUARD_POST) / c.GUARD_WINDOWS - c.GUARD_POST / 2  # first guard post
 CARD_TOP_Z = 40.0
 CARD_T = 0.3
 
-FONT = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 15 * SS)
-FONT_SMALL = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 13 * SS)
+
+def load_font(size: int):
+    for path in (
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ):
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+FONT = load_font(15 * SS)
+FONT_SMALL = load_font(13 * SS)
 BLUE, ORANGE, GREEN = (160, 210, 255), (255, 200, 140), (185, 225, 160)
 PALE_GREEN, PALE_OUTLINE = (232, 245, 225), (170, 205, 150)
 DIE = (235, 235, 235)
-
-
-def P(y: float, z: float) -> tuple[float, float]:
-    return (X_REF + (y - Y_REF) * S, Z_TABLE - z * S)
-
-
-def section(solid, x: float):
-    """Y-Z polygons of solid cut at X = x."""
-    cs = solid.translate([-x, 0, 0]).rotate([0, -90, 0]).slice(0.0)
-    return [[P(p[1], -p[0]) for p in poly] for poly in cs.to_polygons()]
 
 
 def main(out: Path) -> None:
     tilt, lean = c.solve_guard_tilt(c.GUARD_TOUCH_STACK)
     base, rear, _ = c.build_base(tilt)
     backdrop = c.build_backdrop()
-    guard = c.rotate_about_x(c.build_guard_untilted(), tilt, c.PIVOT)
+    guard = c.rotate_about_x(c.build_guard_untilted(tilt), tilt, c.PIVOT)
+
+    def P(y: float, z: float) -> tuple[float, float]:
+        return (X_REF + (y - rear) * S, Z_TABLE - z * S)
+
+    def section(solid, x: float):
+        """Y-Z polygons of solid cut at X = x."""
+        cs = solid.translate([-x, 0, 0]).rotate([0, -90, 0]).slice(0.0)
+        return [[P(p[1], -p[0]) for p in poly] for poly in cs.to_polygons()]
 
     im = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(im)
@@ -98,7 +108,7 @@ def main(out: Path) -> None:
     wall_y = (cy + h + c.DIE_CLEAR + c.TAIL_Y0 - c.V3_TIP_CLEAR) / 2
     gap = min(c.die_pocket_cutter(x, y).min_gap(c.slot_cutter(c.V3_SEATED_CLEAR), 5.0)
               for x, y in c.die_centres(rear))
-    left_x, right_x = P(-17.5, 0)[0], P(20.0, 0)[0]
+    left_x, right_x = P(rear - 1.7, 0)[0], P(20.0, 0)[0]
     labels = [
         # text, side, text z, target (y, z), optional elbow Y
         ("backdrop (27 mm)", "L", 31, (c.PLATE_YR, 26.5), None),
@@ -107,9 +117,9 @@ def main(out: Path) -> None:
         (f"{-rear:.2f} mm rear foot", "L", 6, (rear + 1.5, 2.0), None),
         ("5 unsleeved cards", "R", 37, card_point(34.0), None),
         ("guard top just touches the front card", "R", 31, (gy, gz), None),
-        (f"front guard (26 mm), tilted {tilt:.1f}° back", "R", 24.5, guard_mid(25.0), None),
+        (f"front guard (26.45 mm), tilted {tilt:.1f}° back", "R", 24.5, guard_mid(25.0), None),
         ("guard window (pale: guard beyond this section)", "R", 16, guard_mid(15.0), None),
-        ("tilted guard slot", "R", 9, (15.9, 2.6), None),
+        ("tilted guard slot (45° base overhang)", "R", 9, (15.2, 2.2), None),
     ]
     for text, side, tz, (ty, tzt), elbow in labels:
         _, ty_px = P(0, tz)

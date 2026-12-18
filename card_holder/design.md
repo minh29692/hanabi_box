@@ -27,7 +27,7 @@ rear foot as clue markers.
 | Backdrop | 100 L × 27 H, 1 mm plate | 45° wedge tail along the bottom edge |
 | Front guard | 100 L × 26.45 H, 1 mm plate, leaning back ~11.7° to touch the cards | tilt-compensated 56.7° wedge tail (45° in base); 4 windows |
 | Joints | sliding 45° wedge, tapered, end stop | both slide in from the same end |
-| Card channel | 4 mm | cards lean ~8–11° (front card 10.7°); 5 unsleeved cards with ~2.5 mm spare |
+| Card channel | 4 mm | 5-card unsleeved stack leans ~7.8° (single card ~10.9°); ~2.5 mm spare |
 | Hand layout | cards overlap 85% horizontally | the hand may overhang the holder's ends |
 
 ## Backdrop
@@ -45,7 +45,7 @@ rear foot as clue markers.
 **Strength:** the cards load the top with about 7 gf, so the bending where the
 plate meets the wedge is about 0.1 MPa, against about 50 MPa for PLA. Top
 deflection is about 0.015 mm. A 1 mm plate feels flimsy in the hand and can
-snap if forced; the generator can also make 1.5 mm (`V3_PLATES = (1.0, 1.5)`).
+snap if forced; the generator can also make 1.5 mm (`V3_PLATE = 1.5`).
 
 ## Joint
 
@@ -73,12 +73,12 @@ along one long sloped surface.
 | Tail bottom | **0.05 mm** | `V3_BOTTOM_CLEAR` |
 | Vertical rear tip | 0.2 mm (never bears) | `V3_TIP_CLEAR` |
 
-- **Wobble:** estimated 1.9° toward the owner and 1.4° toward the players,
-  about 1.6 mm total at the backdrop top. The play scales with
+- **Wobble:** ~1.8° toward the owner and ~1.4° toward the players,
+  about 1.45 mm total at the backdrop top. The play scales with
   (front + bottom + 1.4 × 45°-face clearance) ÷ tail depth, so the front and
   bottom gaps matter as much as the 45° face.
-- **In use:** the cards keep the backdrop at its backward limit, about 1.9°
-  behind design (top ~0.9 mm back).
+- **In use:** the cards keep the backdrop at its backward limit, about 1.8°
+  behind design (top ~0.75 mm back).
 - **Insertion:** the taper keeps the 45° face looser while sliding in: slid
   back by `dx` mm, the 45° face opens by about 0.3·`dx`/98 mm horizontally
   (roughly 0.1 mm halfway), closing to the seated clearance only when fully
@@ -106,9 +106,11 @@ along one long sloped surface.
 - **Cards:** 5 unsleeved cards (~1.5 mm) leave ~2.5 mm of spare room; five
   sleeved cards (~3 mm) leave ~1 mm. The bottoms settle against the channel's
   front wall.
-- **Lean:** front card about 10.7°, rear card about 7.7° (unsleeved), plus
-  ~1.7° from joint play under card load (≈ 12.4° / 9.4°). For 20° on the
-  front card the channel would be ~9.5 mm (~8.5 mm counting joint play). About 61 mm of each card stands above the backdrop.
+- **Lean:** 5-card unsleeved stack leans about 7.8° (a single card from the
+  front wall leans ~10.9°), plus ~1.6° from backdrop joint play under card load
+  (≈ 9.4° for the 5-card stack). For 20° on the front card the channel would be
+  ~9.5 mm (~8.5 mm counting joint play). About 60 mm of each card stands above
+  the backdrop.
 - **Forward fall / loose cards:** the tilted guard's top rests against the
   front card (5 unsleeved cards), so the hand can't flop forward or rattle.
 - **Channel walls:** both 3 mm above the floor (top at 4 mm, level with the
@@ -162,8 +164,9 @@ channel, the rear foot grows to 16.17 mm within the 33 mm `V3_BASE_DEPTH`.
 - **What the windows show:** a 15 mm band near the bottom of the whole hand,
   where the bottom index sits (about 6–15 mm above the card's bottom edge with
   the diagonal artwork). The windows aren't tied to card positions.
-- **Construction:** the STL is made of overlapping closed bodies (lower part,
-  top rail, posts with the corner fillets); slicers merge them.
+- **Construction:** the STL is a single watertight manifold (`genus = 4`)
+  formed by boolean subtraction of the four rounded-rectangle windows from the
+  guard body.
 
 ## Stability
 
@@ -178,13 +181,13 @@ Computed from the mesh volumes and centroids.
 
 | Base | Holder weight | Push at card tops (~88 mm) | at mid-card (~45 mm) | at backdrop top (~28.5 mm) |
 |------|---------------|---------------------------|----------------------|--------------------------|
-| **Die pockets, 4 dice seated** | ~16.5 g + 7.2 g dice | **~6.0 gf** | ~11.7 gf | ~18.5 gf |
-| Die pockets, no dice | ~16.5 g | ~5.3 gf | ~10.3 gf | ~16.3 gf |
+| **Die pockets, 4 dice seated** | ~16.6 g + 7.2 g dice | **~6.1 gf** | ~11.9 gf | ~18.8 gf |
+| Die pockets, no dice | ~16.6 g | ~5.3 gf | ~10.4 gf | ~16.5 gf |
 | (previous token-slot base, no tokens) | ~18.1 g | ~5.2 gf | ~10.2 gf | ~16.2 gf |
 | (19.4 mm foot, for reference) | ~20.5 g | ~6.7 gf | ~13 gf | ~19 gf |
 | (without the guard, 3.2 mm channel) | ~17.1 g | ~5.0 gf | ~9.8 gf | ~14.5 gf |
 
-- The dice sit ~8.9 mm in front of the tipping edge, so they add ~13% to the
+- The dice sit ~9.1 mm in front of the tipping edge, so they add ~14% to the
   push needed to tip the holder. The lighter base (the die pockets remove ~2 g
   from the rear foot) costs nothing, because that material sat close to the
   tipping edge.
@@ -240,8 +243,8 @@ a colour clue.
 - **Fit:** the generator checks a sharp-cornered 12 mm cube drops into every
   pocket (square and skewed 1°). If your dice are oversize or the pockets
   print tight, raise `DIE_CLEAR`; if they rattle, lower it. Then regenerate.
-- **Storage:** 4 holders need 16 dice; the box doesn't hold them yet (see
-  Open questions).
+- **Storage:** 4 holders need 16 dice; [`box.py`](../box.py) already includes
+  dedicated lower-pocket storage for 20 × 12 mm d6 (with 4 spare).
 
 ## Rounded edges
 
@@ -299,7 +302,7 @@ The overview cross-section is drawn by [render_section.py](render_section.py)
 - 1 mm backdrop plate, 27 mm tall.
 - Base 33 mm deep; the rear foot (16.17 mm) takes whatever the tilted guard
   slot leaves.
-- 4 mm card channel (cards lean ~8–11°); front guard 26.45 mm tall incl. tail (top 27.5 mm above table, 1 mm below the backdrop) with
+- 4 mm card channel (5-card unsleeved stack leans ~7.8°); front guard 26.45 mm tall incl. tail (top 27.5 mm above table, 1 mm below the backdrop) with
   4 evenly spaced windows
   (23.1 × 15 mm, 8–23 mm above the table, 1.5 mm posts, 1 mm corner radii).
 - No ballast in the base.
@@ -310,6 +313,4 @@ The overview cross-section is drawn by [render_section.py](render_section.py)
 
 ## Open questions
 
-- Final clearances, after the first print.
-- Dice storage: 4 holders need 16 × 12 mm d6; the box's token pocket
-  (17 × 66.4 × ~16.3 mm) holds only 5. To be solved in `box.py`.
+- Final clearances, after test-printing the compensated 45° guard joint.

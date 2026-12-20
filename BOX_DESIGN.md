@@ -1,6 +1,6 @@
 # Hanabi box — Compact 4-part symmetric telescoping box (20 dice + card & token caddies)
 
-Status: draft · Owner: phamminh · Last updated: 2026-12-14
+Status: draft · Owner: phamminh · Last updated: 2026-12-19
 
 ## Purpose
 
@@ -56,7 +56,7 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 | Inner box walls | uniform **`2.0 mm`** (`130.8 × 71.0 mm` body, `Z = 4.5 .. 45.4 mm`, `0.6 mm` top outer lead-in chamfer) | 100% smooth straight inner walls — card holders and both caddies lift straight up with zero hooking (`0.25 mm`/side lid gap) |
 | Lower divider | `1.2 mm` divider (`Z = 1.2 .. 25.6 mm`) | Separates holders from the 2-high dice pocket and supports the token caddy full-width while overhanging `3.1 mm` left |
 | Lower dice side ledges | full-depth **`2.9 mm` front & back ledges** inside the lower dice pocket (`Z = 1.2 .. 25.6 mm`, `R1.2` corners, sliced cleanly by the `11.0 mm` front/back cutouts) | Narrows the 20-dice pocket to `24.8 × 61.2 mm` (eliminating Y rattle across both rows) and supports the token caddy along its full front & back edges |
-| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.25`, to `Z = 5.0 mm`)<br>**Dice/caddy front & back:** **`11.0 mm`** wide (`x = +51.00`, to `Z = 5.0 mm`, `14.0 mm` mouth)<br>**Token & dice right end:** **twin `11.0 mm`** cutouts at **`y = ±18.0 mm`** (to **`Z = 10.0 mm`**, `14.0 mm` mouth) | Uniform `11.0 mm` cutouts (`54%` of every adjacent die behind solid wall, still blocks even a lone `11.8 mm` die) flare to `14.0 mm` at the top — matching both token caddy `+X` U-slots dead-flush; raising the twin right sills to `Z = 10.0 mm` stiffens the right center pillar by `+48%` while still exposing both dice layers; all 6 cutouts 100% covered when closed |
+| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.85`, shifted `1.0 mm` left for dust seal, to `Z = 5.0 mm`)<br>**Dice/caddy front & back:** **`11.0 mm`** wide (`x = +51.00`, to `Z = 5.0 mm`, `14.0 mm` mouth)<br>**Token & dice right end:** **twin `11.0 mm`** cutouts at **`y = ±18.0 mm`** (to **`Z = 10.0 mm`**, `14.0 mm` mouth) | Uniform `11.0 mm` cutouts (`54%` of every adjacent die behind solid wall, still blocks even a lone `11.8 mm` die) flare to `14.0 mm` at the top — matching both token caddy `+X` U-slots dead-flush; raising the twin right sills to `Z = 10.0 mm` stiffens the right center pillar by `+48%` while still exposing both dice layers; all 6 cutouts 100% covered when closed |
 
 ## Card caddy (`card_caddy.stl`)
 
@@ -85,16 +85,16 @@ resting flat at `Z = 25.6 mm` (`0.4 mm` above the 2-high dice) and stopping
 
 | Feature | Value | Why |
 |---|---|---|
-| Profile | 4× symmetric 45° trapezoid bumps on front & back box walls: `0.45 mm` proud (`0.20 mm` net interference across `0.25 mm` gap), `2.10 mm` tall, `10.0 mm` long | Smooth telescoping slide over the first `31 mm` and a crisp, bag-safe click (`~14–20 N`) over the final `10 mm` |
-| Symmetric position | `x = ±36.0 mm`, `Z = 12.5 .. 14.6 mm` (`~8 mm` above lid skirt edge) | Strictly symmetric so the lid closes either way round while staying `>= 3.15 mm` clear of every cutout |
-| Lid recesses | 4× `0.35 mm` deep × `10.6 mm` long grooves inside the `1.6 mm` lid walls | Leaves `1.25 mm` (3+ perimeters) solid lid wall behind each groove |
+| Profile | 4× symmetric 45° trapezoid bumps on front & back box walls: `0.50 mm` proud (`0.25 mm` net interference across `0.25 mm` gap), `2.10 mm` tall, `10.0 mm` long | Smooth telescoping slide over the first `35 mm`, only `3.0 mm` full-interference drag, and a crisp bag-safe click (`~18–23 N`) over the final `5.8 mm` |
+| Symmetric position | `x = ±36.0 mm`, `Z = 8.5 .. 10.6 mm` (`4.0 mm` above lid skirt edge) | Strictly symmetric so the lid closes either way round, releases cleanly inside the `9.0 mm` thumb-notch stroke, leaves a sturdy `3.4 mm` solid lower skirt band, and stays `>= 2.15 mm` clear of every cutout |
+| Lid recesses | 4× `0.35 mm` deep × `10.6 mm` long grooves inside the `1.6 mm` lid walls | Leaves `1.25 mm` (3+ perimeters) solid lid wall behind each groove with `0.10 mm` seated radial clearance (zero preload/creep when closed) |
 
 ## Lid (`lid.stl`)
 
 | Feature | Value | Why |
 |---|---|---|
 | 100% symmetric full-cover hood | `134.5 × 74.7 × 43.0 mm` (**`1.8 mm` rigid flat plate**, `1.6 mm` walls, uniform `R4.0` corners, `0.25 mm` sliding gap, `0.6 mm` top chamfer, `0.5 mm` root fillet, `0.4 mm` mouth lead-in) | Closes either way round (`180°` verified `0.000000` overlap), `2.1×` stiffer top plate than `1.4 mm`, completely dust-seals all 6 box cutouts, and eliminates cantilevered tabs and hanging baffles |
-| Bottom thumb cutouts | two shallow **`14.0 × 4.5 mm`** arched cutouts (`R3.5` concave arch, `R1.5` mouth) centered at `x = 0` on the front & back bottom edges | Exposes `9.0 mm` total thumb grip (`4.5 mm` plinth + `4.5 mm` notch) strictly over solid inner box wall (`>= 1.75 mm` dust-seal overlap everywhere) with flush pocketable outer walls and `0.0°` overhang upside down |
+| Bottom thumb cutouts | two shallow **`14.0 × 4.5 mm`** arched cutouts (`R3.5` concave arch, `R1.5` mouth) centered at `x = 0` on the front & back bottom edges | Exposes `9.0 mm` total thumb grip (`4.5 mm` plinth + `4.5 mm` notch) strictly over solid inner box wall (`>= 0.65 mm` dust-seal overlap everywhere) with flush pocketable outer walls and `0.0°` overhang upside down |
 
 ## Printing
 

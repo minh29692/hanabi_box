@@ -123,24 +123,26 @@ CUTOUT_BOT_Z = 5.0          # front & back cutouts: 0.5 mm above plinth (reaches
 DICE_END_CUTOUT_BOT_Z = 10.0  # twin right cutouts start at Z=10 mm (+48% stiffer right center pillar!)
 CUTOUT_BOT_R = 4.0
 CUTOUT_TOP_R = 2.0
-CARD_CUTOUT_W = 22.0        # front & back card/holder cutouts aligned with card caddy (-28.25 .. -6.25)
+CARD_CUTOUT_W = 22.0        # front & back card/holder cutouts (-28.85 .. -6.85)
+CARD_CUTOUT_SHIFT_X = -1.0  # shifted 1.0 mm left of deck center -> +0.65 mm dust seal against x=0 thumb notch
+CARD_CUTOUT_CX = DECK_CENTER_X + CARD_CUTOUT_SHIFT_X        # -17.85
 DICE_SIDE_CUTOUT_W = 11.0   # front & back max anti-fallout dice/caddy cutouts (11 < 11.8 mm die, 14 mm mouth!)
 DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (matches 14 mm token mouth & die seams!)
 DICE_CUTOUT_BOT_R = 3.0
 DICE_CUTOUT_TOP_R = 1.5
 
 # 4x symmetric snap detents (x = +/-36.0 mm -> clear of ALL cutouts & lid closes 180° either way!)
-SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (3.15 mm clear of card cut, 5.5 mm clear of dice cut!)
+SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (2.15 mm clear of card cut, 4.5 mm clear of dice cut!)
 SNAP_LEN = 10.0
-SNAP_PROUD = 0.45           # 0.20 mm net interference across 0.25 mm sliding gap
-SNAP_HEIGHT = 2.10          # 0.45 mm 45° lower flank + 1.20 mm flat + 0.45 mm 45° upper flank
-SNAP_Z_BOT = 12.5           # ~8 mm above lid skirt mouth -> smooth slide, crisp final click
+SNAP_PROUD = 0.50           # 0.25 mm net interference across 0.25 mm sliding gap
+SNAP_HEIGHT = 2.10          # 0.50 mm 45° lower flank + 1.10 mm flat + 0.50 mm 45° upper flank
+SNAP_Z_BOT = 8.5            # 4.0 mm above lid skirt mouth -> 3.0 mm drag, crisp final click
 RECESS_LEN = SNAP_LEN + 0.60
-RECESS_DEPTH = 0.35         # leaves 1.25 mm (3+ perimeters) solid lid wall behind recess
+RECESS_DEPTH = 0.35         # leaves 1.25 mm (3+ perimeters) solid lid wall behind recess (0.10 mm seated radial clear)
 RECESS_CLEAR_Z = 0.25
 
 # Shallow bottom thumb cutouts on front & back lid edges (centered at x = 0 over solid box wall!)
-LID_NOTCH_W = 14.0          # strictly over solid inner box wall (>= 1.75 mm seal overlap everywhere!)
+LID_NOTCH_W = 14.0          # strictly over solid inner box wall (+0.65 mm dust-seal overlap everywhere!)
 LID_NOTCH_H = 4.5           # exposes 9.0 mm total thumb grip (4.5 mm plinth + 4.5 mm notch)
 LID_NOTCH_BOT_R = 3.5       # concave floor in print orientation -> 0.0° overhang!
 LID_NOTCH_TOP_R = 1.5
@@ -341,11 +343,11 @@ def build_box() -> m3d.Manifold:
     box = box - lower_left_cavity - lower_dice_cavity - upper_cavity
 
     # 6. Cut ergonomic finger U-notches (ALL 100% covered when the big telescoping lid is closed!):
-    #    - Front & back card/holder cutouts (22.0 mm wide, aligned with card caddy at x = -17.25)
+    #    - Front & back card/holder cutouts (22.0 mm wide at x = -17.85, shifted 1 mm left for dust seal)
     #    - Front & back anti-fallout dice/caddy cutouts (11.0 mm wide, slicing through 2.9 mm ledges!)
     #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm): dead-centered on BOTH
     #      flat token wells (14 mm flush top mouth!) & straddling Die 1|2 and Die 4|5 seams (54% retained!)
-    card_cut_poly = u_notch_poly(DECK_CENTER_X, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
+    card_cut_poly = u_notch_poly(CARD_CUTOUT_CX, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
     dice_side_poly = u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
     dice_end_pos_poly = u_notch_poly(+CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
     dice_end_neg_poly = u_notch_poly(-CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
@@ -360,7 +362,7 @@ def build_box() -> m3d.Manifold:
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
-    # 9. Add 4x symmetric 45° snap detent bumps on front & back walls (x = +/-38.5 mm, Z = 12.5..14.6)
+    # 9. Add 4x symmetric 45° snap detent bumps on front & back walls (x = +/-36.0 mm, Z = 8.5..10.6)
     bz0 = SNAP_Z_BOT
     bz3 = SNAP_Z_BOT + SNAP_HEIGHT
     flank = SNAP_PROUD
@@ -537,9 +539,9 @@ def build_lid() -> m3d.Manifold:
     ))
     lid = outer - loft_rings(cavity_rings)
 
-    # 3. Cut 4x symmetric snap detent recesses inside front & back walls (x = +/-38.5 mm)
-    rz_lo = CLOSED_HEIGHT - (SNAP_Z_BOT + SNAP_HEIGHT) - RECESS_CLEAR_Z   # 34.05
-    rz_hi = CLOSED_HEIGHT - SNAP_Z_BOT + RECESS_CLEAR_Z                   # 36.65
+    # 3. Cut 4x symmetric snap detent recesses inside front & back walls (x = +/-36.0 mm)
+    rz_lo = CLOSED_HEIGHT - (SNAP_Z_BOT + SNAP_HEIGHT) - RECESS_CLEAR_Z   # 36.65
+    rz_hi = CLOSED_HEIGHT - SNAP_Z_BOT + RECESS_CLEAR_Z                   # 39.25
     rf = RECESS_DEPTH
     rec_pos_y = [
         (ihy - 0.5, rz_lo - rf),
@@ -642,6 +644,19 @@ def verify_assembly(
     for nm, s in (("box", box), ("card_caddy", card_caddy), ("token_caddy", token_caddy), ("lid", lid)):
         ovh = max_overhang_deg(s)
         assert ovh <= 45.5, f"{nm} overhang {ovh:.1f}° > 45.5°!"
+
+    # Verify lid bottom thumb cutout stays strictly over solid inner box wall (zero dust-seal breach!)
+    lid_h = CLOSED_HEIGHT - PLINTH_H
+    notch_box_pts = [
+        (x, CLOSED_HEIGHT - zl)
+        for x, zl in reversed(u_notch_poly(0.0, LID_NOTCH_W, lid_h - LID_NOTCH_H, lid_h, LID_NOTCH_BOT_R, LID_NOTCH_TOP_R))
+    ]
+    cs_notch = m3d.CrossSection([notch_box_pts]) ^ m3d.CrossSection([[(-20.0, PLINTH_H), (20.0, PLINTH_H), (20.0, 20.0), (-20.0, 20.0)]])
+    cs_card = m3d.CrossSection([u_notch_poly(CARD_CUTOUT_CX, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)])
+    cs_dice = m3d.CrossSection([u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)])
+    breach = ((cs_card + cs_dice) ^ cs_notch).area()
+    assert breach < 1e-6, f"lid thumb notch breaches box side cutout (area={breach:.4f} mm^2)!"
+    assert ((cs_card + cs_dice).offset(0.5) ^ cs_notch).area() < 1e-6, "lid thumb notch dust-seal overlap < 0.5 mm!"
 
     # Mock 4 disassembled card holders (100 x 66 x 12, R1.5)
     ix0 = -INNER_LEN / 2.0

@@ -19,7 +19,7 @@ Full specification: [BOX_DESIGN.md](BOX_DESIGN.md).
 ![Annotated longitudinal XZ cross-section showing holders, card caddy, poker deck, 2-high 20 dice, flat-base 6+5 token caddy, and symmetric flat lid](assets/render_sec_xz.png)
 
 ### Telescoping Lid, Symmetric Snap Detent & Bottom Thumb Cutout (`X = -36.0 mm`, 5 mm / 1 mm grid)
-![Annotated YZ cross-section showing 4.5 mm plinth, 0.25 mm sliding gap, 0.45 mm snap detent, and 14 x 4.5 mm bottom thumb cutout](assets/render_sec_snap.png)
+![Annotated YZ cross-section showing 4.5 mm plinth, 0.25 mm sliding gap, 0.50 mm snap detent (4 mm above skirt), and 14 x 4.5 mm bottom thumb cutout](assets/render_sec_snap.png)
 
 ### Card Caddy 2D Cross-Sections (`Z = 15 mm` Plan & `Y = 0` Longitudinal Slice)
 ![Annotated 2D plan and XZ cross-sections of the flat-base card caddy](assets/render_sec_card_caddy.png)

@@ -117,7 +117,7 @@ def build_test_box() -> m3d.Manifold:
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
-    # 5. Add 4x symmetric 45° snap detent bumps at y = +/-18.0 mm on solid +/-X walls (Z = 12.5 .. 14.6)
+    # 5. Add 4x symmetric 45° snap detent bumps at y = +/-18.0 mm on solid +/-X walls (Z = 8.5 .. 10.6)
     bz0 = bx.SNAP_Z_BOT
     bz3 = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT
     flank = bx.SNAP_PROUD
@@ -269,12 +269,16 @@ def _load_font(size: int, bold: bool = False):
             "/System/Library/Fonts/HelveticaNeue.ttc",
             "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
             "/System/Library/Fonts/SFNS.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         ]
         if bold
         else [
             "/System/Library/Fonts/HelveticaNeue.ttc",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
             "/System/Library/Fonts/SFNS.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
         ]
     )
     for p in candidates:
@@ -367,8 +371,9 @@ def _slice_xz(solid: m3d.Manifold, y_plane: float):
 
 def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     W, H = 1320, 860
+    z_snap_mid = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT / 2.0  # 9.55 mm
     img, draw = _new_2d_canvas(
-        "Test Box Top-Down 2D Cross-Section (Z = 13.5 mm: 4x ±X Snaps, 20-Dice Pocket & ±Y Cutouts, 5 mm grid)",
+        f"Test Box Top-Down 2D Cross-Section (Z = {z_snap_mid:.2f} mm: 4x ±X Snaps, 20-Dice Pocket & ±Y Cutouts, 5 mm grid)",
         W, H,
     )
     f_lbl, f_lbl_b, f_leg = _load_font(14), _load_font(14, bold=True), _load_font(15, bold=True)
@@ -384,7 +389,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     lid_closed = tlid.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, TEST_CLOSED_HEIGHT])
 
     # Draw lid FIRST so its interior white cutout never covers box or dice!
-    _draw_polygons(draw, lid_closed.slice(13.5).to_polygons(), to_px, (216, 162, 108), (124, 74, 30))
+    _draw_polygons(draw, lid_closed.slice(z_snap_mid).to_polygons(), to_px, (216, 162, 108), (124, 74, 30))
 
     # Redraw interior grid lightly inside lid hole
     for x in range(-15, 16, 5):
@@ -400,7 +405,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             draw.rounded_rectangle([p0[0], p0[1], p1[0], p1[1]], radius=4, fill=(214, 174, 250), outline=(112, 54, 178), width=2)
 
     # Draw inner test box section on top
-    _draw_polygons(draw, tbox.slice(13.5).to_polygons(), to_px, (116, 158, 192), (34, 68, 98))
+    _draw_polygons(draw, tbox.slice(z_snap_mid).to_polygons(), to_px, (116, 158, 192), (34, 68, 98))
 
     # Overlay dashed markers for the centered y = 0 bottom thumb cutouts (Z = 4.5..9.0 mm below this slice)
     for sx in (-1.0, +1.0):
@@ -424,7 +429,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(-14.65, 18.0), (235, 375),
-        ["4x symmetric ±X snaps (y = ±18.0 mm)", "0.45 mm bump / 0.35 mm groove", "1.25 mm solid lid wall behind"],
+        ["4x symmetric ±X snaps (y = ±18.0 mm)", "0.50 mm bump / 0.35 mm groove", "1.25 mm solid lid wall behind"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -508,6 +513,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             fill=(170, 42, 24), width=3, dash=4, gap=3, closed=False,
         )
 
+    z_snap_mid = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT / 2.0
     _draw_callout(
         draw, pt_a(0.0, 26.8), (368, 165),
         ["1.8 mm rigid lid plate + 0.30 mm rim gap", "27.7 mm closed (0.7 mm over 2-high dice!)"],
@@ -519,8 +525,8 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         f_lbl, f_lbl_b,
     )
     _draw_callout(
-        draw, pt_a(-14.6, 13.55), (96, 470),
-        ["4x ±X snaps", "y = ±18.0 mm", "Z = 12.5..14.6"],
+        draw, pt_a(-14.6, z_snap_mid), (96, 495),
+        ["4x ±X snaps", "y = ±18.0 mm", f"Z = {bx.SNAP_Z_BOT:.1f}..{bx.SNAP_Z_BOT + bx.SNAP_HEIGHT:.1f}"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -571,17 +577,17 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         f_lbl, f_lbl_b,
     )
     _draw_callout(
-        sd, pt_s(14.85, 13.55), (430, 265),
-        ["0.45 mm bump (45° flanks, y = ±18)", "0.20 mm interference, 0.35 mm groove", "1.25 mm solid lid wall behind"],
+        sd, pt_s(14.9, z_snap_mid), (430, 260),
+        ["0.50 mm bump (45° flanks, y = ±18)", "0.25 mm interference, 0.35 mm groove", "1.25 mm solid lid wall behind (4 mm up)"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
-        sd, pt_s(16.25, 9.0), (430, 415),
+        sd, pt_s(16.25, 9.0), (430, 420),
         ["14.0 × 4.5 mm thumb cutout (at y = 0)", "offset 4.2 mm horizontally from snaps!"],
         f_lbl, f_lbl_b, accent=(170, 42, 24),
     )
     _draw_callout(
-        sd, pt_s(15.45, 4.5), (430, 540),
+        sd, pt_s(15.45, 4.5), (430, 545),
         ["4.5 mm plinth + 0.4 mm lid mouth lead-in", "2.0 mm box + 0.25 mm gap + 1.6 mm lid"],
         f_lbl, f_lbl_b,
     )

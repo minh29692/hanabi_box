@@ -1,6 +1,6 @@
 # Hanabi Test Box — Dice Compartment & Telescoping Snap-Lid Verification
 
-Status: ready · Owner: phamminh · Last updated: 2026-12-15
+Status: ready · Owner: phamminh · Last updated: 2026-12-19
 
 ## Purpose
 
@@ -17,9 +17,10 @@ before printing the full 4-part box:
    cutouts.
 2. **Full-cover symmetric telescoping lid & 4× snap detents** — exact `0.25 mm`
    sliding clearance, `4.5 mm` plinth seating, `180°` symmetry, 4-point snap
-   click feel (`0.45 mm` bump / `0.35 mm` groove at `y = ±18.0 mm`, offset away
-   from the centered `y = 0` thumb cutouts), `14.0 × 4.5 mm` bottom thumb
-   cutouts, and `1.8 mm` top-plate stiffness.
+   click feel (`0.50 mm` bump / `0.35 mm` groove at `y = ±18.0 mm`, `Z = 8.5 ..
+   10.6 mm` / `4.0 mm` above the skirt, offset away from the centered `y = 0`
+   thumb cutouts), `14.0 × 4.5 mm` bottom thumb cutouts, and `1.8 mm` top-plate
+   stiffness.
 
 ## Size & Filament Comparison
 
@@ -33,7 +34,7 @@ before printing the full 4-part box:
 
 ## 2D Cross-Sections
 
-### Top-Down Plan Section (`Z = 13.5 mm`)
+### Top-Down Plan Section (`Z = 9.55 mm`)
 
 ![Test Box Top-Down 2D Cross-Section](sec_top_down.png)
 
@@ -44,7 +45,7 @@ before printing the full 4-part box:
 ## Layout
 
 ```text
-Top-down (Z = 13.5 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
+Top-down (Z = 9.55 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 
                       [11 mm cut: x=-5.5..+5.5]
                x=-12.4                         x=+12.4
@@ -87,7 +88,7 @@ Top-down (Z = 13.5 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 | Dice pocket floor | **`1.2 mm`** flat floor (`Z = 0.0 .. 1.2 mm`) | 1:1 dice floor |
 | 20-dice pocket (`Z = 1.2 .. 25.6 mm`) | **`24.8 × 61.2 × 24.4 mm`**, `R1.2` corners, full-height **`2.9 mm`** front/back ledges | 1:1 exact pocket |
 | Dice finger cutouts | **Front/back (`±Y`):** `11.0 mm` wide (`x = -5.5 .. +5.5 mm`, `Z = 5.0 .. 25.6 mm`, `14.0 mm` mouth)<br>**Right end (`+X`):** solid wall (omitted to host clean 4-snap layout) | 1:1 `±Y` anti-fallout cutout |
-| Snap detents (4×) | `10.0 mm` long at `y = ±18.0 mm` (`±13.0 .. ±23.0 mm`) on solid `±X` walls, `0.45 mm` proud (`45°` flanks), `2.10 mm` tall (`Z = 12.5 .. 14.6 mm`) | 1:1 bump profile & 4-snap count |
+| Snap detents (4×) | `10.0 mm` long at `y = ±18.0 mm` (`±13.0 .. ±23.0 mm`) on solid `±X` walls, `0.50 mm` proud (`45°` flanks), `2.10 mm` tall (`Z = 8.5 .. 10.6 mm`, `4.0 mm` above skirt) | 1:1 bump profile & 4-snap count |
 
 ## `test_lid.stl` (Compact Symmetric Telescoping Hood)
 
@@ -97,24 +98,24 @@ Top-down (Z = 13.5 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 | Wall & top plate | `1.6 mm` walls, **`1.8 mm`** flat top plate, `0.5 mm` root fillet, `0.4 mm` mouth lead-in | 1:1 exact shell |
 | Sliding clearance | `0.25 mm`/side (`29.3 × 71.5 mm` inner hood over `28.8 × 71.0 mm` box body) | 1:1 exact gap |
 | Top rim gap | `0.30 mm` above `Z = 25.6 mm` box rim (`LID_CEIL_Z = 25.9 mm`, `0.7 mm` over 2-high dice) | 1:1 exact seating |
-| Snap grooves (4×) | `10.6 mm` long at `y = ±18.0 mm` (`±12.7 .. ±23.3 mm`) on `±X` inner walls, `0.35 mm` deep (`1.25 mm` solid behind), `0.25 mm` Z play | 1:1 exact groove & 4-snap count |
+| Snap grooves (4×) | `10.6 mm` long at `y = ±18.0 mm` (`±12.7 .. ±23.3 mm`) on `±X` inner walls, `0.35 mm` deep (`1.25 mm` solid behind, `0.10 mm` seated radial clearance), `0.25 mm` Z play | 1:1 exact groove & 4-snap count |
 | Bottom thumb cutouts (2×) | `14.0 × 4.5 mm` arched cutouts (`R3.5` arch, `R1.5` mouth) centered at `y = 0.0 mm` on `±X` walls (`0.0°` overhang, `4.2 mm` clear of snap grooves) | 1:1 exact cutout |
 
 ## Snap Force Scaling & Tolerance Tuning Guide
 
 Note that on this shorter **`23.2 mm`** lid, the `1.8 mm` top plate sits
-`12.4 mm` above the `Z = 13.55 mm` snaps (vs `32.2 mm` on the full `43.0 mm`
+`16.4 mm` above the `Z = 9.55 mm` snaps (vs `36.2 mm` on the full `43.0 mm`
 lid), and the `71.5 mm` wall is shorter than the full box's `131.3 mm` wall — so
-the test lid's **4 snaps will feel noticeably firmer** than the full box's 4
+the test lid's **4 snaps will feel somewhat firmer** than the full box's 4
 snaps (good conservative test: if this test lid opens comfortably, the full box
 will feel smoothly crisp, never too tight):
 
 | Test print observation | Parameter to tune in [`../box.py`](../box.py) | Adjustment |
 |---|---|---|
-| Lid slides too tight / binds before snap | `LID_CLEARANCE` (currently `0.25 mm`) | Bump to `0.30 mm` (and bump `SNAP_PROUD` `+0.05 mm` to keep `0.20 mm` interference) |
-| Lid feels sloppy / wobbles laterally | `LID_CLEARANCE` (currently `0.25 mm`) | Tighten to `0.20 mm` (and reduce `SNAP_PROUD` to `0.40 mm`) |
-| Snap click too weak (would open in a bag) | `SNAP_PROUD` (currently `0.45 mm`, `0.20 mm` interference) | Increase to `0.50 mm` (`0.25 mm` interference; set `RECESS_DEPTH = 0.40 mm`) |
-| Snap click painfully tight on test box | `SNAP_PROUD` (currently `0.45 mm`) | Remember the full `43 mm` lid is noticeably flexier; only reduce to `0.40 mm` if test lid is very hard to separate |
+| Lid slides too tight / binds before snap | `LID_CLEARANCE` (currently `0.25 mm`) | Bump to `0.30 mm` (and bump `SNAP_PROUD` `+0.05 mm` to keep `0.25 mm` interference) |
+| Lid feels sloppy / wobbles laterally | `LID_CLEARANCE` (currently `0.25 mm`) | Tighten to `0.20 mm` (and reduce `SNAP_PROUD` to `0.45 mm`) |
+| Snap click too weak (would open in a bag) | `SNAP_PROUD` (currently `0.50 mm`, `0.25 mm` interference) | Increase to `0.55 mm` (`0.30 mm` interference; set `RECESS_DEPTH = 0.40 mm`) |
+| Snap click painfully tight on test box | `SNAP_PROUD` (currently `0.50 mm`) | Remember the full `43 mm` lid is noticeably flexier; reduce to `0.45 mm` if test lid is very hard to separate |
 | 20 dice bind in X or Y | `DICE_POCKET_LEN` (`24.8`) / `DICE_LEDGE_Y` (`2.9`) | Add `+0.4 mm` to `DICE_POCKET_LEN` or reduce `DICE_LEDGE_Y` by `0.2 mm` |
 
 ## Physical Verification Checklist (After Printing)
@@ -133,8 +134,8 @@ will feel smoothly crisp, never too tight):
    `test_box` and confirm it glides smoothly and bottoms flush on the `4.5 mm`
    plinth in **both `0°` and `180°` orientations**.
 6. **4-snap & thumb-notch ergonomics:** Confirm a crisp 4-point click over the
-   last `10 mm`, shake closed box upside down (stays shut), and pull open via
-   the centered `14 × 4.5 mm` bottom thumb notches + plinth.
+   last `~6 mm` (`3.0 mm` drag), shake closed box upside down (stays shut), and
+   pull open via the centered `14 × 4.5 mm` bottom thumb notches + plinth.
 
 ## Printing & Generated Files
 
@@ -148,7 +149,7 @@ nozzle, `0.2 mm` layer height, PLA, `45.0°` max overhang):
 | `test_box/test_box.stl` | dice-only test inner box (`32.5 × 74.7 × 25.6 mm`, upright, `18.2 g` PLA, `45.0°` max ovh) |
 | `test_box/test_lid.stl` | symmetric test telescoping lid (`32.5 × 74.7 × 23.2 mm`, upside down, `13.7 g` PLA, `45.0°` max ovh) |
 | `test_box/test_plate.stl` | both test parts on one tiny `73.0 × 74.7 × 25.6 mm` build plate (`31.9 g` PLA total) |
-| `test_box/sec_top_down.png` | 2D top-down cross-section at `Z = 13.5 mm` |
+| `test_box/sec_top_down.png` | 2D top-down cross-section at `Z = 9.55 mm` |
 | `test_box/sec_side.png` | 2D side cross-section at `Y = 18.0 mm` + `1 mm` snap/plinth zoom |
 
 Regenerate all STLs and 2D cross-section images with:

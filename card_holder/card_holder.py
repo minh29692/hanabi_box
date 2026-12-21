@@ -80,7 +80,7 @@ GUARD_WINDOW_R = 1.0
 # Clue-die pockets (in the rear foot)
 DIE_SLOTS = 4
 DIE_SIZE = 12.0                # standard 12 mm d6
-DIE_CLEAR = 0.2                # per side -> 12.4 mm square pocket
+DIE_CLEAR = 0.12               # per side -> 12.24 mm square pocket (was 0.2: dice felt loose)
 DIE_POCKET_DEPTH = 3.0         # leaves a 1.0 mm floor under the die
 DIE_POCKET_CHAMFER = 0.5       # 45° lead-in around each opening
 DIE_SHIFT = 1.0                # pockets moved this far toward the backdrop from the foot centre

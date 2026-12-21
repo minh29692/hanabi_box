@@ -225,15 +225,15 @@ a colour clue.
 |---------|-------|-----------|
 | Count, placement | 4, evenly spread: centres at 12.5 / 37.5 / 62.5 / 87.5 mm along the length (not tied to card positions) | `DIE_SLOTS` |
 | Across the foot | 1.0 mm in front of the foot's centre (centres 7.08 mm behind the backdrop slot) | `DIE_SHIFT` |
-| Shape | 12.4 × 12.4 mm square (12 mm die + 0.2 mm per side) | `DIE_SIZE`, `DIE_CLEAR` |
+| Shape | 12.24 × 12.24 mm square (12 mm die + 0.12 mm per side; was 0.2, dice felt loose) | `DIE_SIZE`, `DIE_CLEAR` |
 | Depth | 3.0 mm, leaving a 1.0 mm floor | `DIE_POCKET_DEPTH` |
-| Lead-in | 0.5 mm × 45° chamfer around each opening (13.4 mm square at the top) | `DIE_POCKET_CHAMFER` |
-| Margins | ~2.9 mm wall behind each pocket (~1.6 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.76–1.99 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because the slot tapers forward toward the end stop; the generator checks it stays ≥ 1.0 mm); 12.6 mm between pockets | |
+| Lead-in | 0.5 mm × 45° chamfer around each opening (13.24 mm square at the top) | `DIE_POCKET_CHAMFER` |
+| Margins | ~3.0 mm wall behind each pocket (~1.6 mm of flat top between the chamfer and the 0.8 mm rear rounding); in front, 1.84–2.07 mm minimum to the backdrop slot (at the slot's lower rear tip, thinnest toward the open end because the slot tapers forward toward the end stop; the generator checks it stays ≥ 1.0 mm); 12.76 mm between pockets | |
 
 - A seated die stands 9.0 mm above the base top (13.0 mm above the table),
   well below the backdrop, so the other players can't see it.
 - **Grip:** 3.0 mm of the die is in the pocket. Spinning in place is limited
-  to ~2° by the 0.2 mm clearance (and never changes the face). Rolling to a
+  to ~1° by the 0.12 mm clearance (and never changes the face). Rolling to a
   new face needs the die lifted ~1.5 mm first (3.0 mm depth minus the 0.5 mm
   lead-in and the die's ~1 mm corner rounding); a sideways push just jams it
   against the walls, and the holder slides or tips (~5–10 gf) long before the
@@ -308,7 +308,7 @@ The overview cross-section is drawn by [render_section.py](render_section.py)
 - No ballast in the base.
 - 100 mm long, cards overlapping 85%.
 - 4 square pockets in the rear foot for 12 mm d6 clue markers (25 mm pitch,
-  12.4 mm square, 3.0 mm deep on a 1.0 mm floor, 0.5 mm lead-in); replaces the
+  12.24 mm square, 3.0 mm deep on a 1.0 mm floor, 0.5 mm lead-in); replaces the
   printed I/T tokens.
 
 ## Open questions

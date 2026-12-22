@@ -1,20 +1,21 @@
 """Parametric CAD generator & 2D cross-section renderer for the compact Hanabi Test Box.
 
 Ultra-compact dice-cavity-only 1:1 mechanical verification print (32.5 x 74.7 x 27.7 mm closed)
-importing all shared wall thicknesses, clearances, corners, cutout profiles, and snap tolerances
+importing all shared wall thicknesses, clearances, corners, and cutout profiles
 directly from ../box.py.
 
 Differences vs full box:
   - Shortened to 27.7 mm closed (BOX_HEIGHT = 25.6 mm, flush with 2-high dice ledges; lid = 23.2 mm)
-  - Twin 11 mm right (+X) cutouts omitted so all 4 symmetric snaps sit cleanly on solid +/-X walls
-    at y = +/-18.0 mm (offset away from the centered y = 0 bottom thumb cutouts!)
+  - Front/back finger cutouts widened to 12.5 mm (TEST_SIDE_CUTOUT_W; box.py keeps 11.0 mm)
+  - Twin 11 mm right (+X) end cutouts at y = +/-18.0 mm, 1:1 with the real box
+  - No snap detents (bumps/grooves) - lid is a plain slip fit
 
 Generates:
   - test_box.stl      : inner test box (32.5 x 74.7 x 25.6 mm, upright)
   - test_lid.stl      : 180° symmetric telescoping lid (32.5 x 74.7 x 23.2 mm, upside down)
   - test_plate.stl    : both parts arranged side-by-side on one 73.0 x 74.7 mm build plate
-  - sec_top_down.png  : 2D top-down plan cross-section (Z = 13.5 mm)
-  - sec_side.png      : 2D side cross-section (Y = 18.0 mm) + 1 mm snap/plinth zoom
+  - sec_top_down.png  : 2D top-down plan cross-section (Z = 15.0 mm)
+  - sec_side.png      : 2D side cross-section (Y = 18.0 mm, through a right-end cutout) + 1 mm wall/plinth zoom
 
 Usage:
     .venv/bin/python test_box/test_box.py
@@ -52,9 +53,11 @@ TEST_LID_CEIL_Z = TEST_BOX_HEIGHT + bx.LID_TOP_GAP              # 25.90 mm (0.7 
 TEST_CLOSED_HEIGHT = TEST_LID_CEIL_Z + bx.LID_PLATE             # 27.70 mm
 TEST_LID_H = TEST_CLOSED_HEIGHT - bx.PLINTH_H                   # 23.20 mm
 
-# 4x symmetric snap detents on solid +/-X walls, offset from centered y = 0 thumb cutouts!
-# Thumb cutout spans y = -8.5 .. +8.5 mm (mouth); snap grooves span +/-12.7 .. +/-23.3 mm (4.2 mm clear!)
-TEST_SNAP_Y_OFFSET = 18.0
+# Front/back finger cutouts widened for easier dice removal (test-only override; box.py keeps 11.0 mm).
+# NOTE: 12.5 mm > 12 mm die, so a lone loose die can slip out through these when tilted.
+TEST_SIDE_CUTOUT_W = 12.5
+# Twin right-end (+X) finger cutouts, 1:1 with the real box (y = +/-18.0 mm)
+TEST_END_CUT_Y = bx.CADDY_WELL_CY
 
 
 # ---------------------------------------------------------------------------
@@ -105,38 +108,26 @@ def build_test_box() -> m3d.Manifold:
     ])
     box = box - dice_cavity
 
-    # 4. Cut front & back (+/-Y) 11.0 mm anti-fallout dice finger U-cutouts (Z = 5.0 .. 25.6 mm)
-    #    Twin right (+X) cutouts are omitted on this test print so +/-X walls host 4 clean snaps.
+    # 4. Cut finger U-cutouts (all covered by the closed lid):
+    #    - Front & back (+/-Y): widened to TEST_SIDE_CUTOUT_W (12.5 mm, test-only; box.py stays 11.0)
+    #    - Twin right end (+X) at y = +/-18.0 mm: 1:1 with the real box (11.0 mm, from Z = 10.0 mm)
     dice_side_poly = bx.u_notch_poly(
-        0.0, bx.DICE_SIDE_CUTOUT_W, bx.CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
+        0.0, TEST_SIDE_CUTOUT_W, bx.CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
         bx.DICE_CUTOUT_BOT_R, bx.DICE_CUTOUT_TOP_R,
     )
+    end_polys = [
+        bx.u_notch_poly(
+            sy * TEST_END_CUT_Y, bx.DICE_END_CUTOUT_W, bx.DICE_END_CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
+            bx.DICE_CUTOUT_BOT_R, bx.DICE_CUTOUT_TOP_R,
+        )
+        for sy in (-1.0, +1.0)
+    ]
     cutouts = [
         bx.extrude_xz(dice_side_poly, dy1 - 0.5, bhy + 1.0),
         bx.extrude_xz(dice_side_poly, -bhy - 1.0, dy0 + 0.5),
+        *(bx.extrude_yz(p, ix1 - 0.5, bhx + 1.0) for p in end_polys),
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
-
-    # 5. Add 4x symmetric 45° snap detent bumps at y = +/-18.0 mm on solid +/-X walls (Z = 8.5 .. 10.6)
-    bz0 = bx.SNAP_Z_BOT
-    bz3 = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT
-    flank = bx.SNAP_PROUD
-    bz1 = bz0 + flank
-    bz2 = bz3 - flank
-    bump_pos_x = [
-        (bhx - 0.4, bz0),
-        (bhx, bz0),
-        (bhx + bx.SNAP_PROUD, bz1),
-        (bhx + bx.SNAP_PROUD, bz2),
-        (bhx, bz3),
-        (bhx - 0.4, bz3),
-    ]
-    bump_neg_x = [(-x, z) for (x, z) in reversed(bump_pos_x)]
-    bumps = []
-    for sy in (-TEST_SNAP_Y_OFFSET, +TEST_SNAP_Y_OFFSET):
-        bumps.append(bx.extrude_xz(bump_pos_x, sy - bx.SNAP_LEN / 2.0, sy + bx.SNAP_LEN / 2.0))
-        bumps.append(bx.extrude_xz(bump_neg_x, sy - bx.SNAP_LEN / 2.0, sy + bx.SNAP_LEN / 2.0))
-    box = m3d.Manifold.batch_boolean([box, *bumps], m3d.OpType.Add)
     return box
 
 
@@ -184,25 +175,7 @@ def build_test_lid() -> m3d.Manifold:
     ))
     lid = outer - bx.loft_rings(cavity_rings)
 
-    # 3. Cut 4x symmetric snap grooves inside +/-X inner walls at y = +/-18.0 mm
-    rz_lo = TEST_CLOSED_HEIGHT - (bx.SNAP_Z_BOT + bx.SNAP_HEIGHT) - bx.RECESS_CLEAR_Z
-    rz_hi = TEST_CLOSED_HEIGHT - bx.SNAP_Z_BOT + bx.RECESS_CLEAR_Z
-    rf = bx.RECESS_DEPTH
-    rec_pos_x = [
-        (ihx - 0.5, rz_lo - rf),
-        (ihx, rz_lo - rf),
-        (ihx + bx.RECESS_DEPTH, rz_lo),
-        (ihx + bx.RECESS_DEPTH, rz_hi),
-        (ihx, rz_hi + rf),
-        (ihx - 0.5, rz_hi + rf),
-    ]
-    rec_neg_x = [(-x, z) for (x, z) in reversed(rec_pos_x)]
-    recesses = []
-    for sy in (-TEST_SNAP_Y_OFFSET, +TEST_SNAP_Y_OFFSET):
-        recesses.append(bx.extrude_xz(rec_pos_x, sy - bx.RECESS_LEN / 2.0, sy + bx.RECESS_LEN / 2.0))
-        recesses.append(bx.extrude_xz(rec_neg_x, sy - bx.RECESS_LEN / 2.0, sy + bx.RECESS_LEN / 2.0))
-
-    # 4. Cut 2x shallow 14.0 x 4.5 mm bottom thumb cutouts centered at y = 0 on +/-X walls
+    # 3. Cut 2x shallow 14.0 x 4.5 mm bottom thumb cutouts centered at y = 0 on +/-X walls
     lid_notch_poly = bx.u_notch_poly(
         cx=0.0,
         width=bx.LID_NOTCH_W,
@@ -216,7 +189,7 @@ def build_test_lid() -> m3d.Manifold:
         bx.extrude_yz(lid_notch_poly, -ohx - 1.0, -ihx + 1.0),
     ]
 
-    lid = lid - m3d.Manifold.batch_boolean([*recesses, *lid_notches], m3d.OpType.Add)
+    lid = lid - m3d.Manifold.batch_boolean(lid_notches, m3d.OpType.Add)
     return lid
 
 
@@ -371,9 +344,9 @@ def _slice_xz(solid: m3d.Manifold, y_plane: float):
 
 def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     W, H = 1320, 860
-    z_snap_mid = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT / 2.0  # 9.55 mm
+    z_sec = 15.0  # above the Z = 10 mm right-end cutout sills, so all 4 cutouts show
     img, draw = _new_2d_canvas(
-        f"Test Box Top-Down 2D Cross-Section (Z = {z_snap_mid:.2f} mm: 4x ±X Snaps, 20-Dice Pocket & ±Y Cutouts, 5 mm grid)",
+        f"Test Box Top-Down 2D Cross-Section (Z = {z_sec:.2f} mm: 20-Dice Pocket, ±Y & Twin +X Cutouts, 5 mm grid)",
         W, H,
     )
     f_lbl, f_lbl_b, f_leg = _load_font(14), _load_font(14, bold=True), _load_font(15, bold=True)
@@ -389,7 +362,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     lid_closed = tlid.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, TEST_CLOSED_HEIGHT])
 
     # Draw lid FIRST so its interior white cutout never covers box or dice!
-    _draw_polygons(draw, lid_closed.slice(z_snap_mid).to_polygons(), to_px, (216, 162, 108), (124, 74, 30))
+    _draw_polygons(draw, lid_closed.slice(z_sec).to_polygons(), to_px, (216, 162, 108), (124, 74, 30))
 
     # Redraw interior grid lightly inside lid hole
     for x in range(-15, 16, 5):
@@ -405,7 +378,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             draw.rounded_rectangle([p0[0], p0[1], p1[0], p1[1]], radius=4, fill=(214, 174, 250), outline=(112, 54, 178), width=2)
 
     # Draw inner test box section on top
-    _draw_polygons(draw, tbox.slice(z_snap_mid).to_polygons(), to_px, (116, 158, 192), (34, 68, 98))
+    _draw_polygons(draw, tbox.slice(z_sec).to_polygons(), to_px, (116, 158, 192), (34, 68, 98))
 
     # Overlay dashed markers for the centered y = 0 bottom thumb cutouts (Z = 4.5..9.0 mm below this slice)
     for sx in (-1.0, +1.0):
@@ -419,7 +392,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
 
     _draw_callout(
         draw, to_px(0.0, 33.5), (305, 125),
-        ["Front & back 11.0 mm cutouts (Z = 5..25.6 mm)", "narrower than 12 mm die -> anti-fallout!"],
+        ["Front & back 12.5 mm cutouts (Z = 5..25.6 mm)", "widened (box.py: 11.0) - lone die can slip out"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -429,12 +402,12 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(-14.65, 18.0), (235, 375),
-        ["4x symmetric ±X snaps (y = ±18.0 mm)", "0.50 mm bump / 0.35 mm groove", "1.25 mm solid lid wall behind"],
+        ["Solid -X wall", "(card-bay divider side)"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
         draw, to_px(-15.45, 0.0), (240, 525),
-        ["Bottom thumb cutouts (y = -7..+7 mm)", "Z = 4.5..9.0 mm — offset 4.2 mm from snaps!"],
+        ["Bottom thumb cutouts (y = -7..+7 mm)", "Z = 4.5..9.0 mm (below this slice)"],
         f_lbl, f_lbl_b, accent=(170, 42, 24),
     )
     _draw_callout(
@@ -444,7 +417,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(14.65, 18.0), (1055, 290),
-        ["Solid ±X walls (right cutouts omitted)", "clean 4-snap engagement away from", "both thumb cutouts & R4.0 corners"],
+        ["Twin +X end cutouts (y = ±18.0 mm)", "11.0 mm wide, 14 mm mouth", "from Z = 10.0 mm (1:1 real box)"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -470,7 +443,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
 def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     W, H = 1400, 820
     img, draw = _new_2d_canvas(
-        "Test Box Side 2D Cross-Section (X-Z at Y = 18.0 mm through Snaps; 27.7 mm Closed Height)",
+        "Test Box Side 2D Cross-Section (X-Z at Y = 18.0 mm through Right-End Cutout; 27.7 mm Closed Height)",
         W, H,
     )
     f_sub = _load_font(17, bold=True)
@@ -481,8 +454,8 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
 
     lid_closed = tlid.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, TEST_CLOSED_HEIGHT])
 
-    # ---- Panel A: Full X-Z Side Section at Y = 18.0 mm (right through the snaps!) ----
-    draw.text((22, 72), "A. Full Side Section (Y = 18.0 mm through Snaps, 5 mm grid)", fill=(22, 30, 42), font=f_sub)
+    # ---- Panel A: Full X-Z Side Section at Y = 18.0 mm (through the +X end cutout) ----
+    draw.text((22, 72), "A. Full Side Section (Y = 18.0 mm through +X Cutout, 5 mm grid)", fill=(22, 30, 42), font=f_sub)
     sc_a, ox_a, oy_a = 11.4, 368.0, 615.0
     pt_a = lambda x, z: (ox_a + x * sc_a, oy_a - z * sc_a)
 
@@ -501,8 +474,8 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             draw.rounded_rectangle([p0[0], p0[1], p1[0], p1[1]], radius=4, fill=(214, 174, 250), outline=(112, 54, 178), width=2)
 
     # Actual slices at Y = 18.0 mm
-    _draw_polygons(draw, _slice_xz(tbox, TEST_SNAP_Y_OFFSET), pt_a, (116, 158, 192), (34, 68, 98))
-    _draw_polygons(draw, _slice_xz(lid_closed, TEST_SNAP_Y_OFFSET), pt_a, (216, 162, 108), (124, 74, 30))
+    _draw_polygons(draw, _slice_xz(tbox, TEST_END_CUT_Y), pt_a, (116, 158, 192), (34, 68, 98))
+    _draw_polygons(draw, _slice_xz(lid_closed, TEST_END_CUT_Y), pt_a, (216, 162, 108), (124, 74, 30))
 
     # Overlay dashed bottom thumb cutout line (at Y = 0.0 mm, Z = 9.0 mm)
     for sx in (-1.0, +1.0):
@@ -513,7 +486,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             fill=(170, 42, 24), width=3, dash=4, gap=3, closed=False,
         )
 
-    z_snap_mid = bx.SNAP_Z_BOT + bx.SNAP_HEIGHT / 2.0
+    z_cut = bx.DICE_END_CUTOUT_BOT_Z
     _draw_callout(
         draw, pt_a(0.0, 26.8), (368, 165),
         ["1.8 mm rigid lid plate + 0.30 mm rim gap", "27.7 mm closed (0.7 mm over 2-high dice!)"],
@@ -525,13 +498,13 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         f_lbl, f_lbl_b,
     )
     _draw_callout(
-        draw, pt_a(-14.6, z_snap_mid), (96, 495),
-        ["4x ±X snaps", "y = ±18.0 mm", f"Z = {bx.SNAP_Z_BOT:.1f}..{bx.SNAP_Z_BOT + bx.SNAP_HEIGHT:.1f}"],
+        draw, pt_a(13.4, z_cut + 3.0), (642, 330),
+        ["+X end cutout", "y = ±18.0 mm", f"from Z = {z_cut:.1f}"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
         draw, pt_a(15.45, 9.0), (642, 500),
-        ["Thumb cutout", "at y = 0 (Z = 9)", "offset from snaps"],
+        ["Thumb cutout", "at y = 0 (Z = 9)"],
         f_lbl, f_lbl_b, accent=(170, 42, 24),
     )
     _draw_callout(
@@ -540,7 +513,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         f_lbl, f_lbl_b,
     )
 
-    # ---- Panel B: 1 mm Detail Zoom of Right Wall (Plinth, Snap & Offset Thumb Notch) ----
+    # ---- Panel B: 1 mm Detail Zoom of Right Wall (Plinth, End Cutout & Thumb Notch) ----
     draw.text((split_x + 22, 72), "B. Right-Wall Detail Zoom at Y = 18.0 mm (1 mm grid)", fill=(22, 30, 42), font=f_sub)
     sub_w, sub_h = W - split_x - 30, H - 175
     sub = Image.new("RGB", (sub_w, sub_h), (255, 255, 255))
@@ -562,8 +535,8 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         p0, p1 = pt_s(0.3, dz0 + 11.7), pt_s(11.7, dz0 + 0.3)
         sd.rounded_rectangle([p0[0], p0[1], p1[0], p1[1]], radius=6, fill=(214, 174, 250), outline=(112, 54, 178), width=2)
 
-    _draw_polygons(sd, _slice_xz(tbox, TEST_SNAP_Y_OFFSET), pt_s, (116, 158, 192), (34, 68, 98))
-    _draw_polygons(sd, _slice_xz(lid_closed, TEST_SNAP_Y_OFFSET), pt_s, (216, 162, 108), (124, 74, 30))
+    _draw_polygons(sd, _slice_xz(tbox, TEST_END_CUT_Y), pt_s, (116, 158, 192), (34, 68, 98))
+    _draw_polygons(sd, _slice_xz(lid_closed, TEST_END_CUT_Y), pt_s, (216, 162, 108), (124, 74, 30))
 
     # Overlay dashed bottom thumb cutout line (at Y = 0.0 mm, Z = 9.0 mm)
     _draw_dashed_poly(
@@ -577,13 +550,13 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
         f_lbl, f_lbl_b,
     )
     _draw_callout(
-        sd, pt_s(14.9, z_snap_mid), (430, 260),
-        ["0.50 mm bump (45° flanks, y = ±18)", "0.25 mm interference, 0.35 mm groove", "1.25 mm solid lid wall behind (4 mm up)"],
+        sd, pt_s(13.4, z_cut), (430, 260),
+        ["+X end cutout sill (Z = 10.0 mm)", "wall open above; lid covers it"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
         sd, pt_s(16.25, 9.0), (430, 420),
-        ["14.0 × 4.5 mm thumb cutout (at y = 0)", "offset 4.2 mm horizontally from snaps!"],
+        ["14.0 × 4.5 mm thumb cutout (at y = 0)"],
         f_lbl, f_lbl_b, accent=(170, 42, 24),
     )
     _draw_callout(

@@ -13,6 +13,22 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 
 ## Printable STL Files
 
+Print the entire 4-part box in one job on a single build plate (`208.9 × 157.4 mm`):
+
+| File | Print Orientation | Size (mm) | Est. PLA | Notes |
+|---|---|---|---|---|
+| [`box_caddy_lid.stl`](box_caddy_lid.stl) | Single plate (`Z = 0`) | `208.9 × 157.4 × 45.4` | `~158.9 g` | All 4 parts (box, card caddy, token caddy, lid) arranged on one build plate |
+| [`box_caddy_lid_text.stl`](box_caddy_lid_text.stl) | With `box_caddy_lid.stl` | `115.0 × 53.8 × 0.6` | `~0.7 g` | Flush "Hanabi" + firework lid inlay for a 2nd filament (omit for single-colour deboss) |
+
+**Printing instructions:**
+- **Two-colour lid (e.g. Bambu Studio / AMS):** Select both `box_caddy_lid.stl` and `box_caddy_lid_text.stl` and import them together. Answer **Yes** to *load as a single object with multiple parts*, then assign your second filament to `box_caddy_lid_text`. The artwork sits in the first 3 layers (`0.6 mm`), so colour swaps cost very little purge and come out glass-smooth against the build plate. *(Tip: enable **Arachne** wall generator and print the inlay colour first on Layer 1.)*
+- **Single-colour printer:** Load only `box_caddy_lid.stl` (ignore `box_caddy_lid_text.stl`). The lid prints with the "Hanabi" + firework artwork cleanly debossed `0.6 mm` into the top face, no supports needed.
+- **Recommended settings:** PLA, `0.4 mm` nozzle, `0.2 mm` layer height, **no supports**, **no brim needed** (all bases print 100% flat), standard elephant's-foot compensation.
+
+### Individual Part STLs
+
+Use these if you want to reprint a single part or arrange parts in separate colours/plates:
+
 | File | Print Orientation | Size (mm) | Est. PLA | Notes |
 |---|---|---|---|---|
 | [`box.stl`](box.stl) | Upright (`Z = 0`) | `134.5 × 74.7 × 45.4` | `~63.8 g` | Inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor & symmetric snaps |
@@ -20,12 +36,6 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 | [`caddy.stl`](caddy.stl) | Upright (`Z = 0`) | `28.8 × 66.4 × 19.4` | `~16.8 g` | Minimal `6 + 5` flat token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `0.0°` overhang) |
 | [`lid.stl`](lid.stl) | Upside down (`Z = 0`) | `134.5 × 74.7 × 43.0` | `~54.6 g` | Symmetric full-cover lid (`1.8 mm` plate, `1.6 mm` walls, bottom thumb cutouts, `0.6 mm` "Hanabi" + firework recess) |
 | [`lid_text.stl`](lid_text.stl) | With `lid.stl` | `115.0 × 53.8 × 0.6` | `~0.7 g` | "Hanabi" + firework inlay for the 2nd filament — load with `lid.stl` as one multi-part object (omit for single-colour deboss) |
-| [`box_caddy_lid.stl`](box_caddy_lid.stl) | Single plate | `208.9 × 157.4 × 45.4` | `~158.9 g` | All 4 parts arranged together on one build plate |
-| [`box_caddy_lid_text.stl`](box_caddy_lid_text.stl) | With `box_caddy_lid.stl` | `115.0 × 53.8 × 0.6` | `~0.7 g` | "Hanabi" + firework inlay positioned for the full plate |
-
-**Two-colour lid (Bambu Studio):** select `lid.stl` and `lid_text.stl` (or `box_caddy_lid.stl` and `box_caddy_lid_text.stl`) and import them together; answer **Yes** to *load as a single object with multiple parts*, then set the text part to your second filament. The text sits in the first 3 layers, so the colour change costs very little purge.
-
-**Recommended print settings:** PLA, `0.4 mm` nozzle, `0.2 mm` layer height, **no supports**, **no brim needed** (all bases print 100% flat), standard elephant's-foot compensation.
 
 ## Regenerating / Customizing STLs
 

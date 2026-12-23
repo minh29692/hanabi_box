@@ -5,13 +5,13 @@ Status: ready · Owner: phamminh · Last updated: 2026-12-22
 ## Purpose
 
 An ultra-compact, fast-printing 1:1 test box (**`32.5 × 74.7 × 27.7 mm`**,
-**`30.5 g`** PLA total vs `~160.6 g` for the full box) containing **only the
+**`30.7 g`** PLA total vs `~159.6 g` for the full box) containing **only the
 20-dice cavity** and a shortened symmetric telescoping lid — verifying the
 critical print tolerances in ~45–60 minutes before printing the full box:
 
-1. **20× `12 mm` d6 dice compartment (`2 × 5 × 2`)** — exact `24.8 × 61.2 ×
+1. **20× `12 mm` d6 dice compartment (`2 × 5 × 2`)** — exact `24.8 × 60.8 ×
    24.4 mm` pocket clearances, zero-rattle fit (including the lid-closed Z
-   rattle check at `0.7 mm` clearance), `1.2 mm` floor rigidity and `2.9 mm`
+   rattle check at `0.7 mm` clearance), `1.2 mm` floor rigidity and `3.1 mm`
    front/back ledges.
 2. **Finger cutouts** — **`12.5 mm` front/back cutouts** and **twin `11.0 mm`
    right-end cutouts** at `y = ±18.0 mm` from `Z = 7.0 mm`, for dice-removal
@@ -26,12 +26,12 @@ critical print tolerances in ~45–60 minutes before printing the full box:
 | | Full Box ([`../BOX_DESIGN.md`](../BOX_DESIGN.md)) | Test Box (`test_box/`) |
 |---|---|---|
 | **Closed outer size (L × W × H)** | `134.5 × 74.7 × 47.5 mm` | **`32.5 × 74.7 × 27.7 mm`** (`-76%` L, `-42%` H, 1:1 W) |
-| Inner cavity (`X × Y × H`) | `126.8 × 67.0 × 45.4 mm` | **`24.8 × 61.2 × 24.4 mm`** dice pocket (`25.6 mm` rim) |
+| Inner cavity (`X × Y × H`) | `126.8 × 67.0 × 45.4 mm` | **`24.8 × 60.8 × 24.4 mm`** dice pocket (`25.6 mm` rim) |
 | Parts printed | 4 parts (`box`, `card_caddy`, `caddy`, `lid`) | **2 parts** (`test_box`, `test_lid`) |
 | Front/back dice cutouts | `12.5 mm` (`15.5 mm` mouth) | **same (1:1)** |
 | Right-end cutouts | twin `11.0 mm` at `y = ±18.0 mm`, from `Z = 7.0 mm` | **same (1:1)** |
 | Snap detents | 4× (`x = ±36.0 mm`) | **none** |
-| Est. PLA / print time | `~160.6 g` (~6–8 hr) | **`30.5 g`** (`16.8 g` box + `13.7 g` lid, ~45–60 min) |
+| Est. PLA / print time | `~159.6 g` (~6–8 hr) | **`30.7 g`** (`17.0 g` box + `13.7 g` lid, ~45–60 min) |
 
 ## 2D Cross-Sections
 
@@ -51,20 +51,20 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
                     [12.5 mm cut: x=-6.25..+6.25]
                x=-12.4                         x=+12.4
                  |                               |
-  y=+33.5       +--------+               +--------+  <- 2.9 mm front/back ledge
+  y=+33.5       +--------+               +--------+  <- 3.1 mm front/back ledge
                 |   2.9  |               |  2.9   |     (full height Z=1.2..25.6)
                 |        +---------------+        |
                 |                                 |
                 |          20x 12 mm d6           |  <- +X end cutout #1
    Solid -X --->|          (2 x 5 x 2)            |     (y = +18.0, 11 mm, Z >= 7)
-   wall         |        24.8 x 61.2 mm           |
+   wall         |        24.8 x 60.8 mm           |
   Thumb notch ->|         (1.2 mm floor)          |<- Thumb notch (y = -7..+7,
   (Z=4.5..9.0)  |                                 |   Z = 4.5..9.0, in lid)
                 |                                 |  <- +X end cutout #2
                 |                                 |     (y = -18.0, 11 mm, Z >= 7)
                 |        +---------------+        |
                 |   2.9  |               |  2.9   |
-  y=-33.5       +--------+               +--------+  <- 2.9 mm front/back ledge
+  y=-33.5       +--------+               +--------+  <- 3.1 mm front/back ledge
                     [12.5 mm cut: x=-6.25..+6.25]
 ```
 
@@ -80,9 +80,9 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 | Feature | Value | Production Match |
 |---|---|---|
 | Outer plinth (`Z = 0 .. 4.5 mm`) | `32.5 × 74.7 mm`, uniform `R4.0` corners, `0.5 mm` bed chamfer | 1:1 W, H, corners, step |
-| Inner box body (`Z = 4.5 .. 25.6 mm`) | `28.8 × 71.0 mm`, `2.0 mm` `±X` walls, `4.9 mm` `±Y` walls (`2.0 + 2.9` ledge), `R2.15` corners, `0.6 mm` top lead-in | 1:1 wall & chamfer, shortened H |
+| Inner box body (`Z = 4.5 .. 25.6 mm`) | `28.8 × 71.0 mm`, `2.0 mm` `±X` walls, `5.1 mm` `±Y` walls (`2.0 + 3.1` ledge), `R2.15` corners, `0.6 mm` top lead-in | 1:1 wall & chamfer, shortened H |
 | Dice pocket floor | **`1.2 mm`** flat floor (`Z = 0.0 .. 1.2 mm`) | 1:1 dice floor |
-| 20-dice pocket (`Z = 1.2 .. 25.6 mm`) | **`24.8 × 61.2 × 24.4 mm`**, `R1.2` corners, full-height **`2.9 mm`** front/back ledges | 1:1 exact pocket |
+| 20-dice pocket (`Z = 1.2 .. 25.6 mm`) | **`24.8 × 60.8 × 24.4 mm`**, `R1.2` corners, full-height **`3.1 mm`** front/back ledges | 1:1 exact pocket |
 | Front/back finger cutouts (`±Y`) | **`12.5 mm`** wide (`x = -6.25 .. +6.25 mm`, `Z = 5.0 .. 25.6 mm`, `R3` bottom, `15.5 mm` mouth) — `DICE_SIDE_CUTOUT_W` | 1:1 (widened from `11.0 mm` after test print) |
 | Right-end finger cutouts (`+X`) | **twin `11.0 mm`** at `y = ±18.0 mm` (**`Z = 7.0 .. 25.6 mm`**, `R3` bottom, `14.0 mm` mouth) — `DICE_END_CUTOUT_BOT_Z` | 1:1 (sill lowered from `Z = 10.0 mm` after test print) |
 | `-X` wall | solid (stands in for the card-bay divider side) | — |
@@ -109,7 +109,7 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 |---|---|---|
 | Lid slides too tight / binds | `LID_CLEARANCE` in [`../box.py`](../box.py) (currently `0.25 mm`) | Bump to `0.30 mm` |
 | Lid feels sloppy / wobbles laterally | `LID_CLEARANCE` (currently `0.25 mm`) | Tighten to `0.20 mm` |
-| 20 dice bind in X or Y | `DICE_POCKET_LEN` (`24.8`) / `DICE_LEDGE_Y` (`2.9`) in `../box.py` | Add `+0.4 mm` to `DICE_POCKET_LEN` or reduce `DICE_LEDGE_Y` by `0.2 mm` |
+| 20 dice bind in X or Y | `DICE_POCKET_LEN` (`24.8`) / `DICE_LEDGE_Y` (`3.1`) in `../box.py` | Add `+0.4 mm` to `DICE_POCKET_LEN` or reduce `DICE_LEDGE_Y` by `0.2 mm` |
 | Right-end cutouts too shallow / deep | `DICE_END_CUTOUT_BOT_Z` in `../box.py` (currently `7.0 mm`) | Adjust, regenerate both `box.py` and `test_box.py` |
 | Front/back cutouts too tight / loose for fingers | `DICE_SIDE_CUTOUT_W` in `../box.py` (currently `12.5 mm`) | Adjust, regenerate both `box.py` and `test_box.py` |
 
@@ -119,7 +119,7 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
    should seat flat without forcing, with top layer `0.4 mm` below the
    `Z = 25.6 mm` rim.
 2. **Closed rattle test:** Close `test_lid` and shake in X, Y, and Z — dice
-   should stay quiet (`0.8 mm` X, `1.2 mm` Y, `0.7 mm` Z play under the lid
+   should stay quiet (`0.8 mm` X, `0.8 mm` Y, `0.7 mm` Z play under the lid
    ceiling).
 3. **Finger removal feel:** Pull dice out via the `12.5 mm` front/back cutouts
    (`Z = 5.0 .. 25.6 mm`) and push/pinch through the twin `+X` end cutouts
@@ -140,9 +140,9 @@ nozzle, `0.2 mm` layer height, PLA):
 |---|---|
 | `test_box/DESIGN.md` | this specification |
 | `test_box/test_box.py` | parametric generator & 2D section renderer importing shared tolerances from `../box.py` |
-| `test_box/test_box.stl` | dice-only test inner box (`32.5 × 74.7 × 25.6 mm`, upright, `16.8 g` PLA) |
+| `test_box/test_box.stl` | dice-only test inner box (`32.5 × 74.7 × 25.6 mm`, upright, `17.0 g` PLA) |
 | `test_box/test_lid.stl` | symmetric test telescoping lid (`32.5 × 74.7 × 23.2 mm`, upside down, `13.7 g` PLA) |
-| `test_box/test_plate.stl` | both test parts on one `73.0 × 74.7 × 25.6 mm` build plate (`30.5 g` PLA total) |
+| `test_box/test_plate.stl` | both test parts on one `73.0 × 74.7 × 25.6 mm` build plate (`30.7 g` PLA total) |
 | `test_box/sec_top_down.png` | 2D top-down cross-section at `Z = 15.0 mm` |
 | `test_box/sec_side.png` | 2D side cross-section at `Y = 18.0 mm` + `1 mm` wall/plinth zoom |
 

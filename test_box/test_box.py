@@ -99,10 +99,10 @@ def build_test_box() -> m3d.Manifold:
     ])
     box = plinth + body
 
-    # 3. Cut snug 20-dice pocket (24.8 x 61.2 mm, Z = 1.2 .. 25.6 mm, R1.2 corners)
-    #    Leaves full-height 4.9 mm (2.0 wall + 2.9 ledge) front & back walls!
-    dy0 = iy0 + bx.DICE_LEDGE_Y          # -30.60
-    dy1 = iy1 - bx.DICE_LEDGE_Y          # +30.60
+    # 3. Cut snug 20-dice pocket (24.8 x 60.8 mm, Z = 1.2 .. 25.6 mm, R1.2 corners)
+    #    Leaves full-height 5.1 mm (2.0 wall + 3.1 ledge) front & back walls!
+    dy0 = iy0 + bx.DICE_LEDGE_Y          # -30.40
+    dy1 = iy1 - bx.DICE_LEDGE_Y          # +30.40
     dice_cavity = bx.loft_rings([
         (bx.DICE_FLOOR, bx.rounded_rect_ring(ix0, ix1, dy0, dy1, bx.DICE_POCKET_CORNER_R)),
         (TEST_BOX_HEIGHT + 1.0, bx.rounded_rect_ring(ix0, ix1, dy0, dy1, bx.DICE_POCKET_CORNER_R)),
@@ -371,7 +371,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     for y in range(-35, 36, 5):
         draw.line([to_px(-15, y), to_px(15, y)], fill=(238, 242, 247), width=1)
 
-    # Draw 2 x 5 layer of 12 mm d6 dice centered inside 24.8 x 61.2 mm pocket
+    # Draw 2 x 5 layer of 12 mm d6 dice centered inside 24.8 x 60.8 mm pocket
     for ix in range(2):
         for iy in range(5):
             dx0, dy0 = -12.0 + ix * 12.0, -30.0 + iy * 12.0
@@ -398,7 +398,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(-9.0, 32.0), (240, 245),
-        ["2.9 mm front & back ledges (full height)", "narrows Y: 67.0 -> 61.2 mm (zero rattle)"],
+        ["3.1 mm front & back ledges (full height)", "narrows Y: 67.0 -> 60.8 mm (zero rattle)"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -423,7 +423,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(6.0, -14.0), (1055, 585),
-        ["20× 12 mm d6 dice (2 × 5 × 2)", "24.8 × 61.2 × 24.4 mm snug pocket", "0.8 mm X / 1.2 mm Y / 0.7 mm Z play"],
+        ["20× 12 mm d6 dice (2 × 5 × 2)", "24.8 × 60.8 × 24.4 mm snug pocket", "0.8 mm X / 0.8 mm Y / 0.7 mm Z play"],
         f_lbl, f_lbl_b,
     )
 

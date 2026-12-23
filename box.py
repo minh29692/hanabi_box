@@ -45,10 +45,10 @@ DICE_STACK_H = 24.0         # 2 stacked 12 mm d6 dice
 DICE_CLEAR_Z = 0.4          # clearance under minimal token caddy
 DICE_TOP_Z = DICE_FLOOR + DICE_STACK_H + DICE_CLEAR_Z            # 25.6 (-0.8 mm lower!)
 
-# Full-depth 2.9 mm front & back lower side ledges in the 20-dice pocket (Z = 1.2 .. 25.6 mm):
-# narrows dice pocket Y from 67.0 -> 61.2 mm (1.2 mm play for 5x 12 mm dice -> zero rattle!)
+# Full-depth 3.1 mm front & back lower side ledges in the 20-dice pocket (Z = 1.2 .. 25.6 mm):
+# narrows dice pocket Y from 67.0 -> 60.8 mm (0.8 mm play for 5x 12 mm dice -> zero rattle!)
 # and gives the flat token caddy rock-solid full-edge front & back support!
-DICE_LEDGE_Y = 2.9          # 67.0 - 2 * 2.9 = 61.2 mm exact inner Y width for 60.0 mm 5-die row!
+DICE_LEDGE_Y = 3.1          # 67.0 - 2 * 3.1 = 60.8 mm exact inner Y width for 60.0 mm 5-die row!
 DICE_POCKET_CORNER_R = 1.2  # clears even sharp 90° cubes by 0.20 mm radially!
 
 # Removable flat-base card caddy (sits directly on 12 mm holders at Z = 14.0 .. 44.8 mm)
@@ -126,9 +126,17 @@ CUTOUT_TOP_R = 2.0
 CARD_CUTOUT_W = 22.0        # front & back card/holder cutouts (-28.85 .. -6.85)
 CARD_CUTOUT_SHIFT_X = -1.0  # shifted 1.0 mm left of deck center -> +0.65 mm dust seal against x=0 thumb notch
 CARD_CUTOUT_CX = DECK_CENTER_X + CARD_CUTOUT_SHIFT_X        # -17.85
+# Card caddy front & back cutouts: centered on the box card cutout (not the deck) and 1.0 mm wider per side,
+# so the caddy's +/-0.30 mm play never lets its wall show inside the box opening.
+CARD_CADDY_SIDE_CUT_W = CARD_CUTOUT_W + 2.0                       # 24.0
 DICE_SIDE_CUTOUT_W = 12.5   # front & back dice/caddy cutouts (15.5 mm mouth; was 11.0, widened after test_box print -
                             # wider than a die, so a lone loose die can slip out when the open box is tilted)
 DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (matches 14 mm token mouth & die seams!)
+# Above the dice the twin right-end cutouts widen to the token caddy's 14 mm U-slot, matching its profile
+# (same width, R3 bottom at the slot floor Z = 25.6 + 2.8 = 28.4 mm, R1.5 top) so the box wall never hides it.
+# Starts 3.2 mm above the top dice layer (Z = 25.2), so every die is still behind the 11 mm opening.
+DICE_END_TOKEN_CUT_W = CADDY_SLOT_W                               # 14.0
+DICE_END_TOKEN_CUT_BOT_Z = DICE_TOP_Z + CADDY_SLOT_Z              # 28.4
 DICE_CUTOUT_BOT_R = 3.0
 DICE_CUTOUT_TOP_R = 1.5
 
@@ -323,13 +331,13 @@ def build_box() -> m3d.Manifold:
         (DICE_TOP_Z + 0.2, rounded_rect_ring(ix0, hp_x1, iy0, iy1, POCKET_CORNER_R)),
     ])
 
-    # 4. Cut lower-right 20-dice pocket (snug 24.8 x 61.2 mm, Z = 1.2 .. 25.6 mm, R1.2 corners)
+    # 4. Cut lower-right 20-dice pocket (snug 24.8 x 60.8 mm, Z = 1.2 .. 25.6 mm, R1.2 corners)
     dp_x0 = hp_x1 + LOWER_DIVIDER   # +38.60
     dp_x1 = ix1                     # +63.40
     assert abs((dp_x1 - dp_x0) - DICE_POCKET_LEN) < 1e-9
 
-    dy0 = iy0 + DICE_LEDGE_Y        # -30.60 (61.20 mm clear for 60.0 mm 5-die row -> 1.2 mm play!)
-    dy1 = iy1 - DICE_LEDGE_Y        # +30.60
+    dy0 = iy0 + DICE_LEDGE_Y        # -30.40 (60.80 mm clear for 60.0 mm 5-die row -> 0.8 mm play!)
+    dy1 = iy1 - DICE_LEDGE_Y        # +30.40
     lower_dice_cavity = loft_rings([
         (DICE_FLOOR, rounded_rect_ring(dp_x0, dp_x1, dy0, dy1, DICE_POCKET_CORNER_R)),
         (DICE_TOP_Z + 0.2, rounded_rect_ring(dp_x0, dp_x1, dy0, dy1, DICE_POCKET_CORNER_R)),
@@ -345,13 +353,17 @@ def build_box() -> m3d.Manifold:
 
     # 6. Cut ergonomic finger U-notches (ALL 100% covered when the big telescoping lid is closed!):
     #    - Front & back card/holder cutouts (22.0 mm wide at x = -17.85, shifted 1 mm left for dust seal)
-    #    - Front & back dice/caddy cutouts (12.5 mm wide, slicing through 2.9 mm ledges)
+    #    - Front & back dice/caddy cutouts (12.5 mm wide, slicing through 3.1 mm ledges)
     #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm, from Z = 7.0 mm): dead-centered on BOTH
     #      flat token wells (14 mm flush top mouth!) & straddling Die 1|2 and Die 4|5 seams (54% retained!)
     card_cut_poly = u_notch_poly(CARD_CUTOUT_CX, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
     dice_side_poly = u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
     dice_end_pos_poly = u_notch_poly(+CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
     dice_end_neg_poly = u_notch_poly(-CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
+    token_end_polys = [
+        u_notch_poly(sy * CADDY_WELL_CY, DICE_END_TOKEN_CUT_W, DICE_END_TOKEN_CUT_BOT_Z, BOX_HEIGHT, 3.0, DICE_CUTOUT_TOP_R)
+        for sy in (-1.0, +1.0)
+    ]
 
     cutouts = [
         extrude_xz(card_cut_poly, iy1 - 0.5, bhy + 1.0),
@@ -360,6 +372,7 @@ def build_box() -> m3d.Manifold:
         extrude_xz(dice_side_poly, -bhy - 1.0, dy0 + 0.5),
         extrude_yz(dice_end_pos_poly, ix1 - 0.5, bhx + 1.0),
         extrude_yz(dice_end_neg_poly, ix1 - 0.5, bhx + 1.0),
+        *(extrude_yz(p, ix1 - 0.5, bhx + 1.0) for p in token_end_polys),
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
@@ -421,11 +434,12 @@ def build_card_caddy() -> m3d.Manifold:
         [main_x1, -valley_hy, -0.5]
     )
 
-    # 4. Matching 22.0 mm front & back U-cutouts centered on deck (flush with box cutouts & deck floor!)
-    deck_cx_local = (dx0 + dx1) / 2.0          # -1.95 (maps to x_box = -17.25 exact!)
+    # 4. 24.0 mm front & back U-cutouts centered on the box's 22.0 mm card cutout (1.0 mm wider per side,
+    #    so the box wall frames the opening even with the caddy's +/-0.30 mm play), flush with the deck floor
+    side_cut_cx_local = CARD_CUTOUT_CX - CARD_CADDY_CX
     side_cut_poly = u_notch_poly(
-        cx=deck_cx_local,
-        width=CARD_CUTOUT_W,
+        cx=side_cut_cx_local,
+        width=CARD_CADDY_SIDE_CUT_W,
         z_bot=CARD_CADDY_FLOOR,
         z_top=CARD_CADDY_HEIGHT,
         r_bot=3.0,
@@ -658,6 +672,11 @@ def verify_assembly(
     breach = ((cs_card + cs_dice) ^ cs_notch).area()
     assert breach < 1e-6, f"lid thumb notch breaches box side cutout (area={breach:.4f} mm^2)!"
     assert ((cs_card + cs_dice).offset(0.5) ^ cs_notch).area() < 1e-6, "lid thumb notch dust-seal overlap < 0.5 mm!"
+
+    # Widened (14 mm) token-level right-end cutouts must start above the top dice layer (dice stay behind 11 mm)
+    assert DICE_END_TOKEN_CUT_BOT_Z > DICE_FLOOR + DICE_STACK_H + 1.0, "token-level end cutout reaches the dice!"
+    # Card caddy side cutouts must fully frame the box card cutout across the caddy's X play
+    assert (CARD_CADDY_SIDE_CUT_W - CARD_CUTOUT_W) / 2.0 > CARD_CADDY_CLEARANCE, "card caddy cutout narrower than box + play!"
 
     # Mock 4 disassembled card holders (100 x 66 x 12, R1.5)
     ix0 = -INNER_LEN / 2.0

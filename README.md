@@ -18,6 +18,7 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 ## Design Highlights
 
 - **100% symmetric full-cover telescoping lid:** Wraps down to the `4.5 mm` bottom plinth to completely dust-seal all 6 side finger cutouts, closes either way round (`180°` symmetric), uses 4 crisp snap detents (`x = ±36.0 mm`), and opens smoothly via centered `14.0 × 4.5 mm` bottom thumb cutouts.
+- **Two-colour "Hanabi" lid inlay:** a flush `0.6 mm` brush **"Hanabi"** + firework inlay (Kalam Bold, `115 × 54 mm`, all features `>= 1.4 mm` for a `0.4 mm` nozzle) on the lid top, printed face-down so it comes out glass-smooth. Print `lid.stl` + `lid_text.stl` with two filaments (e.g. Bambu AMS), or `lid.stl` alone on a single-colour printer for a debossed engraving.
 - **Seam-aligned dice & token cutouts:** `12.5 mm` front/back cutouts and twin `11.0 mm` right-end cutouts at `y = ±18.0 mm` (from `Z = 7.0 mm`, flaring smoothly via a `45°` S-curve from `Z = 25.6 .. 29.2 mm` to `14.0 mm` at token level to match both token caddy U-slots with zero sharp corners), all straddling the dice seams. Sizes were tuned on the printed test box; the wider front/back cutouts let a lone loose die slip out when tilted, but a full pocket stays put.
 - **100% support-free FDM printing:** Every part prints flat on the bed with zero supports (`0.0°` max overhang on both caddies, `45.0°` max on box and lid). All 4 parts fit on one `208.9 × 157.4 mm` build plate.
 
@@ -30,8 +31,12 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 | [`box.stl`](box.stl) | Upright (`Z = 0`) | `134.5 × 74.7 × 45.4` | `~63.8 g` | Inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor & symmetric snaps |
 | [`card_caddy.stl`](card_caddy.stl) | Upright (`Z = 0`) | `97.1 × 66.4 × 30.8` | `~23.7 g` | Flat-base poker deck caddy (`1.2 mm` floor, `50 mm` right slot, `0.0°` overhang) |
 | [`caddy.stl`](caddy.stl) | Upright (`Z = 0`) | `28.8 × 66.4 × 19.4` | `~16.8 g` | Minimal `6 + 5` flat token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `0.0°` overhang) |
-| [`lid.stl`](lid.stl) | Upside down (`Z = 0`) | `134.5 × 74.7 × 43.0` | `~55.3 g` | Symmetric full-cover lid (`1.8 mm` plate, `1.6 mm` walls, bottom thumb cutouts) |
-| [`box_caddy_lid.stl`](box_caddy_lid.stl) | Single plate | `208.9 × 157.4 × 45.4` | `~159.6 g` | All 4 parts arranged together on one build plate |
+| [`lid.stl`](lid.stl) | Upside down (`Z = 0`) | `134.5 × 74.7 × 43.0` | `~54.6 g` | Symmetric full-cover lid (`1.8 mm` plate, `1.6 mm` walls, bottom thumb cutouts, `0.6 mm` "Hanabi" + firework recess) |
+| [`lid_text.stl`](lid_text.stl) | With `lid.stl` | `115.0 × 53.8 × 0.6` | `~0.7 g` | "Hanabi" + firework inlay for the 2nd filament — load with `lid.stl` as one multi-part object (omit for single-colour deboss) |
+| [`box_caddy_lid.stl`](box_caddy_lid.stl) | Single plate | `208.9 × 157.4 × 45.4` | `~158.9 g` | All 4 parts arranged together on one build plate |
+| [`box_caddy_lid_text.stl`](box_caddy_lid_text.stl) | With `box_caddy_lid.stl` | `115.0 × 53.8 × 0.6` | `~0.7 g` | "Hanabi" + firework inlay positioned for the full plate |
+
+**Two-colour lid (Bambu Studio):** select `lid.stl` and `lid_text.stl` (or `box_caddy_lid.stl` and `box_caddy_lid_text.stl`) and import them together; answer **Yes** to *load as a single object with multiple parts*, then set the text part to your second filament. The text sits in the first 3 layers, so the colour change costs very little purge.
 
 **Recommended print settings:** PLA, `0.4 mm` nozzle, `0.2 mm` layer height, **no supports**, **no brim needed** (all bases print 100% flat), standard elephant's-foot compensation.
 

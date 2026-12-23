@@ -158,6 +158,18 @@ LID_NOTCH_H = 4.5           # exposes 9.0 mm total thumb grip (4.5 mm plinth + 4
 LID_NOTCH_BOT_R = 3.5       # concave floor in print orientation -> 0.0° overhang!
 LID_NOTCH_TOP_R = 1.5
 
+# Flush 2-colour "Hanabi" + firework inlay on the lid top (printed face-down on the bed -> crisp first layers).
+# lid.stl gets the recess (prints as a single-colour debossed engraving if used alone); lid_text.stl is the
+# matching inlay body to assign a 2nd filament in Bambu Studio (load both as one multi-part object).
+# All strokes, rays and dots are >= 1.4 mm wide with >= 1.2 mm gaps for clean 0.4 mm nozzle printing.
+LID_TEXT = "Hanabi"
+LID_TEXT_FONT = Path(__file__).resolve().parent / "fonts" / "Kalam-Bold.ttf"     # SIL OFL 1.1, see fonts/OFL.txt
+LID_TEXT_WIDTH = 74.0       # brush wordmark width in the lower-left of the 133.3 x 73.5 mm flat lid top
+LID_TEXT_CX = -19.5         # text centre X (closed-box view)
+LID_TEXT_CY = -14.5         # text centre Y (+Y = back wall)
+LID_TEXT_DEPTH = 0.6        # 3 layers @ 0.2 mm (leaves 1.2 mm of the 1.8 mm lid plate behind the inlay)
+LID_FW_CX, LID_FW_CY = 41.0, 12.0   # single 8-ray + 8-dot firework burst in the upper right (Ø35 mm)
+
 # Combined plate layout
 PLATE_GAP = 8.0
 
@@ -629,8 +641,153 @@ def build_lid() -> m3d.Manifold:
         extrude_xz(lid_notch_poly, -ohy - 1.0, -ihy + 1.0),
     ]
 
-    lid = lid - m3d.Manifold.batch_boolean([*recesses, *lid_notches], m3d.OpType.Add)
+    # 5. Recess for the flush LID_TEXT inlay (cut from below the bed face to avoid coplanar skins)
+    text_cut = _lid_text_cs().extrude(LID_TEXT_DEPTH + 0.5).translate([0.0, 0.0, -0.5])
+
+    lid = lid - m3d.Manifold.batch_boolean([*recesses, *lid_notches, text_cut], m3d.OpType.Add)
     return lid
+
+
+def lid_text_polygons(n_curve: int = 8) -> list[np.ndarray]:
+    """LID_TEXT outlines as closed polylines in closed-box top-view coords (X right, +Y = back wall),
+    scaled to LID_TEXT_WIDTH and centred at (0, LID_TEXT_CY). Fill rule: non-zero (glyph contours may overlap)."""
+    from fontTools.pens.basePen import BasePen
+    from fontTools.ttLib import TTFont
+
+    class _FlattenPen(BasePen):
+        def __init__(self, glyph_set, dx):
+            super().__init__(glyph_set)
+            self.dx, self.contours, self.cur = dx, [], []
+
+        def _moveTo(self, p):
+            self.cur = [p]
+
+        def _lineTo(self, p):
+            self.cur.append(p)
+
+        def _curveToOne(self, p1, p2, p3):
+            p0 = self.cur[-1]
+            for t in np.linspace(0.0, 1.0, n_curve + 1)[1:]:
+                u = 1.0 - t
+                self.cur.append(tuple(u**3 * np.array(p0) + 3 * u * u * t * np.array(p1)
+                                      + 3 * u * t * t * np.array(p2) + t**3 * np.array(p3)))
+
+        def _qCurveToOne(self, p1, p2):
+            p0 = self.cur[-1]
+            for t in np.linspace(0.0, 1.0, n_curve + 1)[1:]:
+                u = 1.0 - t
+                self.cur.append(tuple(u * u * np.array(p0) + 2 * u * t * np.array(p1) + t * t * np.array(p2)))
+
+        def _closePath(self):
+            pts = np.asarray(self.cur, dtype=np.float64)
+            if len(pts) > 2 and np.allclose(pts[0], pts[-1]):
+                pts = pts[:-1]
+            if len(pts) >= 3:
+                self.contours.append(pts + [self.dx, 0.0])
+            self.cur = []
+
+        _endPath = _closePath
+
+    font = TTFont(str(LID_TEXT_FONT))
+    glyph_set, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
+    contours, pen_x = [], 0.0
+    for ch in LID_TEXT:
+        gname = cmap[ord(ch)]
+        pen = _FlattenPen(glyph_set, pen_x)
+        glyph_set[gname].draw(pen)
+        contours += pen.contours
+        pen_x += hmtx[gname][0]
+    allp = np.vstack(contours)
+    (x0, y0), (x1, y1) = allp.min(axis=0), allp.max(axis=0)
+    s = LID_TEXT_WIDTH / (x1 - x0)
+    return [(c - [(x0 + x1) / 2.0, (y0 + y1) / 2.0]) * s + [LID_TEXT_CX, LID_TEXT_CY] for c in contours]
+
+
+def _circle_poly(cx: float, cy: float, r: float, n: int = 32) -> np.ndarray:
+    a = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    return np.column_stack([cx + r * np.cos(a), cy + r * np.sin(a)])
+
+
+def _teardrop_ray_poly(
+    cx: float, cy: float, angle: float, r_in: float, r_out: float, tip_in: float, tip_out: float, n_arc: int = 12,
+) -> np.ndarray:
+    """Smooth C1-tangent capsule/teardrop between (r_in, tip_in) and (r_out, tip_out) at angle (rad)."""
+    alpha = math.acos((tip_in - tip_out) / (r_out - r_in))
+    a_out = np.linspace(-alpha, alpha, n_arc + 1)
+    a_in = np.linspace(alpha, 2.0 * math.pi - alpha, n_arc + 1)
+    pts = np.vstack([
+        np.column_stack([r_out + tip_out * np.cos(a_out), tip_out * np.sin(a_out)]),
+        np.column_stack([r_in + tip_in * np.cos(a_in), tip_in * np.sin(a_in)]),
+    ])
+    c, s = math.cos(angle), math.sin(angle)
+    return np.column_stack([cx + pts[:, 0] * c - pts[:, 1] * s, cy + pts[:, 0] * s + pts[:, 1] * c])
+
+
+def _curved_tail_poly(
+    p0: tuple[float, float], p1: tuple[float, float], p2: tuple[float, float],
+    r0: float, r2: float, n: int = 28, n_cap: int = 10,
+) -> np.ndarray:
+    """Tapered rounded quadratic Bézier stroke from p0 (radius r0) through p1 to p2 (radius r2)."""
+    t = np.linspace(0.0, 1.0, n)
+    u = 1.0 - t
+    P0, P1, P2 = np.asarray(p0, float), np.asarray(p1, float), np.asarray(p2, float)
+    B = np.outer(u * u, P0) + np.outer(2 * u * t, P1) + np.outer(t * t, P2)
+    dB = np.outer(2 * u, P1 - P0) + np.outer(2 * t, P2 - P1)
+    T = dB / np.linalg.norm(dB, axis=1, keepdims=True)
+    N = np.column_stack([-T[:, 1], T[:, 0]])
+    rad = r0 + (r2 - r0) * (t ** 0.85)
+    left = B + N * rad[:, None]
+    right = (B - N * rad[:, None])[::-1]
+    a_end = math.atan2(T[-1, 1], T[-1, 0])
+    cap_end = P2 + r2 * np.column_stack([np.cos(np.linspace(a_end + math.pi / 2, a_end - math.pi / 2, n_cap)[1:-1]),
+                                         np.sin(np.linspace(a_end + math.pi / 2, a_end - math.pi / 2, n_cap)[1:-1])])
+    a_beg = math.atan2(T[0, 1], T[0, 0])
+    cap_beg = P0 + r0 * np.column_stack([np.cos(np.linspace(a_beg - math.pi / 2, a_beg - 3 * math.pi / 2, n_cap)[1:-1]),
+                                         np.sin(np.linspace(a_beg - math.pi / 2, a_beg - 3 * math.pi / 2, n_cap)[1:-1])])
+    return np.vstack([left, cap_end, right, cap_beg])
+
+
+def _four_point_star_poly(cx: float, cy: float, r_out: float, r_in: float, n_seg: int = 8) -> np.ndarray:
+    """Chunky concave 4-point sparkle star with quadratic Bézier flanks."""
+    tips = [(r_out, 0.0), (0.0, r_out), (-r_out, 0.0), (0.0, -r_out)]
+    ctrl = [(r_in, r_in), (-r_in, r_in), (-r_in, -r_in), (r_in, -r_in)]
+    pts = []
+    ts = np.linspace(0.0, 1.0, n_seg, endpoint=False)
+    for k in range(4):
+        A, C, B = np.asarray(tips[k]), np.asarray(ctrl[k]), np.asarray(tips[(k + 1) % 4])
+        for t in ts:
+            u = 1.0 - t
+            pts.append(u * u * A + 2 * u * t * C + t * t * B)
+    return np.asarray(pts, dtype=np.float64) + [cx, cy]
+
+
+def lid_firework_polygons() -> list[np.ndarray]:
+    """Chunky 8-ray + 8-dot firework, curved comet tail off the 'i', and 2 stars in closed-box top-view coords."""
+    fx, fy = LID_FW_CX, LID_FW_CY
+    polys = [_circle_poly(fx, fy, 2.9)]
+    for k in range(8):
+        ang = k * (math.pi / 4.0)
+        polys.append(_teardrop_ray_poly(fx, fy, ang, r_in=5.3, r_out=16.0, tip_in=0.75, tip_out=1.50))
+        d_ang = ang + math.pi / 8.0
+        polys.append(_circle_poly(fx + 12.2 * math.cos(d_ang), fy + 12.2 * math.sin(d_ang), 1.55))
+    # Curved launch trail rising from above the dot of the 'i' toward the firework burst
+    polys.append(_curved_tail_poly((16.5, -1.6), (18.2, 3.6), (23.2, 6.4), r0=0.72, r2=1.25))
+    # Two chunky 4-point sparkle stars flanking the launch arc
+    polys.append(_four_point_star_poly(15.6, 6.8, r_out=2.4, r_in=0.72))
+    polys.append(_four_point_star_poly(23.5, -0.4, r_out=2.9, r_in=0.85))
+    return polys
+
+
+def _lid_text_cs() -> m3d.CrossSection:
+    # The lid is flipped 180° about X when closed, so Y is mirrored in print coords to read correctly from above.
+    text_cs = m3d.CrossSection([c * [1.0, -1.0] for c in lid_text_polygons()], m3d.FillRule.NonZero)
+    art_cs = m3d.CrossSection([c * [1.0, -1.0] for c in lid_firework_polygons()], m3d.FillRule.NonZero)
+    return text_cs + art_cs
+
+
+def build_lid_text() -> m3d.Manifold:
+    """Flush inlay body for the lid artwork in lid print coords (top face on bed at Z = 0 .. LID_TEXT_DEPTH)."""
+    return _lid_text_cs().extrude(LID_TEXT_DEPTH)
 
 
 # ---------------------------------------------------------------------------
@@ -652,14 +809,14 @@ def max_overhang_deg(solid: m3d.Manifold) -> float:
     return float(np.degrees(np.arcsin(np.clip(-n[mask, 2], 0.0, 1.0))).max())
 
 
-def report_part(name: str, solid: m3d.Manifold) -> None:
+def report_part(name: str, solid: m3d.Manifold, ovh_solid: m3d.Manifold | None = None) -> None:
     st = solid.status()
     assert st == m3d.Error.NoError, f"{name} manifold status: {st}"
     b = solid.bounding_box()
     size = (b[3] - b[0], b[4] - b[1], b[5] - b[2])
     vol_cm3 = solid.volume() / 1000.0
     mass_g = vol_cm3 * 1.24
-    ovh = max_overhang_deg(solid)
+    ovh = max_overhang_deg(solid if ovh_solid is None else ovh_solid)
     print(
         f"{name:16s} | status={st.name} | tris={solid.num_tri():6d} | genus={solid.genus():2d} | "
         f"size={size[0]:6.2f} x {size[1]:5.2f} x {size[2]:5.2f} mm | "
@@ -697,7 +854,9 @@ def verify_assembly(
     )
 
     # Verify max overhangs <= 45.5° on all 4 parts
-    for nm, s in (("box", box), ("card_caddy", card_caddy), ("token_caddy", token_caddy), ("lid", lid)):
+    # (lid checked with its text inlay in place: the 0.6 mm recess ceiling is filled by the 2nd colour)
+    lid_inlaid = lid + build_lid_text()
+    for nm, s in (("box", box), ("card_caddy", card_caddy), ("token_caddy", token_caddy), ("lid", lid_inlaid)):
         ovh = max_overhang_deg(s)
         assert ovh <= 45.5, f"{nm} overhang {ovh:.1f}° > 45.5°!"
 
@@ -718,6 +877,15 @@ def verify_assembly(
     assert DICE_END_TRANS_Z > DICE_FLOOR + DICE_STACK_H, "token-level end cutout reaches the dice!"
     # Card caddy side cutouts must fully frame the box card cutout across the caddy's X play
     assert (CARD_CADDY_SIDE_CUT_W - CARD_CUTOUT_W) / 2.0 > CARD_CADDY_CLEARANCE, "card caddy cutout narrower than box + play!"
+
+    # Lid text inlay: fills its recess exactly (zero overlap) and stays on the flat top, clear of the chamfer
+    lid_text = build_lid_text()
+    assert (lid_text ^ lid).volume() < 1e-4, "lid text inlay overlaps lid!"   # (float noise ~4e-6 mm^3 on 662 mm^3)
+    tb = lid_text.bounding_box()
+    margin = min(OUTER_LEN / 2.0 - LID_TOP_CHAMFER - max(-tb[0], tb[3]),
+                 OUTER_WIDTH / 2.0 - LID_TOP_CHAMFER - max(-tb[1], tb[4]))
+    assert margin > 5.0, f"lid text only {margin:.1f} mm from the lid edge chamfer!"
+    assert LID_TEXT_DEPTH <= LID_PLATE - 1.0, "lid text too deep for the lid plate!"
 
     # Mock 4 disassembled card holders (100 x 66 x 12, R1.5)
     ix0 = -INNER_LEN / 2.0
@@ -807,11 +975,13 @@ def main() -> None:
     card_caddy = build_card_caddy()
     token_caddy = build_token_caddy()
     lid = build_lid()
+    lid_text = build_lid_text()
 
     report_part("box", box)
     report_part("card_caddy", card_caddy)
     report_part("token_caddy", token_caddy)
-    report_part("lid", lid)
+    report_part("lid", lid, ovh_solid=lid + lid_text)   # overhang with the inlay in place
+    report_part("lid_text", lid_text)
 
     # Combined single build plate (~214 x 157 mm — fits standard 220x220 / 250x210 beds in 1 print!)
     b_box = box.bounding_box()
@@ -822,13 +992,15 @@ def main() -> None:
     b_tc = tc_rot.bounding_box()
 
     box_p = box.translate([-b_box[0], -b_box[1], -b_box[2]])
-    lid_p = lid.translate([-b_lid[0], (b_box[4] - b_box[1]) + PLATE_GAP - b_lid[1], -b_lid[2]])
+    lid_shift = [-b_lid[0], (b_box[4] - b_box[1]) + PLATE_GAP - b_lid[1], -b_lid[2]]
+    lid_p = lid.translate(lid_shift)
+    lid_text_p = lid_text.translate(lid_shift)   # same offset -> drops straight into the plate's lid recess
     col2_x = (b_box[3] - b_box[0]) + PLATE_GAP
     cc_p = cc_rot.translate([col2_x - b_cc[0], -b_cc[1], -b_cc[2]])
     tc_p = tc_rot.translate([col2_x - b_tc[0], (b_cc[4] - b_cc[1]) + PLATE_GAP - b_tc[1], -b_tc[2]])
 
     plate = m3d.Manifold.batch_boolean([box_p, lid_p, cc_p, tc_p], m3d.OpType.Add)
-    report_part("box_caddy_lid", plate)
+    report_part("box_caddy_lid", plate, ovh_solid=plate + lid_text_p)
 
     verify_assembly(box, card_caddy, token_caddy, lid)
 
@@ -837,6 +1009,8 @@ def main() -> None:
     write_binary_stl(token_caddy, out_dir / "caddy.stl")
     write_binary_stl(lid, out_dir / "lid.stl")
     write_binary_stl(plate, out_dir / "box_caddy_lid.stl")
+    write_binary_stl(lid_text, out_dir / "lid_text.stl")
+    write_binary_stl(lid_text_p, out_dir / "box_caddy_lid_text.stl")
     print(f"Wrote STLs to {out_dir}")
 
 

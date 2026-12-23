@@ -95,6 +95,7 @@ resting flat at `Z = 25.6 mm` (`0.4 mm` above the 2-high dice) and stopping
 |---|---|---|
 | 100% symmetric full-cover hood | `134.5 × 74.7 × 43.0 mm` (**`1.8 mm` rigid flat plate**, `1.6 mm` walls, uniform `R4.0` corners, `0.25 mm` sliding gap, `0.6 mm` top chamfer, `0.5 mm` root fillet, `0.4 mm` mouth lead-in) | Closes either way round (`180°` verified `0.000000` overlap), `2.1×` stiffer top plate than `1.4 mm`, completely dust-seals all 6 box cutouts, and eliminates cantilevered tabs and hanging baffles |
 | Bottom thumb cutouts | two shallow **`14.0 × 4.5 mm`** arched cutouts (`R3.5` concave arch, `R1.5` mouth) centered at `x = 0` on the front & back bottom edges | Exposes `9.0 mm` total thumb grip (`4.5 mm` plinth + `4.5 mm` notch) strictly over solid inner box wall (`>= 0.65 mm` dust-seal overlap everywhere) with flush pocketable outer walls and `0.0°` overhang upside down |
+| Two-colour "Hanabi" + firework inlay | **`115.0 × 53.8 mm`** artwork (Kalam Bold brush wordmark + curved launch arc off the `i` + 8-ray/8-dot firework + 2 stars, all features `>= 1.4 mm`), **`0.6 mm`** deep (3 layers); `lid.stl` carries the recess, `lid_text.stl` the matching inlay | Printed face-down, so the text forms the glass-smooth first layers and needs only 3 layers of colour swaps. Leaves `1.2 mm` of lid plate behind the text and `> 5 mm` to the edge chamfer. Printed in one colour, `lid.stl` alone gives a debossed engraving. When the lid goes on the other way round, the text reads upside down |
 
 ## Printing
 
@@ -105,7 +106,8 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 - **`box.stl`:** upright (`Z = 0`, `~63.8 g`).
 - **`card_caddy.stl`:** upright (`Z = 0`, `~23.7 g`, `0.0°` overhang).
 - **`caddy.stl`:** upright (`Z = 0`, `~16.8 g`, `0.0°` overhang).
-- **`lid.stl`:** upside down (`Z = 0`, `~55.3 g`, `1.8 mm` flat top plate on bed).
+- **`lid.stl`:** upside down (`Z = 0`, `~54.6 g`, `1.8 mm` flat top plate on bed). For two colours, load
+  `lid_text.stl` (`~0.7 g`) with it as one multi-part object and give the inlay part the 2nd filament (or print `lid.stl` alone in one colour for a debossed engraving).
 
 ## Files
 
@@ -114,8 +116,11 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 | `box.stl` | compact inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 60.8 mm` 20-dice pocket & `12.5 mm` front/back + `11 → 14 mm` right-end dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~63.8 g`) |
 | `card_caddy.stl` | flat-base poker deck caddy (`1.2 mm` floor) w/ flush `50 mm` right slot (`97.1 × 66.4 × 30.8 mm`, `~23.7 g`) |
 | `caddy.stl` | minimal-height flat-base `6 + 5` token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `28.8 × 66.4 × 19.4 mm`, `~16.8 g`) |
-| `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `14 × 4.5 mm` thumb cutouts (`134.5 × 74.7 × 43.0 mm`, `~55.3 g`) |
-| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~159.6 g` total) |
+| `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `14 × 4.5 mm` thumb cutouts and a `0.6 mm` "Hanabi" + firework recess (`134.5 × 74.7 × 43.0 mm`, `~54.6 g`) |
+| `lid_text.stl` | flush "Hanabi" + firework inlay body for the 2nd filament (`115.0 × 53.8 × 0.6 mm`, `~0.7 g`) |
+| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~158.9 g`) |
+| `box_caddy_lid_text.stl` | the "Hanabi" + firework inlay positioned for `box_caddy_lid.stl` |
+| `fonts/Kalam-Bold.ttf` | lid brush font (Kalam Bold, SIL OFL 1.1 — see `fonts/OFL.txt`) |
 | `box.py` | parametric generator & assembly verifier: `.venv/bin/python box.py [out_dir]` |
 | `render_box.py` | regenerates the box & card caddy cross-sections and 3D views in `assets/`: `.venv/bin/python render_box.py` |
 | `DESIGN_RENDERS.md` | 2D cross-sections and 3D component views (images in `assets/`) |

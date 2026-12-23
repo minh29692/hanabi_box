@@ -5,6 +5,7 @@
   - render_sec_xy_upper.png : top-down plan, upper tier (Z = 35 mm)
   - render_sec_xz.png       : longitudinal cutaway (Y = 18 mm)
   - render_sec_card_caddy.png : card caddy plan (Z = 15 mm) & X-Z slice (Y = 0), print orientation
+  - render_lid_engraving.png  : flat top view of the lid's 2-colour text inlay
 3D views (orthographic, flat-shaded software z-buffer renderer):
   - render_box.png, render_corner_posts.png, render_loaded_open.png, render_exploded.png
   - render_card_caddy.png   : card caddy + poker deck, print orientation
@@ -72,7 +73,8 @@ def build_scene() -> dict:
     box = bx.build_box()
     card_caddy = bx.build_card_caddy().translate([bx.CARD_CADDY_CX, 0.0, bx.FLOOR + 12.002])
     token_caddy = bx.build_token_caddy().translate([bx.TOKEN_CADDY_CX, 0.0, bx.DICE_TOP_Z + 0.001])
-    lid = bx.build_lid().rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, bx.CLOSED_HEIGHT + 0.001])
+    # 3D/section views show the lid with its text inlay filled in (the inlay has its own flat 2D view)
+    lid = (bx.build_lid() + bx.build_lid_text()).rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, bx.CLOSED_HEIGHT + 0.001])
 
     ix0 = -bx.INNER_LEN / 2.0
     holders = [
@@ -335,6 +337,68 @@ def render_sec_card_caddy() -> Image.Image:
     return img
 
 
+def render_lid_engraving() -> Image.Image:
+    """Flat top view of the closed lid with the 2-colour LID_TEXT inlay (sliced 0.3 mm below the lid top)."""
+    flip = lambda s: s.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, bx.CLOSED_HEIGHT])   # print -> closed pose
+    z = bx.CLOSED_HEIGHT - bx.LID_TEXT_DEPTH / 2.0
+    lid_polys = flip(bx.build_lid()).slice(z).to_polygons()
+    text_polys = flip(bx.build_lid_text()).slice(z).to_polygons()
+
+    W, H = 1400, 820
+    img, draw = _new_2d_canvas(f"Lid Top View — Flush 2-Colour \"{bx.LID_TEXT}\" Inlay (closed box seen from above)", W, H)
+    f, fb = _load_font(14), _load_font(14, bold=True)
+    sc, ox, oy = 7.0, W / 2.0, 410.0
+    to_px = lambda x, y: (ox + x * sc, oy - y * sc)
+    C_TEXT = ((250, 246, 236), (120, 96, 60))
+    _draw_polygons(draw, lid_polys, to_px, *C_LID)
+    # top-edge chamfer line
+    hx, hy, ch = bx.OUTER_LEN / 2.0, bx.OUTER_WIDTH / 2.0, bx.LID_TOP_CHAMFER
+    ring = bx.rounded_rect_ring(-hx + ch, hx - ch, -hy + ch, hy - ch, bx.OUTER_CORNER_R - ch)
+    draw.line([to_px(x, y) for x, y in ring] + [to_px(*ring[0])], fill=C_LID[1], width=1)
+    # Draw inlay polygons: outer shapes in 2nd filament, counter holes (inside 'a', 'b') in lid colour
+    from test_box import _poly_area
+    for p in sorted(text_polys, key=lambda q: abs(_poly_area(q)), reverse=True):
+        pts = [to_px(x, y) for x, y in p]
+        draw.polygon(pts, fill=C_TEXT[0] if _poly_area(p) >= 0 else C_LID[0])
+        for i in range(len(pts)):
+            draw.line([pts[i], pts[(i + 1) % len(pts)]], fill=C_TEXT[1], width=2)
+
+    tb = bx.build_lid_text().bounding_box()
+    tw, th = tb[3] - tb[0], tb[4] - tb[1]
+    ty0, ty1 = bx.LID_TEXT_CY - th / 2.0, bx.LID_TEXT_CY + th / 2.0
+
+    def dim_h(x0, x1, y, label):
+        p0, p1 = to_px(x0, y), to_px(x1, y)
+        draw.line([p0, p1], fill=(35, 45, 58), width=2)
+        for p in (p0, p1):
+            draw.line([(p[0], p[1] - 7), (p[0], p[1] + 7)], fill=(35, 45, 58), width=2)
+        bb = draw.textbbox((0, 0), label, font=fb)
+        draw.text(((p0[0] + p1[0]) / 2 - (bb[2] - bb[0]) / 2, p0[1] - 24), label, fill=(24, 32, 44), font=fb)
+
+    def dim_v(x, y0, y1, label):
+        p0, p1 = to_px(x, y0), to_px(x, y1)
+        draw.line([p0, p1], fill=(35, 45, 58), width=2)
+        for p in (p0, p1):
+            draw.line([(p[0] - 7, p[1]), (p[0] + 7, p[1])], fill=(35, 45, 58), width=2)
+        draw.text((p0[0] + 12, (p0[1] + p1[1]) / 2 - 9), label, fill=(24, 32, 44), font=fb)
+
+    dim_h(-hx, hx, hy + 6.0, f"{bx.OUTER_LEN:.1f} mm")
+    dim_v(hx + 5.0, -hy, hy, f"{bx.OUTER_WIDTH:.1f} mm")
+
+    _draw_callout(draw, to_px(-48.0, -21.0), (260, 728),
+                  [f"Flush inlay, {bx.LID_TEXT_DEPTH:.1f} mm deep ({bx.LID_TEXT_DEPTH / 0.2:.0f} layers @ 0.2 mm)",
+                   "printed face-down -> first layers, glass-smooth",
+                   f"single-colour lid.stl prints as a {bx.LID_TEXT_DEPTH:.1f} mm deboss"], f, fb)
+    _draw_callout(draw, to_px(bx.LID_FW_CX, bx.LID_FW_CY - 16.0), (1100, 728),
+                  ["lid.stl (recess) + lid_text.stl (inlay)",
+                   "Bambu Studio: load both as one multi-part object,",
+                   "assign 2nd filament to lid_text (>= 1.4 mm features)"], f, fb)
+    _legend(draw, H, [(C_LID, "Lid (main filament)"), (C_TEXT, f"\"{bx.LID_TEXT}\" + firework (2nd filament)")], 310)
+    draw.text((665, H - 35), f"Font: {bx.LID_TEXT_FONT.stem} (SIL OFL)  ·  0.4 mm nozzle friendly",
+              fill=(24, 32, 44), font=_load_font(15, bold=True))
+    return img
+
+
 # ---------------------------------------------------------------------------
 # 3D software renderer (orthographic, z-buffer, flat Lambert shading)
 # ---------------------------------------------------------------------------
@@ -464,6 +528,7 @@ def main() -> None:
     render_sec_xy_upper(sc_).save(out / "render_sec_xy_upper.png")
     render_sec_xz(sc_).save(out / "render_sec_xz.png")
     render_sec_card_caddy().save(out / "render_sec_card_caddy.png")
+    render_lid_engraving().save(out / "render_lid_engraving.png")
     render_all_3d(sc_, out)
     print(f"Wrote renders to {out}")
 

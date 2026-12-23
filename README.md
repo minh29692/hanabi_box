@@ -41,7 +41,7 @@ All geometry is parametrically generated and automatically verified (watertightn
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install manifold3d numpy
+.venv/bin/pip install -r requirements.txt   # pinned: box.py fails on manifold3d 4.x
 .venv/bin/python box.py
 ```
 

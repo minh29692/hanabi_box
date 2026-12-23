@@ -2,9 +2,7 @@
 
 A compact, **100% support-free** 3D-printed storage box for a full Hanabi set plus **20× 12 mm d6 dice**, featuring a **100% symmetric full-cover telescoping lid** and **two removable flat-base caddies** (**`134.5 × 74.7 × 47.5 mm`** closed, `~159.6 g` PLA).
 
-| Open (Loaded) | Closed |
-|---|---|
-| ![Open Hanabi box loaded with card caddy, 20 stacked dice, and twin-stack token caddy](assets/render_loaded_open.png) | ![Closed Hanabi box showing symmetric full-cover lid and bottom thumb cutout](assets/render_closed.png) |
+![Exploded assembly of the 4-part Hanabi box](assets/render_exploded.png)
 
 ## What It Holds
 
@@ -12,17 +10,6 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 - **4 disassembled card holders** (`100 × 33 × 6 mm` each, stacked 2×2 = `100 × 66 × 12 mm`, see [card_holder/design.md](card_holder/design.md)) on a rigid `2.0 mm` floor underneath the card caddy.
 - **11 round tokens** (`Ø25 × 3 mm`) in a minimal-height **flat-base twin-stack caddy** (`6 + 5` flat stacks, up to 12 max) with dual-side `14 mm` U-slots and a center finger-hook pocket.
 - **20× 12 mm d6 dice** (`2 × 5 × 2 = 24 × 60 × 24 mm`) in a rattle-free lower pocket (`0.8 mm` X / `0.8 mm` Y / `0.4 mm` Z clearance) beneath the token caddy.
-
-![Exploded assembly of the 4-part Hanabi box](assets/render_exploded.png)
-
-## Design Highlights
-
-- **100% symmetric full-cover telescoping lid:** Wraps down to the `4.5 mm` bottom plinth to completely dust-seal all 6 side finger cutouts, closes either way round (`180°` symmetric), uses 4 crisp snap detents (`x = ±36.0 mm`), and opens smoothly via centered `14.0 × 4.5 mm` bottom thumb cutouts.
-- **Two-colour "Hanabi" lid inlay:** a flush `0.6 mm` brush **"Hanabi"** + firework inlay (Kalam Bold, `115 × 54 mm`, all features `>= 1.4 mm` for a `0.4 mm` nozzle) on the lid top, printed face-down so it comes out glass-smooth. Print `lid.stl` + `lid_text.stl` with two filaments (e.g. Bambu AMS), or `lid.stl` alone on a single-colour printer for a debossed engraving.
-- **Seam-aligned dice & token cutouts:** `12.5 mm` front/back cutouts and twin `11.0 mm` right-end cutouts at `y = ±18.0 mm` (from `Z = 7.0 mm`, flaring smoothly via a `45°` S-curve from `Z = 25.6 .. 29.2 mm` to `14.0 mm` at token level to match both token caddy U-slots with zero sharp corners), all straddling the dice seams. Sizes were tuned on the printed test box; the wider front/back cutouts let a lone loose die slip out when tilted, but a full pocket stays put.
-- **100% support-free FDM printing:** Every part prints flat on the bed with zero supports (`0.0°` max overhang on both caddies, `45.0°` max on box and lid). All 4 parts fit on one `208.9 × 157.4 mm` build plate.
-
-![Longitudinal cross-section showing holders, card caddy, 20 stacked dice, token caddy, and symmetric lid](assets/render_sec_xz.png)
 
 ## Printable STL Files
 

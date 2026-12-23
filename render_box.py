@@ -505,13 +505,14 @@ def render_all_3d(sc_: dict, out: Path) -> None:
     render_3d(loaded, "8. Open Box Loaded — Card Caddy + Deck, 20 Stacked Dice & Minimal 6+5 Token Caddy"
               ).save(out / "render_loaded_open.png")
 
-    dz_c, dz_l = 26.0, 100.0
+    dz_c, dz_l = 26.0, 94.0
+    flip_lid = lambda s: s.rotate([180.0, 0.0, 0.0]).translate([0.0, 0.0, bx.CLOSED_HEIGHT + 0.001 + dz_l])
     exploded = [(box, C3_BOX), (holders, C3_HOLDER), (dice, C3_DICE),
                 (sc_["card_caddy"].translate([0, 0, dz_c]), C3_CARD_CADDY), (sc_["deck"].translate([0, 0, dz_c]), C3_DECK),
                 (sc_["token_caddy"].translate([0, 0, dz_c]), C3_TOKEN_CADDY), (_token_solid(sc_["tokens"], dz_c), C3_TOKEN),
-                (sc_["lid"].translate([0, 0, dz_l]), C3_LID)]
-    render_3d(exploded, "9. Exploded Assembly — Inner Box, Card Caddy, Minimal Token Caddy & 100% Symmetric Lid",
-              fill_frac=0.62).save(out / "render_exploded.png")
+                (flip_lid(bx.build_lid()), C3_LID), (flip_lid(bx.build_lid_text()), (236, 228, 208))]
+    render_3d(exploded, "9. Exploded Assembly — Inner Box, Card & Token Caddies, Symmetric Lid",
+              W=860, H=880, fill_frac=0.90).save(out / "render_exploded.png")
 
     caddy, deck = _card_caddy_local()
     render_3d([(caddy, C3_CARD_CADDY), (deck, C3_DECK)],

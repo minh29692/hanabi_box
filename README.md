@@ -18,7 +18,7 @@ A compact, **100% support-free** 3D-printed storage box for a full Hanabi set pl
 ## Design Highlights
 
 - **100% symmetric full-cover telescoping lid:** Wraps down to the `4.5 mm` bottom plinth to completely dust-seal all 6 side finger cutouts, closes either way round (`180°` symmetric), uses 4 crisp snap detents (`x = ±36.0 mm`), and opens smoothly via centered `14.0 × 4.5 mm` bottom thumb cutouts.
-- **Seam-aligned dice & token cutouts:** `12.5 mm` front/back cutouts and twin `11.0 mm` right-end cutouts at `y = ±18.0 mm` (from `Z = 7.0 mm`, widening to `14.0 mm` at token level from `Z = 28.4 mm` to match both token caddy U-slots), all straddling the dice seams. Sizes were tuned on the printed test box; the wider front/back cutouts let a lone loose die slip out when tilted, but a full pocket stays put.
+- **Seam-aligned dice & token cutouts:** `12.5 mm` front/back cutouts and twin `11.0 mm` right-end cutouts at `y = ±18.0 mm` (from `Z = 7.0 mm`, flaring smoothly via a `45°` S-curve from `Z = 25.6 .. 29.2 mm` to `14.0 mm` at token level to match both token caddy U-slots with zero sharp corners), all straddling the dice seams. Sizes were tuned on the printed test box; the wider front/back cutouts let a lone loose die slip out when tilted, but a full pocket stays put.
 - **100% support-free FDM printing:** Every part prints flat on the bed with zero supports (`0.0°` max overhang on both caddies, `45.0°` max on box and lid). All 4 parts fit on one `208.9 × 157.4 mm` build plate.
 
 ![Longitudinal cross-section showing holders, card caddy, 20 stacked dice, token caddy, and symmetric lid](assets/render_sec_xz.png)

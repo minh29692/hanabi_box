@@ -150,7 +150,7 @@ def render_sec_xy_lower(sc_: dict) -> Image.Image:
                    f"straddle 2-row seam ({bx.DICE_SIDE_CUTOUT_W + 2 * bx.DICE_CUTOUT_TOP_R:.1f} mm mouth, from Z = {bx.CUTOUT_BOT_Z:.0f})"], f, fb)
     _draw_callout(draw, to_px(bx.INNER_LEN / 2.0 + 1.0, bx.CADDY_WELL_CY), (1250, 305),
                   [f"Twin {bx.DICE_END_CUTOUT_W:.1f} mm right cutouts", f"(y = ±18.0 mm) from Z = {bx.DICE_END_CUTOUT_BOT_Z:.1f} mm,",
-                   "centered on Die 1|2 & 4|5 seams;", f"{bx.DICE_END_TOKEN_CUT_W:.0f} mm above Z = {bx.DICE_END_TOKEN_CUT_BOT_Z:.1f} mm"], f, fb)
+                   "centered on Die 1|2 & 4|5 seams;", f"S-curve → {bx.DICE_END_TOKEN_CUT_W:.0f} mm from Z = {bx.DICE_END_TRANS_Z:.1f}"], f, fb)
     _draw_callout(draw, to_px(-15.0, -16.5), (145, 520),
                   ["4 card holders (2×2)", "100 × 66 mm inside", "100.8 × 67.0 mm bay"], f, fb)
     _draw_callout(draw, to_px(bx.INNER_LEN / 2.0 - 1.4, -32.0), (1250, 562),
@@ -236,7 +236,7 @@ def render_sec_xz(sc_: dict) -> Image.Image:
                   ["Minimal 19.4 mm token caddy (1.2 mm floor)", "overhangs 3.1 mm over divider (6+5 flat!)"], f, fb)
     _draw_callout(draw, pt(xr, bx.DICE_END_CUTOUT_BOT_Z + 4.0), (1325, 330),
                   ["+X cutout", f"{bx.DICE_END_CUTOUT_W:.0f} mm ≥ Z {bx.DICE_END_CUTOUT_BOT_Z:.0f}",
-                   f"{bx.DICE_END_TOKEN_CUT_W:.0f} mm ≥ Z {bx.DICE_END_TOKEN_CUT_BOT_Z:.1f}", "lid covers it"], f, fb)
+                   f"→{bx.DICE_END_TOKEN_CUT_W:.0f} mm @ Z {bx.DICE_END_TRANS_Z:.1f}", "lid covers it"], f, fb)
     _draw_callout(draw, pt(-bx.OUTER_LEN / 2.0 + 0.8, 5.0), (255, 712),
                   ["Closed: 134.5 × 74.7 × 47.5 mm", "100% dust-seals all 6 finger cutouts!"], f, fb)
     _draw_callout(draw, pt(-17.0, 8.0), (675, 712),

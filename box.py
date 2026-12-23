@@ -131,12 +131,14 @@ CARD_CUTOUT_CX = DECK_CENTER_X + CARD_CUTOUT_SHIFT_X        # -17.85
 CARD_CADDY_SIDE_CUT_W = CARD_CUTOUT_W + 2.0                       # 24.0
 DICE_SIDE_CUTOUT_W = 12.5   # front & back dice/caddy cutouts (15.5 mm mouth; was 11.0, widened after test_box print -
                             # wider than a die, so a lone loose die can slip out when the open box is tilted)
-DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (matches 14 mm token mouth & die seams!)
-# Above the dice the twin right-end cutouts widen to the token caddy's 14 mm U-slot, matching its profile
-# (same width, R3 bottom at the slot floor Z = 25.6 + 2.8 = 28.4 mm, R1.5 top) so the box wall never hides it.
-# Starts 3.2 mm above the top dice layer (Z = 25.2), so every die is still behind the 11 mm opening.
+DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (11 mm anti-fallout over dice)
+# Above the dice (Z >= DICE_TOP_Z = 25.6 mm, 0.4 mm above the Z = 25.2 top dice layer), the twin right-end
+# cutouts flare smoothly via a C1-tangent double-arc S-curve (R = 2.56 mm, 45° max slope, 0° overhang,
+# zero sharp corners) from 11.0 -> 14.0 mm over Z = 25.6..29.22 mm, clearing 100% of the token caddy's
+# 14.0 mm U-slot (R3 bottom Z = 28.4..31.4 mm) and starting the full 14.0 mm zone 2.2 mm lower than before.
 DICE_END_TOKEN_CUT_W = CADDY_SLOT_W                               # 14.0
-DICE_END_TOKEN_CUT_BOT_Z = DICE_TOP_Z + CADDY_SLOT_Z              # 28.4
+DICE_END_TRANS_Z = DICE_TOP_Z                                     # 25.6 (strictly above Z = 25.2 dice top)
+DICE_END_TRANS_DEG = 45.0                                         # C1 S-curve R = 2.56 mm, ends at Z = 29.22
 DICE_CUTOUT_BOT_R = 3.0
 DICE_CUTOUT_TOP_R = 1.5
 
@@ -286,6 +288,41 @@ def u_notch_poly(
     )
 
 
+def stepped_u_notch_poly(
+    cx: float,
+    w_bot: float,
+    w_top: float,
+    z_bot: float,
+    z_trans: float,
+    z_top: float,
+    r_bot: float,
+    r_top: float,
+    max_slope_deg: float = 45.0,
+    z_overshoot: float = 1.5,
+) -> list[tuple[float, float]]:
+    """Smooth C1-tangent U-notch flaring outward from w_bot to w_top via a symmetric double-arc S-curve."""
+    hb = w_bot / 2.0
+    ht = w_top / 2.0
+    dy = ht - hb
+    assert dy > 0.0
+    th = math.radians(max_slope_deg)
+    r_s = dy / (2.0 * (1.0 - math.cos(th)))
+    z_end = z_trans + 2.0 * r_s * math.sin(th)
+    assert z_trans >= z_bot + r_bot, "S-curve transition overlaps bottom fillet"
+    assert z_end <= z_top - r_top, "S-curve transition overlaps top fillet"
+    return (
+        arc_points(cx + hb - r_bot, z_bot + r_bot, r_bot, -math.pi / 2.0, 0.0)
+        + arc_points(cx + hb + r_s, z_trans, r_s, math.pi, math.pi - th)
+        + arc_points(cx + ht - r_s, z_end, r_s, -th, 0.0)
+        + arc_points(cx + ht + r_top, z_top - r_top, r_top, math.pi, math.pi / 2.0)
+        + [(cx + ht + r_top, z_top + z_overshoot), (cx - (ht + r_top), z_top + z_overshoot)]
+        + arc_points(cx - (ht + r_top), z_top - r_top, r_top, math.pi / 2.0, 0.0)
+        + arc_points(cx - (ht - r_s), z_end, r_s, math.pi, math.pi + th)
+        + arc_points(cx - (hb + r_s), z_trans, r_s, th, 0.0)
+        + arc_points(cx - (hb - r_bot), z_bot + r_bot, r_bot, math.pi, 1.5 * math.pi)
+    )
+
+
 # ---------------------------------------------------------------------------
 # 1. Inner Box (upright, Z = 0 on bed, flush 4.5 mm plinth step)
 # ---------------------------------------------------------------------------
@@ -354,16 +391,21 @@ def build_box() -> m3d.Manifold:
     # 6. Cut ergonomic finger U-notches (ALL 100% covered when the big telescoping lid is closed!):
     #    - Front & back card/holder cutouts (22.0 mm wide at x = -17.85, shifted 1 mm left for dust seal)
     #    - Front & back dice/caddy cutouts (12.5 mm wide, slicing through 3.1 mm ledges)
-    #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm, from Z = 7.0 mm): dead-centered on BOTH
-    #      flat token wells (14 mm flush top mouth!) & straddling Die 1|2 and Die 4|5 seams (54% retained!)
+    #    - Twin right short-end cutouts at y = +/-18.0 mm (from Z = 7.0 mm): 11.0 mm anti-fallout over dice
+    #      (Z = 7.0..25.6 mm) flaring smoothly via a C1 45° S-curve (Z = 25.6..29.2 mm, 0° overhang) to full
+    #      14.0 mm over the token caddy, straddling Die 1|2 and Die 4|5 seams (54% retained)!
     card_cut_poly = u_notch_poly(CARD_CUTOUT_CX, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
     dice_side_poly = u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
-    dice_end_pos_poly = u_notch_poly(+CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
-    dice_end_neg_poly = u_notch_poly(-CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)
-    token_end_polys = [
-        u_notch_poly(sy * CADDY_WELL_CY, DICE_END_TOKEN_CUT_W, DICE_END_TOKEN_CUT_BOT_Z, BOX_HEIGHT, 3.0, DICE_CUTOUT_TOP_R)
-        for sy in (-1.0, +1.0)
-    ]
+    dice_end_pos_poly = stepped_u_notch_poly(
+        +CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_TOKEN_CUT_W,
+        DICE_END_CUTOUT_BOT_Z, DICE_END_TRANS_Z, BOX_HEIGHT,
+        DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R, DICE_END_TRANS_DEG,
+    )
+    dice_end_neg_poly = stepped_u_notch_poly(
+        -CADDY_WELL_CY, DICE_END_CUTOUT_W, DICE_END_TOKEN_CUT_W,
+        DICE_END_CUTOUT_BOT_Z, DICE_END_TRANS_Z, BOX_HEIGHT,
+        DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R, DICE_END_TRANS_DEG,
+    )
 
     cutouts = [
         extrude_xz(card_cut_poly, iy1 - 0.5, bhy + 1.0),
@@ -372,7 +414,6 @@ def build_box() -> m3d.Manifold:
         extrude_xz(dice_side_poly, -bhy - 1.0, dy0 + 0.5),
         extrude_yz(dice_end_pos_poly, ix1 - 0.5, bhx + 1.0),
         extrude_yz(dice_end_neg_poly, ix1 - 0.5, bhx + 1.0),
-        *(extrude_yz(p, ix1 - 0.5, bhx + 1.0) for p in token_end_polys),
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
@@ -673,8 +714,8 @@ def verify_assembly(
     assert breach < 1e-6, f"lid thumb notch breaches box side cutout (area={breach:.4f} mm^2)!"
     assert ((cs_card + cs_dice).offset(0.5) ^ cs_notch).area() < 1e-6, "lid thumb notch dust-seal overlap < 0.5 mm!"
 
-    # Widened (14 mm) token-level right-end cutouts must start above the top dice layer (dice stay behind 11 mm)
-    assert DICE_END_TOKEN_CUT_BOT_Z > DICE_FLOOR + DICE_STACK_H + 1.0, "token-level end cutout reaches the dice!"
+    # Widened (14 mm) token-level right-end cutouts must start strictly above the top dice layer (dice stay behind 11 mm)
+    assert DICE_END_TRANS_Z > DICE_FLOOR + DICE_STACK_H, "token-level end cutout reaches the dice!"
     # Card caddy side cutouts must fully frame the box card cutout across the caddy's X play
     assert (CARD_CADDY_SIDE_CUT_W - CARD_CUTOUT_W) / 2.0 > CARD_CADDY_CLEARANCE, "card caddy cutout narrower than box + play!"
 

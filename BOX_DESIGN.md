@@ -1,6 +1,6 @@
 # Hanabi box — Compact 4-part symmetric telescoping box (20 dice + card & token caddies)
 
-Status: draft · Owner: phamminh · Last updated: 2026-12-19
+Status: draft · Owner: phamminh · Last updated: 2026-12-22
 
 ## Purpose
 
@@ -21,9 +21,9 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 - **Right bay (2-high 20-dice pocket + minimal flat-base token caddy):**
   - **Bottom:** **20× `12 mm` d6 dice** stacked **`2 × 5 × 2`** (`24.0 × 60.0 ×
     24.0 mm` inside a snug `24.8 × 61.2 × 24.4 mm` pocket on a `1.2 mm` floor)
-    with **uniform `11.0 mm` anti-fallout finger cutouts** on front, back, and
-    twin `y = ±18.0 mm` right end (`14.0 mm` top mouths, `< 12 mm` so no die can
-    fall out).
+    with **finger cutouts**: `12.5 mm` on front & back (`15.5 mm` top mouths)
+    and twin `11.0 mm` at `y = ±18.0 mm` on the right end (`14.0 mm` mouths,
+    from `Z = 7.0 mm`).
   - **Top:** Minimal-height flat-base **token caddy** (`28.8 × 66.4 × 19.4 mm`,
     `1.2 mm` floor) resting full-width on the `Z = 25.6 mm` divider (overhanging
     `3.1 mm` left) and holding **11 round tokens** (`Ø25 × 3 mm`) in **two
@@ -45,7 +45,7 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 |---|---|---|---|
 | **Card holder pocket** | **100.8 × 67.0 × 12.0** | 4 holders (`100 × 66 × 12`) | `Z = 2.0 .. 14.0 mm` (`2.0 mm` rigid floor, `R1.5` corners); lift card caddy out first |
 | **Poker card caddy well** | **89.5 × 63.8 × 29.6** | 1 poker deck (`88.9 × 62.5 × 29`, `R3`) | `1.2 mm` flat floor (`Z = 15.2 .. 44.8 mm`, **`1.5 mm` deck-to-lid headroom**); `22 mm` floor-flush front/back cutouts + **`50 mm` right thumb-push slot** |
-| **20× 12 mm d6 dice (lower right)** | **24.8 × 61.2 × 24.4** *(full `2.9 mm` front/back ledges)* | **20 dice** (`2 × 5 × 2 = 24 × 60 × 24`) | Snug on all 3 axes (`+0.8 mm` X, **`+1.2 mm` Y**, `+0.4 mm` Z — whisper-quiet!), `1.2 mm` floor; **`11.0 mm` front/back + twin `11.0 mm` right-end cutouts at `y = ±18.0 mm`** |
+| **20× 12 mm d6 dice (lower right)** | **24.8 × 61.2 × 24.4** *(full `2.9 mm` front/back ledges)* | **20 dice** (`2 × 5 × 2 = 24 × 60 × 24`) | Snug on all 3 axes (`+0.8 mm` X, **`+1.2 mm` Y**, `+0.4 mm` Z — whisper-quiet!), `1.2 mm` floor; **`12.5 mm` front/back + twin `11.0 mm` right-end cutouts at `y = ±18.0 mm`** |
 | **11 round tokens (token caddy)** | **2× Ø25.8 × 18.2** *(identical flat circular wells)* | **11 round tokens** (`6 + 5` flat, up to 12 max) | `1.2 mm` flat floor (`Z = 26.8 .. 45.0 mm`, **`0.9 mm` headroom over 6-stack**); `14.0 mm` `-X/+X` U-slots (`Z_caddy = 2.8 mm`) |
 
 ## Box (`box.stl`)
@@ -55,8 +55,8 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 | Stepped base floor & plinth | **`2.0 mm` rigid floor** under the `100.8 mm` card bay, **`1.2 mm` floor** under the compact `24.8 mm` dice pocket, **`4.5 mm` outer plinth** (`134.5 × 74.7 mm`, `R4.0` corners) | Keeps the wide card span flex-free while dropping the dice + token stack by `0.8 mm` inside the rigid plinth-boxed pocket |
 | Inner box walls | uniform **`2.0 mm`** (`130.8 × 71.0 mm` body, `Z = 4.5 .. 45.4 mm`, `0.6 mm` top outer lead-in chamfer) | 100% smooth straight inner walls — card holders and both caddies lift straight up with zero hooking (`0.25 mm`/side lid gap) |
 | Lower divider | `1.2 mm` divider (`Z = 1.2 .. 25.6 mm`) | Separates holders from the 2-high dice pocket and supports the token caddy full-width while overhanging `3.1 mm` left |
-| Lower dice side ledges | full-depth **`2.9 mm` front & back ledges** inside the lower dice pocket (`Z = 1.2 .. 25.6 mm`, `R1.2` corners, sliced cleanly by the `11.0 mm` front/back cutouts) | Narrows the 20-dice pocket to `24.8 × 61.2 mm` (eliminating Y rattle across both rows) and supports the token caddy along its full front & back edges |
-| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.85`, shifted `1.0 mm` left for dust seal, to `Z = 5.0 mm`)<br>**Dice/caddy front & back:** **`11.0 mm`** wide (`x = +51.00`, to `Z = 5.0 mm`, `14.0 mm` mouth)<br>**Token & dice right end:** **twin `11.0 mm`** cutouts at **`y = ±18.0 mm`** (to **`Z = 10.0 mm`**, `14.0 mm` mouth) | Uniform `11.0 mm` cutouts (`54%` of every adjacent die behind solid wall, still blocks even a lone `11.8 mm` die) flare to `14.0 mm` at the top — matching both token caddy `+X` U-slots dead-flush; raising the twin right sills to `Z = 10.0 mm` stiffens the right center pillar by `+48%` while still exposing both dice layers; all 6 cutouts 100% covered when closed |
+| Lower dice side ledges | full-depth **`2.9 mm` front & back ledges** inside the lower dice pocket (`Z = 1.2 .. 25.6 mm`, `R1.2` corners, sliced cleanly by the `12.5 mm` front/back cutouts) | Narrows the 20-dice pocket to `24.8 × 61.2 mm` (eliminating Y rattle across both rows) and supports the token caddy along its full front & back edges |
+| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.85`, shifted `1.0 mm` left for dust seal, to `Z = 5.0 mm`)<br>**Dice/caddy front & back:** **`12.5 mm`** wide (`x = +51.00`, to `Z = 5.0 mm`, `15.5 mm` mouth)<br>**Token & dice right end:** **twin `11.0 mm`** cutouts at **`y = ±18.0 mm`** (to **`Z = 7.0 mm`**, `14.0 mm` mouth) | Widths and sill heights tuned on the printed [test box](test_box/DESIGN.md) for easier dice removal (front/back `11.0 → 12.5 mm`, right sills `Z = 10.0 → 7.0 mm`). The `12.5 mm` front/back cutouts are wider than a die, so a lone loose die can slip out when the open box is tilted (a full pocket can't). Right-end cutouts flare to `14.0 mm` — matching both token caddy `+X` U-slots dead-flush; all 6 cutouts 100% covered when closed |
 
 ## Card caddy (`card_caddy.stl`)
 
@@ -102,7 +102,7 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 **`45.0°`** on `box.stl` and `lid.stl`, **`0.0°`** on `card_caddy.stl` and
 `caddy.stl`):
 
-- **`box.stl`:** upright (`Z = 0`, `~64.5 g`).
+- **`box.stl`:** upright (`Z = 0`, `~63.9 g`).
 - **`card_caddy.stl`:** upright (`Z = 0`, `~23.9 g`, `0.0°` overhang).
 - **`caddy.stl`:** upright (`Z = 0`, `~16.8 g`, `0.0°` overhang).
 - **`lid.stl`:** upside down (`Z = 0`, `~55.3 g`, `1.8 mm` flat top plate on bed).
@@ -111,10 +111,11 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 
 | File | What |
 |---|---|
-| `box.stl` | compact inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 61.2 mm` 20-dice pocket & uniform `11 mm` dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~64.5 g`) |
+| `box.stl` | compact inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 61.2 mm` 20-dice pocket & `12.5 mm` front/back + `11 mm` right-end dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~63.9 g`) |
 | `card_caddy.stl` | flat-base poker deck caddy (`1.2 mm` floor) w/ flush `50 mm` right slot (`97.1 × 66.4 × 30.8 mm`, `~23.9 g`) |
 | `caddy.stl` | minimal-height flat-base `6 + 5` token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `28.8 × 66.4 × 19.4 mm`, `~16.8 g`) |
 | `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `14 × 4.5 mm` thumb cutouts (`134.5 × 74.7 × 43.0 mm`, `~55.3 g`) |
-| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~160.5 g` total) |
+| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~159.9 g` total) |
 | `box.py` | parametric generator & assembly verifier: `.venv/bin/python box.py [out_dir]` |
+| `render_box.py` | regenerates the box cross-sections & 3D box views in `assets/`: `.venv/bin/python render_box.py` |
 | `DESIGN_RENDERS.md` | 2D cross-sections and 3D component views (images in `assets/`) |

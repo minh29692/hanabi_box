@@ -6,8 +6,7 @@ directly from ../box.py.
 
 Differences vs full box:
   - Shortened to 27.7 mm closed (BOX_HEIGHT = 25.6 mm, flush with 2-high dice ledges; lid = 23.2 mm)
-  - Front/back finger cutouts widened to 12.5 mm (TEST_SIDE_CUTOUT_W; box.py keeps 11.0 mm)
-  - Twin 11 mm right (+X) end cutouts at y = +/-18.0 mm, 1:1 with the real box
+  - Front/back 12.5 mm and twin right (+X) end cutouts (y = +/-18.0 mm, from Z = 7.0 mm), 1:1 with the real box
   - No snap detents (bumps/grooves) - lid is a plain slip fit
 
 Generates:
@@ -53,11 +52,13 @@ TEST_LID_CEIL_Z = TEST_BOX_HEIGHT + bx.LID_TOP_GAP              # 25.90 mm (0.7 
 TEST_CLOSED_HEIGHT = TEST_LID_CEIL_Z + bx.LID_PLATE             # 27.70 mm
 TEST_LID_H = TEST_CLOSED_HEIGHT - bx.PLINTH_H                   # 23.20 mm
 
-# Front/back finger cutouts widened for easier dice removal (test-only override; box.py keeps 11.0 mm).
+# Front/back finger cutouts (1:1 with box.py; tuned on this test box: 11.0 -> 12.5 mm).
 # NOTE: 12.5 mm > 12 mm die, so a lone loose die can slip out through these when tilted.
-TEST_SIDE_CUTOUT_W = 12.5
-# Twin right-end (+X) finger cutouts, 1:1 with the real box (y = +/-18.0 mm)
+TEST_SIDE_CUTOUT_W = bx.DICE_SIDE_CUTOUT_W                      # 12.5 mm
+# Twin right-end (+X) finger cutouts at y = +/-18.0 mm (1:1 width with the real box).
+# Sill 1:1 with box.py (tuned on this test box: Z = 10.0 -> 7.0 mm for deeper finger reach).
 TEST_END_CUT_Y = bx.CADDY_WELL_CY
+TEST_END_CUTOUT_BOT_Z = bx.DICE_END_CUTOUT_BOT_Z                # 7.0 mm
 
 
 # ---------------------------------------------------------------------------
@@ -109,15 +110,15 @@ def build_test_box() -> m3d.Manifold:
     box = box - dice_cavity
 
     # 4. Cut finger U-cutouts (all covered by the closed lid):
-    #    - Front & back (+/-Y): widened to TEST_SIDE_CUTOUT_W (12.5 mm, test-only; box.py stays 11.0)
-    #    - Twin right end (+X) at y = +/-18.0 mm: 1:1 with the real box (11.0 mm, from Z = 10.0 mm)
+    #    - Front & back (+/-Y): 12.5 mm wide, from Z = 5.0 mm
+    #    - Twin right end (+X) at y = +/-18.0 mm: 11.0 mm wide, from Z = 7.0 mm
     dice_side_poly = bx.u_notch_poly(
         0.0, TEST_SIDE_CUTOUT_W, bx.CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
         bx.DICE_CUTOUT_BOT_R, bx.DICE_CUTOUT_TOP_R,
     )
     end_polys = [
         bx.u_notch_poly(
-            sy * TEST_END_CUT_Y, bx.DICE_END_CUTOUT_W, bx.DICE_END_CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
+            sy * TEST_END_CUT_Y, bx.DICE_END_CUTOUT_W, TEST_END_CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
             bx.DICE_CUTOUT_BOT_R, bx.DICE_CUTOUT_TOP_R,
         )
         for sy in (-1.0, +1.0)
@@ -344,7 +345,7 @@ def _slice_xz(solid: m3d.Manifold, y_plane: float):
 
 def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     W, H = 1320, 860
-    z_sec = 15.0  # above the Z = 10 mm right-end cutout sills, so all 4 cutouts show
+    z_sec = 15.0  # above all cutout sills, so all 4 cutouts show
     img, draw = _new_2d_canvas(
         f"Test Box Top-Down 2D Cross-Section (Z = {z_sec:.2f} mm: 20-Dice Pocket, ±Y & Twin +X Cutouts, 5 mm grid)",
         W, H,
@@ -392,7 +393,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
 
     _draw_callout(
         draw, to_px(0.0, 33.5), (305, 125),
-        ["Front & back 12.5 mm cutouts (Z = 5..25.6 mm)", "widened (box.py: 11.0) - lone die can slip out"],
+        ["Front & back 12.5 mm cutouts (Z = 5..25.6 mm)", "wider than a die - lone die can slip out"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -417,7 +418,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, to_px(14.65, 18.0), (1055, 290),
-        ["Twin +X end cutouts (y = ±18.0 mm)", "11.0 mm wide, 14 mm mouth", "from Z = 10.0 mm (1:1 real box)"],
+        ["Twin +X end cutouts (y = ±18.0 mm)", "11.0 mm wide, 14 mm mouth", "from Z = 7.0 mm (1:1 real box)"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -486,7 +487,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
             fill=(170, 42, 24), width=3, dash=4, gap=3, closed=False,
         )
 
-    z_cut = bx.DICE_END_CUTOUT_BOT_Z
+    z_cut = TEST_END_CUTOUT_BOT_Z
     _draw_callout(
         draw, pt_a(0.0, 26.8), (368, 165),
         ["1.8 mm rigid lid plate + 0.30 mm rim gap", "27.7 mm closed (0.7 mm over 2-high dice!)"],
@@ -551,7 +552,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         sd, pt_s(13.4, z_cut), (430, 260),
-        ["+X end cutout sill (Z = 10.0 mm)", "wall open above; lid covers it"],
+        ["+X end cutout sill (Z = 7.0 mm)", "wall open above; lid covers it"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(

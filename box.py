@@ -120,19 +120,20 @@ DICE_POCKET_CX = (-INNER_LEN / 2.0 + HOLDER_LEN + LOWER_DIVIDER) + DICE_POCKET_L
 
 # Finger U-cutouts on inner box walls (ALL 100% covered by the big telescoping lid!)
 CUTOUT_BOT_Z = 5.0          # front & back cutouts: 0.5 mm above plinth (reaches bottom holder & bottom dice)
-DICE_END_CUTOUT_BOT_Z = 10.0  # twin right cutouts start at Z=10 mm (+48% stiffer right center pillar!)
+DICE_END_CUTOUT_BOT_Z = 7.0   # twin right cutouts start at Z=7 mm (deeper finger reach; was 10.0, tuned on test_box)
 CUTOUT_BOT_R = 4.0
 CUTOUT_TOP_R = 2.0
 CARD_CUTOUT_W = 22.0        # front & back card/holder cutouts (-28.85 .. -6.85)
 CARD_CUTOUT_SHIFT_X = -1.0  # shifted 1.0 mm left of deck center -> +0.65 mm dust seal against x=0 thumb notch
 CARD_CUTOUT_CX = DECK_CENTER_X + CARD_CUTOUT_SHIFT_X        # -17.85
-DICE_SIDE_CUTOUT_W = 11.0   # front & back max anti-fallout dice/caddy cutouts (11 < 11.8 mm die, 14 mm mouth!)
+DICE_SIDE_CUTOUT_W = 12.5   # front & back dice/caddy cutouts (15.5 mm mouth; was 11.0, widened after test_box print -
+                            # wider than a die, so a lone loose die can slip out when the open box is tilted)
 DICE_END_CUTOUT_W = 11.0    # twin right-end cutouts at y = +/-18.0 mm (matches 14 mm token mouth & die seams!)
 DICE_CUTOUT_BOT_R = 3.0
 DICE_CUTOUT_TOP_R = 1.5
 
 # 4x symmetric snap detents (x = +/-36.0 mm -> clear of ALL cutouts & lid closes 180° either way!)
-SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (2.15 mm clear of card cut, 4.5 mm clear of dice cut!)
+SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (2.15 mm clear of card cut, 3.75 mm clear of dice cut)
 SNAP_LEN = 10.0
 SNAP_PROUD = 0.50           # 0.25 mm net interference across 0.25 mm sliding gap
 SNAP_HEIGHT = 2.10          # 0.50 mm 45° lower flank + 1.10 mm flat + 0.50 mm 45° upper flank
@@ -344,8 +345,8 @@ def build_box() -> m3d.Manifold:
 
     # 6. Cut ergonomic finger U-notches (ALL 100% covered when the big telescoping lid is closed!):
     #    - Front & back card/holder cutouts (22.0 mm wide at x = -17.85, shifted 1 mm left for dust seal)
-    #    - Front & back anti-fallout dice/caddy cutouts (11.0 mm wide, slicing through 2.9 mm ledges!)
-    #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm): dead-centered on BOTH
+    #    - Front & back dice/caddy cutouts (12.5 mm wide, slicing through 2.9 mm ledges)
+    #    - Twin right short-end cutouts (11.0 mm wide at y = +/-18.0 mm, from Z = 7.0 mm): dead-centered on BOTH
     #      flat token wells (14 mm flush top mouth!) & straddling Die 1|2 and Die 4|5 seams (54% retained!)
     card_cut_poly = u_notch_poly(CARD_CUTOUT_CX, CARD_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, CUTOUT_BOT_R, CUTOUT_TOP_R)
     dice_side_poly = u_notch_poly(DICE_POCKET_CX, DICE_SIDE_CUTOUT_W, CUTOUT_BOT_Z, BOX_HEIGHT, DICE_CUTOUT_BOT_R, DICE_CUTOUT_TOP_R)

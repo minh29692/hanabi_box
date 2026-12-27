@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Parametric STL generator for the Hanabi card holder (v3), per design.md.
+"""Parametric STL generator for the Hanabi card holder, per design.md.
 
-Three printed parts on mirrored sliding 45° wedge joints; four 12 mm d6 act as clue markers:
-  - card_holder_base_v3_foot<F>.stl : base, upright (two slots, guard slot tilted, 4 die pockets)
-  - card_holder_backdrop_v3.stl     : backdrop, flat on its front face
-  - card_holder_guard_v3.stl        : front guard, flat on its card-side face (4 windows)
-  - card_holder_v3_plate.stl        : all three parts on one build plate
+Three printed parts on tapered sliding wedge joints; four 12 mm d6 act as clue markers:
+  - card_holder_base.stl           : base, upright (two 45° slots, guard slot tilted, 4 die pockets)
+  - card_holder_base_straight.stl  : base with upright (0°) guard slot reusing the same guard
+  - card_holder_backdrop.stl       : backdrop, flat on its front face
+  - card_holder_guard.stl          : front guard, flat on its card-side face (4 windows)
+  - card_holder_plate.stl          : all three parts (tilted base) on one build plate
+  - card_holder_straight_plate.stl : all three parts (straight base) on one build plate
 
 Coordinates (assembled): X along the holder (0..100, end stop at X = 100, open end at X = 0),
 Y front/back (0 = backdrop slot rear, -Y toward the owner, +Y toward the other players), Z up
@@ -418,15 +420,17 @@ def slot_cutter(seated_clear: float, tail_y0: float = TAIL_Y0, tail_z0: float = 
     return entrance + main
 
 
-def guard_slot_points(tilt: float) -> list[tuple[float, float]]:
+def guard_slot_points(tilt: float, wedge_deg: float | None = None) -> list[tuple[float, float]]:
     # worst case for the solid in front of the guard slot: the open end
-    sec = slot_section(GUARD_SEATED_CLEAR, toe_y(0.0, GUARD_TAIL_Y0), GUARD_TAIL_Z0, guard_wedge_deg(tilt))
+    if wedge_deg is None:
+        wedge_deg = guard_wedge_deg(tilt)
+    sec = slot_section(GUARD_SEATED_CLEAR, toe_y(0.0, GUARD_TAIL_Y0), GUARD_TAIL_Z0, wedge_deg)
     return [rot2((GUARD_MIRROR - y, z), tilt, PIVOT) for y, z in sec]
 
 
-def base_extent(tilt: float) -> tuple[float, float]:
-    front = max(y for y, z in guard_slot_points(tilt) if z <= BASE_TOP + 1e-9) + FRONT_SOLID_MIN
-    return front - V3_BASE_DEPTH, front
+def base_extent(tilt: float, wedge_deg: float | None = None, rear: float | None = None) -> tuple[float, float]:
+    front = max(y for y, z in guard_slot_points(tilt, wedge_deg) if z <= BASE_TOP + 1e-9) + FRONT_SOLID_MIN
+    return (front - V3_BASE_DEPTH if rear is None else rear), front
 
 
 def base_profile(rear: float, front: float) -> Poly:
@@ -458,12 +462,15 @@ def die_centres(rear: float) -> list[tuple[float, float]]:
     return [(pitch * (i + 0.5), cy) for i in range(DIE_SLOTS)]
 
 
-def build_base(tilt: float) -> tuple[m3d.Manifold, float, float]:
-    rear, front = base_extent(tilt)
+def build_base(tilt: float, wedge_deg: float | None = None,
+               rear: float | None = None) -> tuple[m3d.Manifold, float, float]:
+    if wedge_deg is None:
+        wedge_deg = guard_wedge_deg(tilt)
+    rear, front = base_extent(tilt, wedge_deg, rear)
     body = extrude_x(base_profile(rear, front), 0.0, LENGTH)
     backdrop_slot = slot_cutter(V3_SEATED_CLEAR)
     guard_slot = rotate_about_x(
-        slot_cutter(GUARD_SEATED_CLEAR, GUARD_TAIL_Y0, GUARD_TAIL_Z0, guard_wedge_deg(tilt))
+        slot_cutter(GUARD_SEATED_CLEAR, GUARD_TAIL_Y0, GUARD_TAIL_Z0, wedge_deg)
         .mirror([0.0, 1.0, 0.0])
         .translate([0.0, GUARD_MIRROR, 0.0]),
         tilt, PIVOT,
@@ -532,7 +539,9 @@ def overlap(a: m3d.Manifold, b: m3d.Manifold) -> float:
     return (a ^ b).volume()
 
 
-def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
+def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear, wedge_deg: float | None = None) -> None:
+    if wedge_deg is None:
+        wedge_deg = guard_wedge_deg(tilt)
     tol = 1e-3  # mm³ (line-to-line contact)
     checks = {
         "base ^ backdrop (seated)": overlap(base, backdrop),
@@ -554,13 +563,13 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
         print(f"  {k:<28} overlap={v:.5f} mm³  {status}")
         assert v < tol, f"{k}: overlap {v}"
     # Seated contact along the whole length: nudge each part a little past its wedge-face clearance, along
-    # the face normal (backdrop: 45° toward -Y/+Z; guard: compensated to 45° in the base toward +Y/+Z),
+    # the face normal (backdrop: 45° toward -Y/+Z; guard: wedge_deg toward +Y/+Z),
     # and require the overlap with the base to be non-zero in every window along X.
     nudge = 0.03
     contact: dict[str, float] = {}
     k = 1.0 / math.sqrt(2.0)
     bd_n = backdrop.translate([0.0, -(V3_SEATED_CLEAR + nudge) * k, (V3_SEATED_CLEAR + nudge) * k])
-    ga = math.radians(guard_wedge_deg(tilt))
+    ga = math.radians(wedge_deg)
     g_n = rotate_about_x(guard_untilted.translate([0.0, (GUARD_SEATED_CLEAR + nudge) * math.sin(ga),
                                                      (GUARD_SEATED_CLEAR + nudge) * math.cos(ga)]), tilt, PIVOT)
     for x0, x1 in ((2, 12), (30, 40), (60, 70), (86, 96)):
@@ -577,7 +586,7 @@ def verify(base, backdrop, guard_seated, guard_untilted, tilt, rear) -> None:
         "guard end stop missing"
     print("  end stop engages                     OK")
     # Guard slot floor must stay >= CHANNEL_FLOOR (1.0 mm)
-    guard_floor = min(z for _, z in guard_slot_points(tilt))
+    guard_floor = min(z for _, z in guard_slot_points(tilt, wedge_deg))
     print(f"  guard slot min floor {guard_floor:.2f} mm (need >= {CHANNEL_FLOOR:.2f})  "
           f"{'OK' if guard_floor >= CHANNEL_FLOOR else 'FAIL'}")
     assert guard_floor >= CHANNEL_FLOOR, f"guard slot floor too thin: {guard_floor:.3f} mm"
@@ -601,34 +610,43 @@ def main(argv: Iterable[str]) -> int:
 
     solved, lean = solve_guard_tilt(GUARD_TOUCH_STACK)
     tilt = GUARD_TILT_DEG if GUARD_TILT_DEG is not None else solved
+    wedge = guard_wedge_deg(tilt)
     print(f"front card lean {lean:.1f}° | guard tilt {tilt:.2f}° (solved {solved:.2f}° for a {GUARD_TOUCH_STACK} mm hand)"
-          f" | guard wedge {guard_wedge_deg(tilt):.2f}° -> 45.0° in base")
+          f" | guard wedge {wedge:.2f}° -> 45.0° in tilted base, {wedge:.2f}° ({90 - wedge:.2f}° overhang) in straight base")
 
     backdrop = build_backdrop()
     guard_u = build_guard_untilted(tilt)
     guard_s = rotate_about_x(guard_u, tilt, PIVOT)
-    base, rear, front = build_base(tilt)
-    print(f"base Y {rear:.2f} .. {front:.2f} (rear foot {-rear:.2f} mm)")
+    base, rear, front = build_base(tilt, wedge)
+    base_straight, rear_s, front_s = build_base(0.0, wedge, rear=rear)
+    print(f"tilted base   Y {rear:.2f} .. {front:.2f} (depth {front - rear:.2f} mm, rear foot {-rear:.2f} mm)")
+    print(f"straight base Y {rear_s:.2f} .. {front_s:.2f} (depth {front_s - rear_s:.2f} mm, rear foot {-rear_s:.2f} mm)")
 
     base_p = to_bed(base)
+    base_straight_p = to_bed(base_straight)
     backdrop_p = backdrop_print(backdrop)
     guard_p = guard_print(guard_u)
     plate = build_plate(base_p, backdrop_p, guard_p)
+    plate_straight = build_plate(base_straight_p, backdrop_p, guard_p)
 
-    foot_tag = f"{-rear:.2f}".rstrip("0").rstrip(".").replace(".", "p")
     files = [
-        (plate, "card_holder_v3_plate.stl", "Hanabi card holder v3: backdrop + guard + base"),
-        (base_p, f"card_holder_base_v3_foot{foot_tag}.stl", "Hanabi card holder v3 base (upright)"),
-        (backdrop_p, "card_holder_backdrop_v3.stl", "Hanabi card holder v3 backdrop (front face down)"),
-        (guard_p, "card_holder_guard_v3.stl", "Hanabi card holder v3 front guard (card side down)"),
+        (plate, "card_holder_plate.stl", "Hanabi card holder: backdrop + guard + base"),
+        (plate_straight, "card_holder_straight_plate.stl", "Hanabi card holder (straight guard): backdrop + guard + base"),
+        (base_p, "card_holder_base.stl", "Hanabi card holder base (upright)"),
+        (base_straight_p, "card_holder_base_straight.stl", "Hanabi card holder base with straight guard slot (upright)"),
+        (backdrop_p, "card_holder_backdrop.stl", "Hanabi card holder backdrop (front face down)"),
+        (guard_p, "card_holder_guard.stl", "Hanabi card holder front guard (card side down)"),
     ]
-    print("checks:")
-    verify(base, backdrop, guard_s, guard_u, tilt, rear)
+    print("checks (tilted base):")
+    verify(base, backdrop, guard_s, guard_u, tilt, rear, wedge)
+    print("checks (straight base):")
+    verify(base_straight, backdrop, guard_u, guard_u, 0.0, rear_s, wedge)
     print("parts:")
     for solid, name, header in files:
         stats(name, solid)
         write_binary_stl(solid, out / name, header)
-    print(f"assembled holder        {(base.volume() + backdrop.volume() + guard_u.volume()) / 1000 * PLA_DENSITY:.2f} g")
+    print(f"assembled holder (tilted)   {(base.volume() + backdrop.volume() + guard_u.volume()) / 1000 * PLA_DENSITY:.2f} g")
+    print(f"assembled holder (straight) {(base_straight.volume() + backdrop.volume() + guard_u.volume()) / 1000 * PLA_DENSITY:.2f} g")
     print(f"Wrote STLs to {out}")
     return 0
 

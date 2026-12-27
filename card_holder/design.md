@@ -290,10 +290,12 @@ The overview cross-section is drawn by [render_section.py](render_section.py)
 
 | File | Print orientation | Size (mm) | ~PLA |
 |------|-------------------|-----------|------|
-| **`card_holder_v3_plate.stl`** | all three parts, ready to print | 100 × 98.5 bed area, 4 tall: backdrop + guard + base | 16.6 g |
-| `card_holder_base_v3_foot16p17.stl` | upright | 100 × 33 × 4, two 45° slots (guard slot tilted), 4 die pockets | 10.4 g |
-| `card_holder_backdrop_v3.stl` | flat on its front face | 100 × 27 × 4 | 4.0 g |
-| `card_holder_guard_v3.stl` | flat on its card-side face | 100 × 26.45 × 3.5, 4 windows | 2.2 g |
+| **`card_holder_plate.stl`** | all three parts, ready to print (tilted guard base) | 100 × 98.45 bed area, 4 tall: backdrop + guard + base | 16.6 g |
+| **`card_holder_straight_plate.stl`** | all three parts, ready to print (straight guard base) | 100 × 97.92 bed area, 4 tall: backdrop + guard + straight base | 16.3 g |
+| `card_holder_base.stl` | upright | 100 × 33 × 4, two 45° slots (guard slot tilted), 4 die pockets | 10.5 g |
+| `card_holder_base_straight.stl` | upright | 100 × 32.47 × 4, upright 0° guard slot (56.7° / 33.3° overhang, reuses `card_holder_guard.stl`), 4 die pockets | 10.2 g |
+| `card_holder_backdrop.stl` | flat on its front face | 100 × 27 × 4 | 4.0 g |
+| `card_holder_guard.stl` | flat on its card-side face | 100 × 26.45 × 3.5, 4 windows | 2.2 g |
 
 ## Decisions
 

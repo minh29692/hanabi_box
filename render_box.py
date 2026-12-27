@@ -261,7 +261,7 @@ def _card_caddy_local() -> tuple[m3d.Manifold, m3d.Manifold]:
 
 
 def render_sec_card_caddy() -> Image.Image:
-    caddy, deck = _card_caddy_local()
+    caddy = bx.build_card_caddy()
     W, H = 1400, 820
     img, draw = _new_2d_canvas("Flat-Base Card Caddy 2D Cross-Sections (Print Orientation, Z = 0 on Bed)", W, H)
     f, fb = _load_font(14), _load_font(14, bold=True)
@@ -270,17 +270,18 @@ def render_sec_card_caddy() -> Image.Image:
     chx, chy = bx.CARD_CADDY_LEN / 2.0, bx.CARD_CADDY_WIDTH / 2.0
     box_cut_cx = bx.CARD_CUTOUT_CX - bx.CARD_CADDY_CX        # box card cutout centre in caddy coords
     cut_cx, cut_w = box_cut_cx, bx.CARD_CADDY_SIDE_CUT_W
+    C_FLOOR = ((188, 226, 228), (64, 134, 138))
 
-    # --- A. Top-down plan at Z = 15 mm ---
+    # --- A. Top-down plan: floor (Z = 0.6 mm) + walls (Z = 15 mm) ---
     z = 15.0
-    draw.text((22, 74), f"A. Top-Down Plan Slice (Z = {z:.0f} mm, 5 mm grid)", fill=(20, 28, 38), font=f_sub)
+    draw.text((22, 74), f"A. Top-Down Plan (Floor Z = 0.6 mm & Walls Z = {z:.0f} mm, 5 mm grid)", fill=(20, 28, 38), font=f_sub)
     sc, ox, oy = 6.0, 360.0, 435.0
     to_px = lambda x, y: (ox + x * sc, oy - y * sc)
     for x in range(-55, 56, 5):
         draw.line([to_px(x, -40), to_px(x, 40)], fill=(235, 240, 246), width=1)
     for y in range(-40, 41, 5):
         draw.line([to_px(-55, y), to_px(55, y)], fill=(235, 240, 246), width=1)
-    _draw_polygons(draw, deck.slice(z).to_polygons(), to_px, *C_DECK)
+    _draw_polygons(draw, caddy.slice(0.6).to_polygons(), to_px, *C_FLOOR)
     _draw_polygons(draw, caddy.slice(z).to_polygons(), to_px, *C_CARD_CADDY)
     # Box 22 mm card cutout edges (dashed red) for alignment reference
     for sgn in (+1, -1):
@@ -288,10 +289,11 @@ def render_sec_card_caddy() -> Image.Image:
             _draw_dashed_poly(draw, [to_px(ex, sgn * (chy - 2.5)), to_px(ex, sgn * (chy + 3.5))],
                               (205, 42, 42), width=2, dash=5, gap=3, closed=False)
 
-    _draw_callout(draw, to_px(cut_cx, chy), (230, 140),
-                  [f"{cut_w:.1f} mm front & back cutouts", f"centered on box {bx.CARD_CUTOUT_W:.0f} mm cutout (red dash)",
-                   f"+{(cut_w - bx.CARD_CUTOUT_W) / 2:.1f} mm/side > {bx.CARD_CADDY_CLEARANCE:.1f} mm caddy play"], f, fb)
-    _draw_callout(draw, to_px(chx - bx.CARD_CADDY_BUMPER_X / 2.0, chy - bx.CARD_CADDY_BUMPER_Y / 2.0), (555, 140),
+    _draw_callout(draw, to_px(cut_cx, chy - bx.CARD_CADDY_SIDE_WALL - bx.CARD_CADDY_FLOOR_NOTCH_D), (195, 140),
+                  [f"{cut_w:.1f} mm cutouts + {bx.CARD_CADDY_FLOOR_NOTCH_D:.0f} mm floor notches",
+                   f"centered on box {bx.CARD_CUTOUT_W:.0f} mm cutout (red dash)",
+                   "through 1.2 mm floor for bottom-card lift"], f, fb)
+    _draw_callout(draw, to_px(chx - bx.CARD_CADDY_BUMPER_X / 2.0, chy - bx.CARD_CADDY_BUMPER_Y / 2.0), (545, 140),
                   [f"{bx.CARD_CADDY_BUMPER_X:.1f} × {bx.CARD_CADDY_BUMPER_Y:.1f} mm flush corner bumpers",
                    f"kiss token caddy ({bx.CARD_CADDY_CLEARANCE:.1f} mm) — flush at y = ±25"], f, fb)
     _draw_callout(draw, to_px(-chx + 0.6, -20.0), (165, 725),
@@ -310,23 +312,22 @@ def render_sec_card_caddy() -> Image.Image:
     for zz in range(-5, 41, 5):
         draw.line([pt(-50, zz), pt(50, zz)], fill=(235, 240, 246), width=1)
     draw.line([pt(-50, 0), pt(50, 0)], fill=(70, 82, 98), width=2)
-    _draw_polygons(draw, _slice_xz(deck, 0.0), pt, *C_DECK)
     _draw_polygons(draw, _slice_xz(caddy, 0.0), pt, *C_CARD_CADDY)
     wall_y = chy - bx.CARD_CADDY_SIDE_WALL / 2.0
     for p in _slice_xz(caddy, wall_y):
         _draw_dashed_poly(draw, [pt(x, zz) for x, zz in p], (24, 48, 60), width=2)
 
-    _draw_callout(draw, pt(box_cut_cx, bx.CARD_CADDY_HEIGHT), (880, 205),
+    _draw_callout(draw, pt(-chx + bx.CARD_CADDY_END_WALL / 2.0, bx.CARD_CADDY_HEIGHT), (880, 205),
                   [f"{bx.CARD_CADDY_HEIGHT:.1f} mm tall ({bx.CARD_CADDY_LEN:.1f} × {bx.CARD_CADDY_WIDTH:.1f} mm)",
                    f"29.0 mm deck sits {bx.CARD_CADDY_HEIGHT - bx.CARD_CADDY_FLOOR - 29.0:.1f} mm below rim"], f, fb)
     _draw_callout(draw, pt(chx - bx.CARD_CADDY_BUMPER_X / 2.0, 8.0), (1235, 205),
                   [f"{bx.CARD_CADDY_RIGHT_SLOT_W:.0f} mm right U-slot (Z = 8.0 mm)",
                    f"dashed: {bx.CARD_CADDY_BUMPER_X:.1f} mm corner bumper ({bx.CARD_CADDY_HEIGHT:.1f} mm)"], f, fb)
     _draw_callout(draw, pt(box_cut_cx, bx.CARD_CADDY_FLOOR), (1060, 675),
-                  [f"100% flat solid {bx.CARD_CADDY_FLOOR:.1f} mm Layer-1 baseplate — 0.0° max overhang, "
+                  [f"100% flat {bx.CARD_CADDY_FLOOR:.1f} mm Layer-1 baseplate — 0.0° max overhang, "
                    f"~{caddy.volume() / 1000.0 * 1.24:.1f} g PLA"], f, fb)
 
-    _legend(draw, H, [(C_CARD_CADDY, "Card caddy section"), (C_DECK, "Poker deck (88.9×62.5×29 mm)")], 260)
+    _legend(draw, H, [(C_CARD_CADDY, "Card caddy walls (Z = 15)"), (C_FLOOR, "Floor (Z = 0.6, 9 mm notches)")], 280)
     lx, ly = 640, H - 26
     _draw_dashed_poly(draw, [(lx, ly), (lx + 34, ly)], (24, 48, 60), width=2, closed=False)
     draw.text((lx + 44, ly - 9), f"Side wall (Y = {wall_y:.1f}): {cut_w:.0f} mm cutout & bumper", fill=(24, 32, 44), font=_load_font(15, bold=True))
@@ -514,11 +515,24 @@ def render_all_3d(sc_: dict, out: Path) -> None:
     render_3d(exploded, "9. Exploded Assembly — Inner Box, Card & Token Caddies, Symmetric Lid",
               W=860, H=880, fill_frac=0.90).save(out / "render_exploded.png")
 
-    caddy, deck = _card_caddy_local()
-    render_3d([(caddy, C3_CARD_CADDY), (deck, C3_DECK)],
+    caddy = bx.build_card_caddy()
+    render_3d([(caddy, C3_CARD_CADDY)],
               f"3. Flat-Base Card Caddy ({bx.CARD_CADDY_LEN:.1f} x {bx.CARD_CADDY_WIDTH:.1f} x {bx.CARD_CADDY_HEIGHT:.1f} mm, "
-              f"{bx.CARD_CADDY_FLOOR:.1f} mm Floor) — {bx.CARD_CADDY_SIDE_CUT_W:.0f} mm Front/Back Cutouts & Flush "
+              f"{bx.CARD_CADDY_FLOOR:.1f} mm Floor) — {bx.CARD_CADDY_SIDE_CUT_W:.0f} mm Cutouts w/ {bx.CARD_CADDY_FLOOR_NOTCH_D:.0f} mm Floor Notches & "
               f"{bx.CARD_CADDY_RIGHT_SLOT_W:.0f} mm Right Slot", fill_frac=0.62).save(out / "render_card_caddy.png")
+
+    tc = bx.build_token_caddy()
+    tc_tokens = m3d.Manifold.batch_boolean(
+        [_cyl(2.85, 12.5, 0.0, cy, bx.CADDY_FLOOR + 0.002 + 3.0 * k)
+         for cy, n in ((+bx.CADDY_WELL_CY, 6), (-bx.CADDY_WELL_CY, 5)) for k in range(n)],
+        m3d.OpType.Add,
+    )
+    render_3d([(tc, C3_TOKEN_CADDY)],
+              f"4. Minimal Token Caddy ({bx.TOKEN_CADDY_LEN:.1f} x {bx.INNER_WIDTH - 2*bx.CADDY_CLEARANCE:.1f} x {bx.CADDY_HEIGHT:.1f} mm) — "
+              f"14 mm Floor-Through U-Slots ({bx.CADDY_FLOOR_NOTCH_D:.0f} mm Relief)", fill_frac=0.65).save(out / "render_caddy.png")
+    render_3d([(tc, C3_TOKEN_CADDY), (tc_tokens, C3_TOKEN)],
+              "5. Loaded Token Caddy — 11 Round Tokens (6+5 Flat) w/ Full-Depth Floor Finger Notches",
+              fill_frac=0.65).save(out / "render_caddy_loaded.png")
 
 
 def main() -> None:

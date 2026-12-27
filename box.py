@@ -66,6 +66,7 @@ CARD_CADDY_OUTER_R = 1.2
 CARD_BAY_CORNER_R = 3.0     # matches poker card R3 corners
 CARD_CADDY_RIGHT_SLOT_W = 50.0  # y = +/-25.0 mm: flush w/ corner bumpers AND clears both token -X U-slots!
 CARD_CADDY_BUMPER_Y = CARD_CADDY_WIDTH / 2.0 - CARD_CADDY_RIGHT_SLOT_W / 2.0  # 8.20 (flush w/ 50 mm slot!)
+CARD_CADDY_FLOOR_NOTCH_D = 9.0  # front/back floor through-notch depth inside deck bay (leaves 45.8 mm spine)
 
 # Minimal-height flat-base token caddy (two flat circular stacks: 6 + 5 tokens, 18.0 mm tall)
 CADDY_CLEARANCE = 0.30
@@ -76,7 +77,8 @@ CADDY_WELL_DEPTH = 18.2     # 6 x 3.0 mm tokens (18.0 mm) + 0.2 mm lip
 CADDY_HEIGHT = CADDY_FLOOR + CADDY_WELL_DEPTH                    # 19.4 (Z_box = 25.6 .. 45.0)
 CADDY_WELL_CY = 18.0        # aligns EXACTLY with die seams at y = +/-18 mm (Die 1|2 and Die 4|5)!
 CADDY_SLOT_W = 14.0         # 14.0 mm wide finger U-slots on BOTH -X and +X sides of each well
-CADDY_SLOT_Z = 2.8          # reaches 1.6 mm above well floor (exposes bottom token!)
+CADDY_SLOT_Z = CADDY_FLOOR  # flush with well floor (exposes full 3.0 mm edge of bottom token!)
+CADDY_FLOOR_NOTCH_D = 6.0   # -X/+X floor through-notch depth from outer wall (4.5 mm inside well, 16.8 mm bridge)
 CADDY_OUTER_R = 1.2
 TOKEN_CADDY_LEN = 28.8      # 1.5 wall + 25.8 well + 1.5 wall (overhangs 3.1 mm left of lower divider!)
 
@@ -487,20 +489,38 @@ def build_card_caddy() -> m3d.Manifold:
         [main_x1, -valley_hy, -0.5]
     )
 
-    # 4. 24.0 mm front & back U-cutouts centered on the box's 22.0 mm card cutout (1.0 mm wider per side,
-    #    so the box wall frames the opening even with the caddy's +/-0.30 mm play), flush with the deck floor
+    # 4. 24.0 mm front & back cutouts centered on the box's 22.0 mm card cutout (1.0 mm wider per side,
+    #    so the box wall frames the opening even with the caddy's +/-0.30 mm play), opening straight into
+    #    9.0 mm-deep rounded through-notches in the 1.2 mm floor so the bottom card is easy to lift
     side_cut_cx_local = CARD_CUTOUT_CX - CARD_CADDY_CX
+    sc_hw = CARD_CADDY_SIDE_CUT_W / 2.0
     side_cut_poly = u_notch_poly(
         cx=side_cut_cx_local,
         width=CARD_CADDY_SIDE_CUT_W,
-        z_bot=CARD_CADDY_FLOOR,
+        z_bot=-2.0,
         z_top=CARD_CADDY_HEIGHT,
-        r_bot=3.0,
+        r_bot=1.0,
         r_top=2.0,
     )
     side_cuts = [
         extrude_xz(side_cut_poly, iy1 - 0.5, chy + 1.0),
         extrude_xz(side_cut_poly, -chy - 1.0, iy0 + 0.5),
+    ]
+    floor_notches = [
+        loft_rings([
+            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 5.0)),
+            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 5.0)),
+        ]),
+        loft_rings([
+            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 5.0)),
+            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 5.0)),
+        ]),
+    ]
+
+    # Round the vertical 90° cutout wall ends (R0.6 on both outer & inner faces of the 1.3 mm wall)
+    side_fillets = [
+        _corner_fillet_cutter(side_cut_cx_local + sx * sc_hw, sy * chy, -sx, sy, 0.6, -0.5, CARD_CADDY_HEIGHT + 1.0)
+        for sx in (-1.0, +1.0) for sy in (-1.0, +1.0)
     ]
 
     # 5. Wide 50.0 mm thumb-push U-slot cutting flush through right deck wall & bumper ears
@@ -515,8 +535,20 @@ def build_card_caddy() -> m3d.Manifold:
     )
     right_slot = extrude_yz(right_slot_poly, dx1 - 0.5, chx + 1.0)
 
-    caddy = caddy - m3d.Manifold.batch_boolean([deck_pocket, bumper_cut, *side_cuts, right_slot], m3d.OpType.Add)
+    caddy = caddy - m3d.Manifold.batch_boolean([deck_pocket, bumper_cut, *side_cuts, *floor_notches, *side_fillets, right_slot], m3d.OpType.Add)
     return caddy
+
+
+def _corner_fillet_cutter(cx: float, cy: float, sx: float, sy: float, r: float, z0: float, z1: float, n: int = 12) -> m3d.Manifold:
+    """Vertical fillet cutter rounding a 90° corner at (cx, cy) whose solid extends in (-sx, -sy)."""
+    ox, oy = cx - sx * r, cy - sy * r
+    a0 = math.atan2(cy - oy, (cx - sx * r) - ox)
+    a1 = math.atan2((cy - sy * r) - oy, cx - ox)
+    # Shortest quarter-turn from a0 to a1
+    da = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+    arc = [(ox + r * math.cos(a0 + da * k / n), oy + r * math.sin(a0 + da * k / n)) for k in range(n + 1)]
+    poly = arc + [(cx + sx * 0.5, cy - sy * r), (cx + sx * 0.5, cy + sy * 0.5), (cx - sx * r, cy + sy * 0.5)]
+    return m3d.CrossSection([poly], m3d.FillRule.NonZero).extrude(z1 - z0).translate([0.0, 0.0, z0])
 
 
 # ---------------------------------------------------------------------------
@@ -544,17 +576,41 @@ def build_token_caddy() -> m3d.Manifold:
         )
     caddy = caddy - m3d.Manifold.batch_boolean(wells, m3d.OpType.Add)
 
+    # 14.0 mm -X / +X finger U-slots drop straight through the outer walls into 6.0 mm-deep rounded
+    # through-notches in the 1.2 mm well floor (4.5 mm inside each well, 16.8 mm solid center bridge).
+    # Keep the floor corner arc tangent inside the circular well (x_arc <= sqrt(R^2 - shw^2) = 10.835 mm)
+    # so there is zero step where the wall slot meets the floor notch.
     slots = []
+    shw = CADDY_SLOT_W / 2.0
+    x_floor = chx - CADDY_FLOOR_NOTCH_D            # 8.40
+    x_well = math.sqrt(CADDY_WELL_R**2 - shw**2)   # 10.835 (where y = yc +/- 7 meets the circular well)
+    r_floor = min(3.5, x_well - x_floor - 0.05)    # 2.385 -> tangent inside the well, zero step!
     for sy in (-1.0, +1.0):
+        yc = sy * CADDY_WELL_CY
         slot_poly = u_notch_poly(
-            cx=sy * CADDY_WELL_CY,
+            cx=yc,
             width=CADDY_SLOT_W,
-            z_bot=CADDY_SLOT_Z,
+            z_bot=-2.0,
             z_top=CADDY_HEIGHT,
-            r_bot=3.0,
+            r_bot=1.0,
             r_top=1.5,
         )
-        slots.append(extrude_yz(slot_poly, -chx - 1.0, +chx + 1.0))
+        wall_clip = m3d.Manifold.cube([TOKEN_CADDY_LEN + 4.0, 2.0 * (shw + 3.0), CADDY_HEIGHT + 4.0]).translate(
+            [-chx - 2.0, yc - shw - 3.0, CADDY_FLOOR]
+        )
+        slots.append(extrude_yz(slot_poly, -chx - 1.0, +chx + 1.0) ^ wall_clip)
+        slots.append(loft_rings([
+            (-0.5, rounded_rect_ring(-chx - 5.0, -x_floor, yc - shw, yc + shw, r_floor)),
+            (CADDY_FLOOR + 0.5, rounded_rect_ring(-chx - 5.0, -x_floor, yc - shw, yc + shw, r_floor)),
+        ]))
+        slots.append(loft_rings([
+            (-0.5, rounded_rect_ring(+x_floor, chx + 5.0, yc - shw, yc + shw, r_floor)),
+            (CADDY_FLOOR + 0.5, rounded_rect_ring(+x_floor, chx + 5.0, yc - shw, yc + shw, r_floor)),
+        ]))
+        # Round all 8 outer vertical edges where the 14 mm slots meet the -X/+X outer walls (R1.2)
+        for sx in (-1.0, +1.0):
+            for dy in (-1.0, +1.0):
+                slots.append(_corner_fillet_cutter(sx * chx, yc + dy * shw, sx, -dy, CADDY_OUTER_R, -0.5, CADDY_HEIGHT + 1.0))
 
     # Hollow a clean 23.0 x 6.2 mm center finger-grip / weight-relief pocket in the 10.2 mm spine
     # (keeps >= 2.0 mm wall to both circular wells and 2.9 mm on X ends, 0.0° overhang!)

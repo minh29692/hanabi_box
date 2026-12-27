@@ -44,9 +44,9 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 | Compartment | Internal size (L × W × H, mm) | Fits | Notes |
 |---|---|---|---|
 | **Card holder pocket** | **100.8 × 67.0 × 12.0** | 4 holders (`100 × 66 × 12`) | `Z = 2.0 .. 14.0 mm` (`2.0 mm` rigid floor, `R1.5` corners); lift card caddy out first |
-| **Poker card caddy well** | **89.5 × 63.8 × 29.6** | 1 poker deck (`88.9 × 62.5 × 29`, `R3`) | `1.2 mm` flat floor (`Z = 15.2 .. 44.8 mm`, **`1.5 mm` deck-to-lid headroom**); `24 mm` floor-flush front/back cutouts + **`50 mm` right thumb-push slot** |
+| **Poker card caddy well** | **89.5 × 63.8 × 29.6** | 1 poker deck (`88.9 × 62.5 × 29`, `R3`) | `1.2 mm` flat floor (`Z = 15.2 .. 44.8 mm`, **`1.5 mm` deck-to-lid headroom**); `24 mm` front/back cutouts w/ `9 mm` floor through-notches + **`50 mm` right thumb-push slot** |
 | **20× 12 mm d6 dice (lower right)** | **24.8 × 60.8 × 24.4** *(full `3.1 mm` front/back ledges)* | **20 dice** (`2 × 5 × 2 = 24 × 60 × 24`) | Snug on all 3 axes (`+0.8 mm` X, **`+0.8 mm` Y**, `+0.4 mm` Z — whisper-quiet!), `1.2 mm` floor; **`12.5 mm` front/back + twin `11.0 mm` right-end cutouts at `y = ±18.0 mm`** |
-| **11 round tokens (token caddy)** | **2× Ø25.8 × 18.2** *(identical flat circular wells)* | **11 round tokens** (`6 + 5` flat, up to 12 max) | `1.2 mm` flat floor (`Z = 26.8 .. 45.0 mm`, **`0.9 mm` headroom over 6-stack**); `14.0 mm` `-X/+X` U-slots (`Z_caddy = 2.8 mm`) |
+| **11 round tokens (token caddy)** | **2× Ø25.8 × 18.2** *(identical flat circular wells)* | **11 round tokens** (`6 + 5` flat, up to 12 max) | `1.2 mm` flat floor (`Z = 26.8 .. 45.0 mm`, **`0.9 mm` headroom over 6-stack**); `14.0 mm` `-X/+X` floor-through U-slots (`6 mm` floor relief) |
 
 ## Box (`box.stl`)
 
@@ -67,7 +67,7 @@ Rests directly on top of the 4 card holders (`97.1 × 66.4 × 30.8 mm`,
 |---|---|---|
 | Flat solid Layer-1 base | `92.5 mm` deck tray + two `4.6 × 8.2 mm` flush right corner bumpers, **`1.2 mm` flat floor** (`0.0°` max overhang) | Prints dead-flat on the bed, kisses the token caddy at `0.30 mm` clearance (zero rattle when closed), and meets the `50.0 mm` right slot flush at `y = ±25.0 mm` with zero step |
 | Snug poker deck well | `89.5 × 63.8 × 29.6 mm` (`R3.0` corners, `1.3 mm` side walls, `1.5 mm` end walls) | Holds the `88.9 × 62.5 × 29.0 mm` deck snugly without any lid baffle (`1.5 mm` headroom to lid) |
-| Dual `24 mm` front/back cutouts + `50 mm` right slot | Front/back cutouts reach flush to the `1.2 mm` floor, centered on the box's `22 mm` card cutouts (`x = -17.85`) and `1 mm` wider per side so they stay aligned across the `±0.3 mm` caddy play; **`50 mm` right U-slot** (`y = ±25.0 mm`, `Z = 8.0 mm`) cuts straight through the flush corner bumpers | Completely aligns with both token caddy `-X` U-slots (`y = ±11 .. ±25 mm`) with zero step while leaving sturdy `6.1 × 8.2 mm` corner columns retaining the cards |
+| Dual `24 mm` front/back cutouts + `50 mm` right slot | Front/back cutouts drop straight through the `1.2 mm` floor with `9.0 mm`-deep rounded finger notches (leaving a `45.8 mm` central spine), centered on the box's `22 mm` card cutouts (`x = -17.85`) and `1 mm` wider per side; **`50 mm` right U-slot** (`y = ±25.0 mm`, `Z = 8.0 mm`) cuts straight through the flush corner bumpers | Completely aligns with both token caddy `-X` U-slots (`y = ±11 .. ±25 mm`) with zero step while leaving sturdy `6.1 × 8.2 mm` corner columns retaining the cards |
 
 ## Token caddy (`caddy.stl`)
 
@@ -79,7 +79,7 @@ resting flat at `Z = 25.6 mm` (`0.4 mm` above the 2-high dice) and stopping
 |---|---|---|
 | Flat solid Layer-1 base | `28.8 × 66.4 × 1.2 mm` (`0.0°` max overhang) | Minimal height (`19.4 mm` total) allows 2-high dice underneath and prints dead-flat on the bed |
 | Two identical circular wells | 2× **`Ø25.8 × 18.2 mm`** centered at **`y = ±18.0 mm`** (`2.3 mm` solid outer ends, `10.2 mm` center spine with `23.0 × 6.2 mm` grip/relief pocket) | Aligns both `6 + 5` flat token stacks directly with the box's twin `y = ±18.0 mm` right-end cutouts and adds a center finger-hook pocket |
-| Dual-side `14.0 mm` U-slots | Cut through both `-X` and `+X` walls down to `Z_caddy = 2.8 mm` (`R3` bottom, `R1.5` top) | Pinch or peel both token stacks right through the twin right-end box cutouts (and from the open card bay) without removing the caddy |
+| Dual-side `14.0 mm` U-slots | Cut through both `-X` and `+X` walls straight into `6.0 mm`-deep rounded floor through-notches (`4.5 mm` inside each well, `16.8 mm` center bridge, `R1.5` top) | Pinch or peel both token stacks right through the twin right-end box cutouts (and from the open card bay) without removing the caddy |
 
 ## Snap detents
 
@@ -104,8 +104,8 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 `caddy.stl`):
 
 - **`box.stl`:** upright (`Z = 0`, `~63.8 g`).
-- **`card_caddy.stl`:** upright (`Z = 0`, `~23.7 g`, `0.0°` overhang).
-- **`caddy.stl`:** upright (`Z = 0`, `~16.8 g`, `0.0°` overhang).
+- **`card_caddy.stl`:** upright (`Z = 0`, `~23.0 g`, `0.0°` overhang).
+- **`caddy.stl`:** upright (`Z = 0`, `~16.0 g`, `0.0°` overhang).
 - **`lid.stl`:** upside down (`Z = 0`, `~54.6 g`, `1.8 mm` flat top plate on bed). For two colours, load
   `lid_text.stl` (`~0.7 g`) with it as one multi-part object and give the inlay part the 2nd filament (or print `lid.stl` alone in one colour for a debossed engraving).
 
@@ -114,11 +114,11 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 | File | What |
 |---|---|
 | `box.stl` | compact inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 60.8 mm` 20-dice pocket & `12.5 mm` front/back + `11 → 14 mm` right-end dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~63.8 g`) |
-| `card_caddy.stl` | flat-base poker deck caddy (`1.2 mm` floor) w/ flush `50 mm` right slot (`97.1 × 66.4 × 30.8 mm`, `~23.7 g`) |
-| `caddy.stl` | minimal-height flat-base `6 + 5` token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `28.8 × 66.4 × 19.4 mm`, `~16.8 g`) |
+| `card_caddy.stl` | flat-base poker deck caddy (`1.2 mm` floor) w/ flush `50 mm` right slot (`97.1 × 66.4 × 30.8 mm`, `~23.0 g`) |
+| `caddy.stl` | minimal-height flat-base `6 + 5` token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `28.8 × 66.4 × 19.4 mm`, `~16.0 g`) |
 | `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `14 × 4.5 mm` thumb cutouts and a `0.6 mm` "Hanabi" + firework recess (`134.5 × 74.7 × 43.0 mm`, `~54.6 g`) |
 | `lid_text.stl` | flush "Hanabi" + firework inlay body for the 2nd filament (`115.0 × 53.8 × 0.6 mm`, `~0.7 g`) |
-| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~158.9 g`) |
+| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~157.4 g`) |
 | `box_caddy_lid_text.stl` | the "Hanabi" + firework inlay positioned for `box_caddy_lid.stl` |
 | `fonts/Kalam-Bold.ttf` | lid brush font (Kalam Bold, SIL OFL 1.1 — see `fonts/OFL.txt`) |
 | `box.py` | parametric generator & assembly verifier: `.venv/bin/python box.py [out_dir]` |

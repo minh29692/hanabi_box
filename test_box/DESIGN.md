@@ -5,7 +5,7 @@ Status: ready · Owner: phamminh · Last updated: 2026-12-22
 ## Purpose
 
 An ultra-compact, fast-printing 1:1 test box (**`32.5 × 74.7 × 27.7 mm`**,
-**`30.7 g`** PLA total vs `~159.6 g` for the full box) containing **only the
+**`30.1 g`** PLA total vs `~157.0 g` for the full box) containing **only the
 20-dice cavity** and a shortened symmetric telescoping lid — verifying the
 critical print tolerances in ~45–60 minutes before printing the full box:
 
@@ -17,7 +17,7 @@ critical print tolerances in ~45–60 minutes before printing the full box:
    right-end cutouts** at `y = ±18.0 mm` from `Z = 7.0 mm`, for dice-removal
    feel (tuned here from `11.0 mm` / `Z = 10.0 mm`, now 1:1 with the full box).
 3. **Full-cover symmetric telescoping lid** — exact `0.25 mm` sliding clearance,
-   `4.5 mm` plinth seating, `180°` symmetry, `14.0 × 4.5 mm` bottom thumb
+   `2.5 mm` plinth seating, `180°` symmetry, `12.0 × 6.5 mm` bottom thumb
    cutouts and `1.8 mm` top-plate stiffness. **No snap detents** (already
    tested): the lid is a plain slip fit.
 
@@ -31,7 +31,7 @@ critical print tolerances in ~45–60 minutes before printing the full box:
 | Front/back dice cutouts | `12.5 mm` (`15.5 mm` mouth) | **same (1:1)** |
 | Right-end cutouts | twin `11.0 mm` at `y = ±18.0 mm`, from `Z = 7.0 mm` | **same (1:1)** |
 | Snap detents | 4× (`x = ±36.0 mm`) | **none** |
-| Est. PLA / print time | `~159.6 g` (~6–8 hr) | **`30.7 g`** (`17.0 g` box + `13.7 g` lid, ~45–60 min) |
+| Est. PLA / print time | `~157.0 g` (~6–8 hr) | **`30.1 g`** (`15.7 g` box + `14.5 g` lid, ~45–60 min) |
 
 ## 2D Cross-Sections
 
@@ -79,11 +79,11 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 
 | Feature | Value | Production Match |
 |---|---|---|
-| Outer plinth (`Z = 0 .. 4.5 mm`) | `32.5 × 74.7 mm`, uniform `R4.0` corners, `0.5 mm` bed chamfer | 1:1 W, H, corners, step |
-| Inner box body (`Z = 4.5 .. 25.6 mm`) | `28.8 × 71.0 mm`, `2.0 mm` `±X` walls, `5.1 mm` `±Y` walls (`2.0 + 3.1` ledge), `R2.15` corners, `0.6 mm` top lead-in | 1:1 wall & chamfer, shortened H |
+| Outer plinth (`Z = 0 .. 2.5 mm`) | `32.5 × 74.7 mm`, uniform `R4.0` corners, `0.5 mm` bed chamfer | 1:1 W, H, corners, step |
+| Inner box body (`Z = 2.5 .. 25.6 mm`) | `28.8 × 71.0 mm`, `2.0 mm` `±X` walls, `5.1 mm` `±Y` walls (`2.0 + 3.1` ledge), `R2.15` corners, `0.6 mm` top lead-in | 1:1 wall & chamfer, shortened H |
 | Dice pocket floor | **`1.2 mm`** flat floor (`Z = 0.0 .. 1.2 mm`) | 1:1 dice floor |
 | 20-dice pocket (`Z = 1.2 .. 25.6 mm`) | **`24.8 × 60.8 × 24.4 mm`**, `R1.2` corners, full-height **`3.1 mm`** front/back ledges | 1:1 exact pocket |
-| Front/back finger cutouts (`±Y`) | **`12.5 mm`** wide (`x = -6.25 .. +6.25 mm`, `Z = 5.0 .. 25.6 mm`, `R3` bottom, `15.5 mm` mouth) — `DICE_SIDE_CUTOUT_W` | 1:1 (widened from `11.0 mm` after test print) |
+| Front/back finger cutouts (`±Y`) | **`12.5 mm`** wide (`x = -6.25 .. +6.25 mm`, `Z = 2.5 .. 25.6 mm`, `R3` bottom, `15.5 mm` mouth) — `DICE_SIDE_CUTOUT_W` | 1:1 (widened from `11.0 mm` after test print) |
 | Right-end finger cutouts (`+X`) | **twin `11.0 mm`** at `y = ±18.0 mm` (**`Z = 7.0 .. 25.6 mm`**, `R3` bottom, `14.0 mm` mouth) — `DICE_END_CUTOUT_BOT_Z` | 1:1 (sill lowered from `Z = 10.0 mm` after test print) |
 | `-X` wall | solid (stands in for the card-bay divider side) | — |
 
@@ -96,11 +96,11 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
 
 | Feature | Value | Production Match |
 |---|---|---|
-| Outer hood (print upside down, `Z = 0`) | `32.5 × 74.7 × 23.2 mm`, uniform `R4.0` corners, `0.6 mm` top chamfer | 1:1 W, corners, shortened H |
+| Outer hood (print upside down, `Z = 0`) | `32.5 × 74.7 × 25.2 mm`, uniform `R4.0` corners, `0.6 mm` top chamfer | 1:1 W, corners, shortened H |
 | Wall & top plate | `1.6 mm` walls, **`1.8 mm`** flat top plate, `0.5 mm` root fillet, `0.4 mm` mouth lead-in | 1:1 exact shell |
 | Sliding clearance | `0.25 mm`/side (`29.3 × 71.5 mm` inner hood over `28.8 × 71.0 mm` box body) | 1:1 exact gap |
 | Top rim gap | `0.30 mm` above `Z = 25.6 mm` box rim (`LID_CEIL_Z = 25.9 mm`, `0.7 mm` over 2-high dice) | 1:1 exact seating |
-| Bottom thumb cutouts (2×) | `14.0 × 4.5 mm` arched cutouts (`R3.5` arch, `R1.5` mouth) centered at `y = 0.0 mm` on `±X` walls (`0.0°` overhang) | 1:1 exact cutout |
+| Bottom thumb cutouts (2×) | `12.0 × 6.5 mm` arched cutouts (`R3.5` arch, `R1.5` mouth) centered at `y = 0.0 mm` on `±X` walls (`0.0°` overhang) | 1:1 exact cutout |
 | Snap grooves | none (plain slip fit) | Removed |
 
 ## Tolerance Tuning Guide
@@ -122,14 +122,14 @@ Top-down (Z = 15.0 mm, X = -12.4 .. +12.4 mm, Y = -33.5 .. +33.5 mm):
    should stay quiet (`0.8 mm` X, `0.8 mm` Y, `0.7 mm` Z play under the lid
    ceiling).
 3. **Finger removal feel:** Pull dice out via the `12.5 mm` front/back cutouts
-   (`Z = 5.0 .. 25.6 mm`) and push/pinch through the twin `+X` end cutouts
+   (`Z = 2.5 .. 25.6 mm`) and push/pinch through the twin `+X` end cutouts
    (`Z = 7.0 .. 25.6 mm`).
 4. **Tilt test:** Tilt the open box with a few loose dice — note whether a die
    slips through the widened `12.5 mm` cutouts (expected possible).
 5. **Telescoping slide & plinth seat:** Slide `test_lid` straight down onto
-   `test_box` and confirm it glides smoothly and bottoms flush on the `4.5 mm`
+   `test_box` and confirm it glides smoothly and bottoms flush on the `2.5 mm`
    plinth in **both `0°` and `180°` orientations**; open via the centered
-   `14 × 4.5 mm` bottom thumb notches + plinth.
+   `12 × 6.5 mm` bottom thumb notches + plinth.
 
 ## Printing & Generated Files
 
@@ -140,9 +140,9 @@ nozzle, `0.2 mm` layer height, PLA):
 |---|---|
 | `test_box/DESIGN.md` | this specification |
 | `test_box/test_box.py` | parametric generator & 2D section renderer importing shared tolerances from `../box.py` |
-| `test_box/test_box.stl` | dice-only test inner box (`32.5 × 74.7 × 25.6 mm`, upright, `17.0 g` PLA) |
-| `test_box/test_lid.stl` | symmetric test telescoping lid (`32.5 × 74.7 × 23.2 mm`, upside down, `13.7 g` PLA) |
-| `test_box/test_plate.stl` | both test parts on one `73.0 × 74.7 × 25.6 mm` build plate (`30.7 g` PLA total) |
+| `test_box/test_box.stl` | dice-only test inner box (`32.5 × 74.7 × 25.6 mm`, upright, `15.7 g` PLA) |
+| `test_box/test_lid.stl` | symmetric test telescoping lid (`32.5 × 74.7 × 25.2 mm`, upside down, `14.5 g` PLA) |
+| `test_box/test_plate.stl` | both test parts on one `73.0 × 74.7 × 25.6 mm` build plate (`30.1 g` PLA total) |
 | `test_box/sec_top_down.png` | 2D top-down cross-section at `Z = 15.0 mm` |
 | `test_box/sec_side.png` | 2D side cross-section at `Y = 18.0 mm` + `1 mm` wall/plinth zoom |
 

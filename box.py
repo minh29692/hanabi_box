@@ -12,7 +12,7 @@ Holds:
 
 Closure:
   - 100% symmetric full-cover telescoping lid (closes either way round!) covering ALL side finger
-    cutouts down to the Z = 4.5 mm plinth, with 4 symmetric snap detents and shallow 14 x 4.5 mm
+    cutouts down to the Z = 2.5 mm plinth, with 4 symmetric snap detents and 14 x 6.5 mm
     bottom thumb cutouts over solid inner box walls.
 
 Usage:
@@ -40,7 +40,7 @@ INNER_WIDTH = 67.0          # 66.0 holders (+0.5/side); 66.4 card caddy -> 63.8 
 POCKET_CORNER_R = 1.5
 
 FLOOR = 2.0                 # rigid 2.0 mm floor under wide 100.8 mm card-holder bay (zero flex!)
-DICE_FLOOR = 1.2            # 1.2 mm floor under compact 24.8 mm dice pocket (boxed in by 4.5 mm plinth!)
+DICE_FLOOR = 1.2            # 1.2 mm floor under compact 24.8 mm dice pocket (boxed in by 2.5 mm plinth!)
 DICE_STACK_H = 24.0         # 2 stacked 12 mm d6 dice
 DICE_CLEAR_Z = 0.4          # clearance under minimal token caddy
 DICE_TOP_Z = DICE_FLOOR + DICE_STACK_H + DICE_CLEAR_Z            # 25.6 (-0.8 mm lower!)
@@ -87,7 +87,8 @@ BOX_WALL = 2.0              # uniform 2.0 mm inner box walls (Z = 0 .. BOX_HEIGH
 LID_CLEARANCE = 0.25        # per-side sliding clearance between inner box and big telescoping lid
 LID_WALL = 1.6              # sturdy 4-perimeter outer lid wall
 LID_STEP = LID_CLEARANCE + LID_WALL                              # 1.85 mm plinth step all around
-PLINTH_H = 4.5              # bottom plinth height (lid seats flush at Z = 4.5 mm)
+PLINTH_H = 2.5              # bottom plinth height (lid seats flush at Z = 2.5 mm)
+# Previous 4.5 mm plinth variant (commit 8562144): PLINTH_H=4.5, CUTOUT_BOT_Z=5.0, SNAP_Z_BOT=8.5, LID_NOTCH_W=14.0, LID_NOTCH_H=4.5
 BOTTOM_CHAMFER = 0.5
 
 BOX_HEIGHT = 45.4           # inner box rim (0.4 mm above token caddy, 0.6 mm above card caddy)
@@ -121,7 +122,7 @@ TOKEN_CADDY_CX = TOKEN_CADDY_X0 + TOKEN_CADDY_LEN / 2.0          # +48.70
 DICE_POCKET_CX = (-INNER_LEN / 2.0 + HOLDER_LEN + LOWER_DIVIDER) + DICE_POCKET_LEN / 2.0  # +51.00
 
 # Finger U-cutouts on inner box walls (ALL 100% covered by the big telescoping lid!)
-CUTOUT_BOT_Z = 5.0          # front & back cutouts: 0.5 mm above plinth (reaches bottom holder & bottom dice)
+CUTOUT_BOT_Z = PLINTH_H     # front CUTOUT_BOT_Z = 3.0          # front & back cutouts: 0.5 mm above plinth (1.0 mm above card floor) back cutouts: flush with 2.5 mm plinth (0.5 mm above card floor, zero step)
 DICE_END_CUTOUT_BOT_Z = 7.0   # twin right cutouts start at Z=7 mm (deeper finger reach; was 10.0, tuned on test_box)
 CUTOUT_BOT_R = 4.0
 CUTOUT_TOP_R = 2.0
@@ -149,14 +150,14 @@ SNAP_X_OFFSET = 36.0        # spans +/-31.0 .. +/-41.0 (2.15 mm clear of card cu
 SNAP_LEN = 10.0
 SNAP_PROUD = 0.50           # 0.25 mm net interference across 0.25 mm sliding gap
 SNAP_HEIGHT = 2.10          # 0.50 mm 45° lower flank + 1.10 mm flat + 0.50 mm 45° upper flank
-SNAP_Z_BOT = 8.5            # 4.0 mm above lid skirt mouth -> 3.0 mm drag, crisp final click
+SNAP_Z_BOT = 6.5            # 4.0 mm above lid skirt mouth -> 3.0 mm drag, crisp final click
 RECESS_LEN = SNAP_LEN + 0.60
 RECESS_DEPTH = 0.35         # leaves 1.25 mm (3+ perimeters) solid lid wall behind recess (0.10 mm seated radial clear)
 RECESS_CLEAR_Z = 0.25
 
 # Shallow bottom thumb cutouts on front & back lid edges (centered at x = 0 over solid box wall!)
-LID_NOTCH_W = 14.0          # strictly over solid inner box wall (+0.65 mm dust-seal overlap everywhere!)
-LID_NOTCH_H = 4.5           # exposes 9.0 mm total thumb grip (4.5 mm plinth + 4.5 mm notch)
+LID_NOTCH_W = 12.0          # strictly over solid inner box wall (+0.65 mm dust-seal overlap everywhere!)
+LID_NOTCH_H = 6.5           # exposes 9.0 mm total thumb grip (2.5 mm plinth + 6.5 mm notch)
 LID_NOTCH_BOT_R = 3.5       # concave floor in print orientation -> 0.0° overhang!
 LID_NOTCH_TOP_R = 1.5
 
@@ -338,7 +339,7 @@ def stepped_u_notch_poly(
 
 
 # ---------------------------------------------------------------------------
-# 1. Inner Box (upright, Z = 0 on bed, flush 4.5 mm plinth step)
+# 1. Inner Box (upright, Z = 0 on bed, flush 2.5 mm plinth step)
 # ---------------------------------------------------------------------------
 
 def build_box() -> m3d.Manifold:
@@ -351,7 +352,7 @@ def build_box() -> m3d.Manifold:
     iy0 = -INNER_WIDTH / 2.0        # -33.50
     iy1 = +INNER_WIDTH / 2.0        # +33.50
 
-    # 1. Bottom plinth (Z = 0 .. 4.5 mm) matching closed lid footprint flush + 0.5 mm bed chamfer
+    # 1. Bottom plinth (Z = 0 .. 2.5 mm) matching closed lid footprint flush + 0.5 mm bed chamfer
     plinth = loft_rings([
         (0.0, rounded_rect_ring(
             -ohx + BOTTOM_CHAMFER, ohx - BOTTOM_CHAMFER,
@@ -431,7 +432,7 @@ def build_box() -> m3d.Manifold:
     ]
     box = box - m3d.Manifold.batch_boolean(cutouts, m3d.OpType.Add)
 
-    # 9. Add 4x symmetric 45° snap detent bumps on front & back walls (x = +/-36.0 mm, Z = 8.5..10.6)
+    # 9. Add 4x symmetric 45° snap detent bumps on front & back walls (x = +/-36.0 mm, Z = 6.5..8.6)
     bz0 = SNAP_Z_BOT
     bz3 = SNAP_Z_BOT + SNAP_HEIGHT
     flank = SNAP_PROUD
@@ -632,7 +633,7 @@ def build_lid() -> m3d.Manifold:
     ohy = OUTER_WIDTH / 2.0           # 37.35
     ihx = ohx - LID_WALL              # 68.05 (0.25 mm clear of 67.80 box body)
     ihy = ohy - LID_WALL              # 35.75 (0.25 mm clear of 35.50 box body)
-    lid_h = CLOSED_HEIGHT - PLINTH_H  # 44.40 (seats flush on Z = 4.50 mm plinth!)
+    lid_h = CLOSED_HEIGHT - PLINTH_H  # 45.00 (seats flush on Z = 2.50 mm plinth!)
 
     # 1. Outer telescoping hood (uniform symmetric R4.0 corners, 0.6 mm top chamfer)
     outer = loft_rings([
@@ -682,7 +683,7 @@ def build_lid() -> m3d.Manifold:
         recesses.append(extrude_yz(rec_pos_y, sx - RECESS_LEN / 2.0, sx + RECESS_LEN / 2.0))
         recesses.append(extrude_yz(rec_neg_y, sx - RECESS_LEN / 2.0, sx + RECESS_LEN / 2.0))
 
-    # 4. Cut shallow 16.0 x 4.5 mm bottom thumb cutouts on front & back edges (centered at x = 0,
+    # 4. Cut 12.0 x 6.5 mm bottom thumb cutouts on front & back edges (centered at x = 0,
     #    strictly over solid inner box wall -> 100% dust-sealed, 0.0° overhang in print!)
     lid_notch_poly = u_notch_poly(
         cx=0.0,

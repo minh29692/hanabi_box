@@ -5,7 +5,7 @@ importing all shared wall thicknesses, clearances, corners, and cutout profiles
 directly from ../box.py.
 
 Differences vs full box:
-  - Shortened to 27.7 mm closed (BOX_HEIGHT = 25.6 mm, flush with 2-high dice ledges; lid = 23.2 mm)
+  - Shortened to 27.7 mm closed (BOX_HEIGHT = 25.6 mm, flush with 2-high dice ledges; lid = 25.2 mm)
   - Front/back 12.5 mm and twin right (+X) end cutouts (y = +/-18.0 mm, from Z = 7.0 mm), 1:1 with the real box
   - No snap detents (bumps/grooves) - lid is a plain slip fit
 
@@ -50,7 +50,7 @@ TEST_OUTER_WIDTH = TEST_BOX_BODY_WIDTH + 2.0 * bx.LID_STEP      # 74.70 mm
 TEST_BOX_HEIGHT = bx.DICE_TOP_Z                                 # 25.60 mm
 TEST_LID_CEIL_Z = TEST_BOX_HEIGHT + bx.LID_TOP_GAP              # 25.90 mm (0.7 mm above 2-high dice)
 TEST_CLOSED_HEIGHT = TEST_LID_CEIL_Z + bx.LID_PLATE             # 27.70 mm
-TEST_LID_H = TEST_CLOSED_HEIGHT - bx.PLINTH_H                   # 23.20 mm
+TEST_LID_H = TEST_CLOSED_HEIGHT - bx.PLINTH_H                   # 25.20 mm
 
 # Front/back finger cutouts (1:1 with box.py; tuned on this test box: 11.0 -> 12.5 mm).
 # NOTE: 12.5 mm > 12 mm die, so a lone loose die can slip out through these when tilted.
@@ -75,7 +75,7 @@ def build_test_box() -> m3d.Manifold:
     iy0 = -TEST_INNER_WIDTH / 2.0        # -33.50
     iy1 = +TEST_INNER_WIDTH / 2.0        # +33.50
 
-    # 1. Bottom plinth (Z = 0 .. 4.5 mm) matching lid footprint flush + 0.5 mm bed chamfer
+    # 1. Bottom plinth (Z = 0 .. 2.5 mm) matching lid footprint flush + 0.5 mm bed chamfer
     plinth = bx.loft_rings([
         (0.0, bx.rounded_rect_ring(
             -ohx + bx.BOTTOM_CHAMFER, ohx - bx.BOTTOM_CHAMFER,
@@ -110,7 +110,7 @@ def build_test_box() -> m3d.Manifold:
     box = box - dice_cavity
 
     # 4. Cut finger U-cutouts (all covered by the closed lid):
-    #    - Front & back (+/-Y): 12.5 mm wide, from Z = 5.0 mm
+    #    - Front & back (+/-Y): 12.5 mm wide, from Z = 2.5 mm
     #    - Twin right end (+X) at y = +/-18.0 mm: 11.0 mm wide, from Z = 7.0 mm
     dice_side_poly = bx.u_notch_poly(
         0.0, TEST_SIDE_CUTOUT_W, bx.CUTOUT_BOT_Z, TEST_BOX_HEIGHT,
@@ -176,7 +176,7 @@ def build_test_lid() -> m3d.Manifold:
     ))
     lid = outer - bx.loft_rings(cavity_rings)
 
-    # 3. Cut 2x shallow 14.0 x 4.5 mm bottom thumb cutouts centered at y = 0 on +/-X walls
+    # 3. Cut 2x shallow 12.0 x 6.5 mm bottom thumb cutouts centered at y = 0 on +/-X walls
     lid_notch_poly = bx.u_notch_poly(
         cx=0.0,
         width=bx.LID_NOTCH_W,
@@ -393,7 +393,7 @@ def render_sec_top_down(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
 
     _draw_callout(
         draw, to_px(0.0, 33.5), (305, 125),
-        ["Front & back 12.5 mm cutouts (Z = 5..25.6 mm)", "wider than a die - lone die can slip out"],
+        ["Front & back 12.5 mm cutouts (Z = 2.5..25.6 mm)", "wider than a die - lone die can slip out"],
         f_lbl, f_lbl_b,
     )
     _draw_callout(
@@ -510,7 +510,7 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         draw, pt_a(0.0, 0.6), (368, 705),
-        ["1.2 mm dice floor (Z = 0..1.2 mm) + 4.5 mm flush plinth (32.5 mm outer)"],
+        ["1.2 mm dice floor (Z = 0..1.2 mm) + 2.5 mm flush plinth (32.5 mm outer)"],
         f_lbl, f_lbl_b,
     )
 
@@ -557,12 +557,12 @@ def render_sec_side(tbox: m3d.Manifold, tlid: m3d.Manifold) -> Image.Image:
     )
     _draw_callout(
         sd, pt_s(16.25, 9.0), (430, 420),
-        ["14.0 × 4.5 mm thumb cutout (at y = 0)"],
+        ["12.0 × 6.5 mm thumb cutout (at y = 0)"],
         f_lbl, f_lbl_b, accent=(170, 42, 24),
     )
     _draw_callout(
         sd, pt_s(15.45, 4.5), (430, 545),
-        ["4.5 mm plinth + 0.4 mm lid mouth lead-in", "2.0 mm box + 0.25 mm gap + 1.6 mm lid"],
+        ["2.5 mm plinth + 0.4 mm lid mouth lead-in", "2.0 mm box + 0.25 mm gap + 1.6 mm lid"],
         f_lbl, f_lbl_b,
     )
 

@@ -8,7 +8,7 @@ An ultra-compact, support-free 3D-printed 4-part box holding a full Hanabi set
 **plus up to 20× 12 mm d6 dice** in **134.5 × 74.7 × 47.5 mm** (`2.3 mm` shorter
 in length and only `+1.3 mm` taller than the earlier non-telescoping 18-dice box)
 with a **100% symmetric full-cover telescoping lid** that closes either way round,
-wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
+wraps down to a `2.5 mm` bottom plinth to seal every finger cutout, and uses
 **two removable flat-base caddies**:
 
 - **Left bay (4 card holders + removable card caddy):**
@@ -33,7 +33,7 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 
 | | Size (mm) |
 |---|---|
-| **Inner box (plinth / body)** | **134.5 × 74.7 × 45.4** (`130.8 × 71.0 mm` body above `4.5 mm` plinth) |
+| **Inner box (plinth / body)** | **134.5 × 74.7 × 45.4** (`130.8 × 71.0 mm` body above `2.5 mm` plinth) |
 | **Closed with symmetric lid** | **134.5 × 74.7 × 47.5** (smooth pocketable sides, `1.8 mm` rigid lid plate, closes either way round) |
 | **Total internal height (floor → lid ceiling)** | **43.7** over card bay (`2.0 mm` floor) / **44.5** over dice pocket (`1.2 mm` floor) |
 | Flat-base card caddy (outside) | **97.1 × 66.4 × 30.8** (`Z = 14.0 .. 44.8 mm`, `0.9 mm` under lid) |
@@ -52,11 +52,13 @@ wraps down to a `4.5 mm` bottom plinth to seal every finger cutout, and uses
 
 | Feature | Value | Why |
 |---|---|---|
-| Stepped base floor & plinth | **`2.0 mm` rigid floor** under the `100.8 mm` card bay, **`1.2 mm` floor** under the compact `24.8 mm` dice pocket, **`4.5 mm` outer plinth** (`134.5 × 74.7 mm`, `R4.0` corners) | Keeps the wide card span flex-free while dropping the dice + token stack by `0.8 mm` inside the rigid plinth-boxed pocket |
-| Inner box walls | uniform **`2.0 mm`** (`130.8 × 71.0 mm` body, `Z = 4.5 .. 45.4 mm`, `0.6 mm` top outer lead-in chamfer) | 100% smooth straight inner walls — card holders and both caddies lift straight up with zero hooking (`0.25 mm`/side lid gap) |
+| Stepped base floor & plinth | **`2.0 mm` rigid floor** under the `100.8 mm` card bay, **`1.2 mm` floor** under the compact `24.8 mm` dice pocket, **`2.5 mm` outer plinth** (`134.5 × 74.7 mm`, `R4.0` corners) | Keeps the wide card span flex-free while dropping the dice + token stack by `0.8 mm` inside the rigid plinth-boxed pocket |
+| Inner box walls | uniform **`2.0 mm`** (`130.8 × 71.0 mm` body, `Z = 2.5 .. 45.4 mm`, `0.6 mm` top outer lead-in chamfer) | 100% smooth straight inner walls — card holders and both caddies lift straight up with zero hooking (`0.25 mm`/side lid gap) |
 | Lower divider | `1.2 mm` divider (`Z = 1.2 .. 25.6 mm`) | Separates holders from the 2-high dice pocket and supports the token caddy full-width while overhanging `3.1 mm` left |
 | Lower dice side ledges | full-depth **`3.1 mm` front & back ledges** inside the lower dice pocket (`Z = 1.2 .. 25.6 mm`, `R1.2` corners, sliced cleanly by the `12.5 mm` front/back cutouts) | Narrows the 20-dice pocket to `24.8 × 60.8 mm` (eliminating Y rattle across both rows) and supports the token caddy along its full front & back edges |
-| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.85`, shifted `1.0 mm` left for dust seal, to `Z = 5.0 mm`)<br>**Dice/caddy front & back:** **`12.5 mm`** wide (`x = +51.00`, to `Z = 5.0 mm`, `15.5 mm` mouth)<br>**Token & dice right end:** **twin `11.0 → 14.0 mm`** cutouts at **`y = ±18.0 mm`** (`11.0 mm` from `Z = 7.0 .. 25.6 mm`, smooth `C¹` `45°` `R2.56` S-curve `Z = 25.6 .. 29.2 mm`, full `14.0 mm` from `Z = 29.2 .. 43.9 mm`) | Widths and sill heights tuned on the printed [test box](test_box/DESIGN.md) for easier dice removal (front/back `11.0 → 12.5 mm`, right sills `Z = 10.0 → 7.0 mm`). The `12.5 mm` front/back cutouts are wider than a die, so a lone loose die can slip out when the open box is tilted (a full pocket can't). Right-end cutouts flare smoothly with zero sharp corners and `0.0°` overhang right above the `Z = 25.2 mm` top dice layer to a longer `14.0 mm` straight slot matching both token caddy `+X` U-slots dead-flush while all dice stay behind `11.0 mm`; all 6 cutouts 100% covered when closed |
+| Side finger cutouts | **Card front/back:** `22.0 mm` wide (`x = -17.85`, shifted `1.0 mm` left for dust seal, to `Z = 2.5 mm` (flush with plinth))<br>**Dice/caddy front & back:** **`12.5 mm`** wide (`x = +51.00`, to `Z = 2.5 mm` (flush with plinth), `15.5 mm` mouth)<br>**Token & dice right end:** **twin `11.0 → 14.0 mm`** cutouts at **`y = ±18.0 mm`** (`11.0 mm` from `Z = 7.0 .. 25.6 mm`, smooth `C¹` `45°` `R2.56` S-curve `Z = 25.6 .. 29.2 mm`, full `14.0 mm` from `Z = 29.2 .. 43.9 mm`) | Widths and sill heights tuned on the printed [test box](test_box/DESIGN.md) for easier dice removal (front/back `11.0 → 12.5 mm`, right sills `Z = 10.0 → 7.0 mm`). The `12.5 mm` front/back cutouts are wider than a die, so a lone loose die can slip out when the open box is tilted (a full pocket can't). Right-end cutouts flare smoothly with zero sharp corners and `0.0°` overhang right above the `Z = 25.2 mm` top dice layer to a longer `14.0 mm` straight slot matching both token caddy `+X` U-slots dead-flush while all dice stay behind `11.0 mm`; all 6 cutouts 100% covered when closed |
+
+> **Previous `4.5 mm` plinth variant:** Earlier prints (commit `8562144`) used a taller `4.5 mm` plinth (`PLINTH_H = 4.5`, `CUTOUT_BOT_Z = 5.0`, `SNAP_Z_BOT = 8.5`, `LID_NOTCH_W = 14.0`, `LID_NOTCH_H = 4.5`, lid height `43.0 mm`). Change those 5 constants in `box.py` and re-run `.venv/bin/python box.py` to reproduce a lid or box compatible with the `4.5 mm` plinth version.
 
 ## Card caddy (`card_caddy.stl`)
 
@@ -86,15 +88,15 @@ resting flat at `Z = 25.6 mm` (`0.4 mm` above the 2-high dice) and stopping
 | Feature | Value | Why |
 |---|---|---|
 | Profile | 4× symmetric 45° trapezoid bumps on front & back box walls: `0.50 mm` proud (`0.25 mm` net interference across `0.25 mm` gap), `2.10 mm` tall, `10.0 mm` long | Smooth telescoping slide over the first `35 mm`, only `3.0 mm` full-interference drag, and a crisp bag-safe click (`~18–23 N`) over the final `5.8 mm` |
-| Symmetric position | `x = ±36.0 mm`, `Z = 8.5 .. 10.6 mm` (`4.0 mm` above lid skirt edge) | Strictly symmetric so the lid closes either way round, releases cleanly inside the `9.0 mm` thumb-notch stroke, leaves a sturdy `3.4 mm` solid lower skirt band, and stays `>= 2.15 mm` clear of every cutout |
+| Symmetric position | `x = ±36.0 mm`, `Z = 6.5 .. 8.6 mm` (`4.0 mm` above lid skirt edge) | Strictly symmetric so the lid closes either way round, releases cleanly inside the `9.0 mm` thumb-notch stroke, leaves a sturdy `3.4 mm` solid lower skirt band, and stays `>= 2.15 mm` clear of every cutout |
 | Lid recesses | 4× `0.35 mm` deep × `10.6 mm` long grooves inside the `1.6 mm` lid walls | Leaves `1.25 mm` (3+ perimeters) solid lid wall behind each groove with `0.10 mm` seated radial clearance (zero preload/creep when closed) |
 
 ## Lid (`lid.stl`)
 
 | Feature | Value | Why |
 |---|---|---|
-| 100% symmetric full-cover hood | `134.5 × 74.7 × 43.0 mm` (**`1.8 mm` rigid flat plate**, `1.6 mm` walls, uniform `R4.0` corners, `0.25 mm` sliding gap, `0.6 mm` top chamfer, `0.5 mm` root fillet, `0.4 mm` mouth lead-in) | Closes either way round (`180°` verified `0.000000` overlap), `2.1×` stiffer top plate than `1.4 mm`, completely dust-seals all 6 box cutouts, and eliminates cantilevered tabs and hanging baffles |
-| Bottom thumb cutouts | two shallow **`14.0 × 4.5 mm`** arched cutouts (`R3.5` concave arch, `R1.5` mouth) centered at `x = 0` on the front & back bottom edges | Exposes `9.0 mm` total thumb grip (`4.5 mm` plinth + `4.5 mm` notch) strictly over solid inner box wall (`>= 0.65 mm` dust-seal overlap everywhere) with flush pocketable outer walls and `0.0°` overhang upside down |
+| 100% symmetric full-cover hood | `134.5 × 74.7 × 45.0 mm` (**`1.8 mm` rigid flat plate**, `1.6 mm` walls, uniform `R4.0` corners, `0.25 mm` sliding gap, `0.6 mm` top chamfer, `0.5 mm` root fillet, `0.4 mm` mouth lead-in) | Closes either way round (`180°` verified `0.000000` overlap), `2.1×` stiffer top plate than `1.4 mm`, completely dust-seals all 6 box cutouts, and eliminates cantilevered tabs and hanging baffles |
+| Bottom thumb cutouts | two shallow **`12.0 × 6.5 mm`** arched cutouts (`R3.5` concave arch, `R1.5` mouth) centered at `x = 0` on the front & back bottom edges | Exposes `9.0 mm` total thumb grip (`2.5 mm` plinth + `6.5 mm` notch) strictly over solid inner box wall (`>= 0.65 mm` dust-seal overlap everywhere) with flush pocketable outer walls and `0.0°` overhang upside down |
 | Two-colour "Hanabi" + firework inlay | **`115.0 × 53.8 mm`** artwork (Kalam Bold brush wordmark + curved launch arc off the `i` + 8-ray/8-dot firework + 2 stars, all features `>= 1.4 mm`), **`0.6 mm`** deep (3 layers); `lid.stl` carries the recess, `lid_text.stl` the matching inlay | Printed face-down, so the text forms the glass-smooth first layers and needs only 3 layers of colour swaps. Leaves `1.2 mm` of lid plate behind the text and `> 5 mm` to the edge chamfer. Printed in one colour, `lid.stl` alone gives a debossed engraving. When the lid goes on the other way round, the text reads upside down |
 
 ## Printing
@@ -103,22 +105,22 @@ All four parts print flat on the bed with **no supports** (verified max overhang
 **`45.0°`** on `box.stl` and `lid.stl`, **`0.0°`** on `card_caddy.stl` and
 `caddy.stl`):
 
-- **`box.stl`:** upright (`Z = 0`, `~63.8 g`).
+- **`box.stl`:** upright (`Z = 0`, `~61.3 g`).
 - **`card_caddy.stl`:** upright (`Z = 0`, `~23.0 g`, `0.0°` overhang).
 - **`caddy.stl`:** upright (`Z = 0`, `~16.0 g`, `0.0°` overhang).
-- **`lid.stl`:** upside down (`Z = 0`, `~54.6 g`, `1.8 mm` flat top plate on bed). For two colours, load
+- **`lid.stl`:** upside down (`Z = 0`, `~56.1 g`, `1.8 mm` flat top plate on bed). For two colours, load
   `lid_text.stl` (`~0.7 g`) with it as one multi-part object and give the inlay part the 2nd filament (or print `lid.stl` alone in one colour for a debossed engraving).
 
 ## Files
 
 | File | What |
 |---|---|
-| `box.stl` | compact inner box with `4.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 60.8 mm` 20-dice pocket & `12.5 mm` front/back + `11 → 14 mm` right-end dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~63.8 g`) |
+| `box.stl` | compact inner box with `2.5 mm` plinth, smooth walls, `2.0 / 1.2 mm` floor, snug `24.8 × 60.8 mm` 20-dice pocket & `12.5 mm` front/back + `11 → 14 mm` right-end dice/token cutouts (`134.5 × 74.7 × 45.4 mm`, `~61.3 g`) |
 | `card_caddy.stl` | flat-base poker deck caddy (`1.2 mm` floor) w/ flush `50 mm` right slot (`97.1 × 66.4 × 30.8 mm`, `~23.0 g`) |
 | `caddy.stl` | minimal-height flat-base `6 + 5` token caddy (`1.2 mm` floor, `y = ±18 mm` wells, `28.8 × 66.4 × 19.4 mm`, `~16.0 g`) |
-| `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `14 × 4.5 mm` thumb cutouts and a `0.6 mm` "Hanabi" + firework recess (`134.5 × 74.7 × 43.0 mm`, `~54.6 g`) |
+| `lid.stl` | 100% symmetric full-cover telescoping lid (`1.8 mm` plate) with bottom `12 × 6.5 mm` thumb cutouts and a `0.6 mm` "Hanabi" + firework recess (`134.5 × 74.7 × 45.0 mm`, `~56.1 g`) |
 | `lid_text.stl` | flush "Hanabi" + firework inlay body for the 2nd filament (`115.0 × 53.8 × 0.6 mm`, `~0.7 g`) |
-| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~157.4 g`) |
+| `box_caddy_lid.stl` | all four parts arranged on one build plate (`208.9 × 157.4 × 45.4 mm`, `~156.3 g`) |
 | `box_caddy_lid_text.stl` | the "Hanabi" + firework inlay positioned for `box_caddy_lid.stl` |
 | `fonts/Kalam-Bold.ttf` | lid brush font (Kalam Bold, SIL OFL 1.1 — see `fonts/OFL.txt`) |
 | `box.py` | parametric generator & assembly verifier: `.venv/bin/python box.py [out_dir]` |

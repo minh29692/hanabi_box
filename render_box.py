@@ -149,7 +149,7 @@ def render_sec_xy_lower(sc_: dict) -> Image.Image:
                   [f"{bx.CARD_CUTOUT_W:.1f} mm front & back card/holder cutouts", "100% covered & dust-sealed by 1.6 mm lid wall"], f, fb)
     _draw_callout(draw, to_px(bx.DICE_POCKET_CX, iy1 + 1.0), (1040, 117),
                   [f"{bx.DICE_SIDE_CUTOUT_W:.1f} mm front & back dice cutouts",
-                   f"straddle 2-row seam ({bx.DICE_SIDE_CUTOUT_W + 2 * bx.DICE_CUTOUT_TOP_R:.1f} mm mouth, from Z = {bx.CUTOUT_BOT_Z:.0f})"], f, fb)
+                   f"straddle 2-row seam ({bx.DICE_SIDE_CUTOUT_W + 2 * bx.DICE_CUTOUT_TOP_R:.1f} mm mouth, from Z = {bx.CUTOUT_BOT_Z:.1f})"], f, fb)
     _draw_callout(draw, to_px(bx.INNER_LEN / 2.0 + 1.0, bx.CADDY_WELL_CY), (1250, 305),
                   [f"Twin {bx.DICE_END_CUTOUT_W:.1f} mm right cutouts", f"(y = ±18.0 mm) from Z = {bx.DICE_END_CUTOUT_BOT_Z:.1f} mm,",
                    "centered on Die 1|2 & 4|5 seams;", f"S-curve → {bx.DICE_END_TOKEN_CUT_W:.0f} mm from Z = {bx.DICE_END_TRANS_Z:.1f}"], f, fb)
@@ -242,7 +242,7 @@ def render_sec_xz(sc_: dict) -> Image.Image:
     _draw_callout(draw, pt(-bx.OUTER_LEN / 2.0 + 0.8, 5.0), (255, 712),
                   ["Closed: 134.5 × 74.7 × 47.5 mm", "100% dust-seals all 6 finger cutouts!"], f, fb)
     _draw_callout(draw, pt(-17.0, 8.0), (675, 712),
-                  ["4 card holders on rigid 2.0 mm floor", "4.5 mm plinth seats big lid flush"], f, fb)
+                  ["4 card holders on rigid 2.0 mm floor", "2.5 mm plinth seats big lid flush"], f, fb)
     _draw_callout(draw, pt(x0 + 12.0, 13.2), (1130, 712),
                   ["20x 12 mm dice on 1.2 mm boxed floor",
                    f"{bx.DICE_SIDE_CUTOUT_W:.1f} mm front/back + {bx.DICE_END_CUTOUT_W:.0f}→{bx.DICE_END_TOKEN_CUT_W:.0f} mm right cutouts"], f, fb)

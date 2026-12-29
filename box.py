@@ -53,7 +53,7 @@ DICE_POCKET_CORNER_R = 1.2  # clears even sharp 90° cubes by 0.20 mm radially!
 
 # Removable flat-base card caddy (sits directly on 12 mm holders at Z = 14.0 .. 44.8 mm)
 CARD_CADDY_CLEARANCE = 0.30
-CARD_CADDY_FLOOR = 1.2      # flat solid Layer-1 base (6 layers @ 0.2 mm)
+CARD_CADDY_FLOOR = 1.6      # flat solid Layer-1 base (8 layers @ 0.2 mm -> 2.4x stiffer than 1.2 mm)
 CARD_CADDY_SIDE_WALL = 1.3  # sturdy 3-perimeter side walls -> 63.8 mm inside (0.65 mm/side for 62.5 deck)
 CARD_CADDY_END_WALL = 1.5   # left and right deck walls
 CARD_BAY_LEN = 89.5         # snug fit for 88.9 mm poker deck (+0.30 mm/end)
@@ -61,12 +61,12 @@ CARD_CADDY_MAIN_LEN = CARD_BAY_LEN + 2.0 * CARD_CADDY_END_WALL   # 92.50 (zero d
 CARD_CADDY_BUMPER_X = 4.6   # flush corner bumpers kissing token caddy at 0.30 mm clearance (zero rattle!)
 CARD_CADDY_LEN = CARD_CADDY_MAIN_LEN + CARD_CADDY_BUMPER_X       # 97.10
 CARD_CADDY_WIDTH = INNER_WIDTH - 2.0 * CARD_CADDY_CLEARANCE      # 66.40
-CARD_CADDY_HEIGHT = 30.8    # 1.2 floor + 29.6 walls (Z_box = 14.0 .. 44.8 -> 0.9 mm under lid ceiling)
+CARD_CADDY_HEIGHT = 30.8    # 1.6 floor + 29.2 walls (Z_box = 14.0 .. 44.8 -> 0.9 mm under lid ceiling)
 CARD_CADDY_OUTER_R = 1.2
 CARD_BAY_CORNER_R = 3.0     # matches poker card R3 corners
 CARD_CADDY_RIGHT_SLOT_W = 50.0  # y = +/-25.0 mm: flush w/ corner bumpers AND clears both token -X U-slots!
 CARD_CADDY_BUMPER_Y = CARD_CADDY_WIDTH / 2.0 - CARD_CADDY_RIGHT_SLOT_W / 2.0  # 8.20 (flush w/ 50 mm slot!)
-CARD_CADDY_FLOOR_NOTCH_D = 9.0  # front/back floor through-notch depth inside deck bay (leaves 45.8 mm spine)
+CARD_CADDY_FLOOR_NOTCH_D = 5.0  # front/back floor through-notch depth inside deck bay (leaves 53.8 mm spine)
 
 # Minimal-height flat-base token caddy (two flat circular stacks: 6 + 5 tokens, 18.0 mm tall)
 CADDY_CLEARANCE = 0.30
@@ -492,7 +492,7 @@ def build_card_caddy() -> m3d.Manifold:
 
     # 4. 24.0 mm front & back cutouts centered on the box's 22.0 mm card cutout (1.0 mm wider per side,
     #    so the box wall frames the opening even with the caddy's +/-0.30 mm play), opening straight into
-    #    9.0 mm-deep rounded through-notches in the 1.2 mm floor so the bottom card is easy to lift
+    #    5.0 mm-deep rounded through-notches in the 1.6 mm floor so the bottom card is easy to lift
     side_cut_cx_local = CARD_CUTOUT_CX - CARD_CADDY_CX
     sc_hw = CARD_CADDY_SIDE_CUT_W / 2.0
     side_cut_poly = u_notch_poly(
@@ -509,12 +509,12 @@ def build_card_caddy() -> m3d.Manifold:
     ]
     floor_notches = [
         loft_rings([
-            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 5.0)),
-            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 5.0)),
+            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 4.0)),
+            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, iy1 - CARD_CADDY_FLOOR_NOTCH_D, chy + 6.0, 4.0)),
         ]),
         loft_rings([
-            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 5.0)),
-            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 5.0)),
+            (-0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 4.0)),
+            (CARD_CADDY_FLOOR + 0.5, rounded_rect_ring(side_cut_cx_local - sc_hw, side_cut_cx_local + sc_hw, -chy - 6.0, iy0 + CARD_CADDY_FLOOR_NOTCH_D, 4.0)),
         ]),
     ]
 

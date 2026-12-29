@@ -5,7 +5,7 @@ Status: ready · Owner: phamminh · Last updated: 2026-12-22
 ## Purpose
 
 An ultra-compact, fast-printing 1:1 test box (**`32.5 × 74.7 × 27.7 mm`**,
-**`30.1 g`** PLA total vs `~157.0 g` for the full box) containing **only the
+**`30.1 g`** PLA total vs `~160.0 g` for the full box) containing **only the
 20-dice cavity** and a shortened symmetric telescoping lid — verifying the
 critical print tolerances in ~45–60 minutes before printing the full box:
 
@@ -31,7 +31,7 @@ critical print tolerances in ~45–60 minutes before printing the full box:
 | Front/back dice cutouts | `12.5 mm` (`15.5 mm` mouth) | **same (1:1)** |
 | Right-end cutouts | twin `11.0 mm` at `y = ±18.0 mm`, from `Z = 7.0 mm` | **same (1:1)** |
 | Snap detents | 4× (`x = ±36.0 mm`) | **none** |
-| Est. PLA / print time | `~157.0 g` (~6–8 hr) | **`30.1 g`** (`15.7 g` box + `14.5 g` lid, ~45–60 min) |
+| Est. PLA / print time | `~160.0 g` (~6–8 hr) | **`30.1 g`** (`15.7 g` box + `14.5 g` lid, ~45–60 min) |
 
 ## 2D Cross-Sections
 

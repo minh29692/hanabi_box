@@ -192,7 +192,7 @@ def render_sec_xy_upper(sc_: dict) -> Image.Image:
     _draw_callout(draw, to_px(-bx.OUTER_LEN / 2.0 + 1.2, -36.2), (150, 565),
                   ["Closed: 134.5 × 74.7 mm", "uniform R4.0 symmetric", "0.25 mm/side lid gap"], f, fb)
     _draw_callout(draw, to_px(bx.CARD_CUTOUT_CX, -iy1 - 1.0), (680, 712),
-                  ["Card caddy (97.1 × 66.4 mm) + Token caddy (28.8 × 66.4 mm) — both 1.2 mm flat floors"], f, fb)
+                  ["Card caddy (97.1 × 66.4 mm, 1.6 mm floor) + Token caddy (28.8 × 66.4 mm, 1.2 mm floor)"], f, fb)
     _legend(draw, H, [(C_BOX, "Inner box"), (C_LID, "Symmetric lid"), (C_CARD_CADDY, "Card caddy"),
                       (C_TOKEN_CADDY, "Token caddy"), (C_DECK, "Poker deck"), (C_TOKEN, "11 tokens (6+5)")], 220)
     return img
@@ -231,9 +231,9 @@ def render_sec_xz(sc_: dict) -> Image.Image:
 
     xr = bx.INNER_LEN / 2.0 + 1.0
     _draw_callout(draw, pt(-20.0, bx.CLOSED_HEIGHT - 0.9), (290, 132),
-                  ["100% symmetric flat telescoping lid", "1.5 mm over deck / 0.9 mm over tokens!"], f, fb)
+                  ["100% symmetric flat telescoping lid", "1.1 mm over deck / 0.9 mm over tokens!"], f, fb)
     _draw_callout(draw, pt(10.0, bx.FLOOR + 12.6), (745, 132),
-                  ["Flat-base card caddy (1.2 mm floor)", "flush 50 mm right slot clears token U-slots!"], f, fb)
+                  ["Flat-base card caddy (1.6 mm floor)", "flush 50 mm right slot clears token U-slots!"], f, fb)
     _draw_callout(draw, pt(bx.TOKEN_CADDY_CX, 44.0), (1160, 132),
                   ["Minimal 19.4 mm token caddy (1.2 mm floor)", "overhangs 3.1 mm over divider (6+5 flat!)"], f, fb)
     _draw_callout(draw, pt(xr, bx.DICE_END_CUTOUT_BOT_Z + 4.0), (1325, 330),
@@ -292,7 +292,7 @@ def render_sec_card_caddy() -> Image.Image:
     _draw_callout(draw, to_px(cut_cx, chy - bx.CARD_CADDY_SIDE_WALL - bx.CARD_CADDY_FLOOR_NOTCH_D), (195, 140),
                   [f"{cut_w:.1f} mm cutouts + {bx.CARD_CADDY_FLOOR_NOTCH_D:.0f} mm floor notches",
                    f"centered on box {bx.CARD_CUTOUT_W:.0f} mm cutout (red dash)",
-                   "through 1.2 mm floor for bottom-card lift"], f, fb)
+                   f"through {bx.CARD_CADDY_FLOOR:.1f} mm floor for bottom-card lift"], f, fb)
     _draw_callout(draw, to_px(chx - bx.CARD_CADDY_BUMPER_X / 2.0, chy - bx.CARD_CADDY_BUMPER_Y / 2.0), (545, 140),
                   [f"{bx.CARD_CADDY_BUMPER_X:.1f} × {bx.CARD_CADDY_BUMPER_Y:.1f} mm flush corner bumpers",
                    f"kiss token caddy ({bx.CARD_CADDY_CLEARANCE:.1f} mm) — flush at y = ±25"], f, fb)
@@ -327,7 +327,7 @@ def render_sec_card_caddy() -> Image.Image:
                   [f"100% flat {bx.CARD_CADDY_FLOOR:.1f} mm Layer-1 baseplate — 0.0° max overhang, "
                    f"~{caddy.volume() / 1000.0 * 1.24:.1f} g PLA"], f, fb)
 
-    _legend(draw, H, [(C_CARD_CADDY, "Card caddy walls (Z = 15)"), (C_FLOOR, "Floor (Z = 0.6, 9 mm notches)")], 280)
+    _legend(draw, H, [(C_CARD_CADDY, "Card caddy walls (Z = 15)"), (C_FLOOR, f"Floor (Z = 0.6, {bx.CARD_CADDY_FLOOR_NOTCH_D:.0f} mm notches)")], 280)
     lx, ly = 640, H - 26
     _draw_dashed_poly(draw, [(lx, ly), (lx + 34, ly)], (24, 48, 60), width=2, closed=False)
     draw.text((lx + 44, ly - 9), f"Side wall (Y = {wall_y:.1f}): {cut_w:.0f} mm cutout & bumper", fill=(24, 32, 44), font=_load_font(15, bold=True))
